@@ -3,12 +3,13 @@ const {chromium}=require('playwright'); const fs=require('fs'), path=require('pa
 const ROOT=path.join(__dirname,'..'), OUT=process.argv[2]||require('os').tmpdir();
 const UA='Mozilla/5.0 (iPhone; CPU iPhone OS 27_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1';
 // nom, w, h, zones [haut,droite,bas,gauche], caméra [cx,cy,zoneY0,zoneY1] ou null, rail attendu, id position
+// Tailles relevées sur le téléphone le 27 décembre 2026 (page de mesure v0.1).
 const CASES=[
- ['ferme-portrait',466,678,[0,84,34,0],[418.2,47.8,0,164],true,'fp'],
- ['ferme-paysage-gauche',678,466,[0,0,34,84],[47.8,47.8,0,82],true,'flg'],
- ['ferme-paysage-droite',678,466,[0,84,34,0],[630.2,418.2,384,466],true,'fld'],
- ['ouvert-paysage',951,669,[0,0,20,0],null,false,'op'],
- ['ouvert-portrait',669,951,[0,0,20,0],null,false,'ov']];
+ ['ferme-portrait',461,678,[0,84,34,0],[413.2,47.8,0,164],true,'fp'],
+ ['ferme-paysage-gauche',678,461,[0,0,34,84],[47.8,47.8,0,82],true,'flg'],
+ ['ferme-paysage-droite',678,461,[0,84,34,0],[630.2,413.2,379,461],true,'fld'],
+ ['ouvert-paysage',951,587,[0,84,34,0],null,false,'op'],
+ ['ouvert-portrait',669,869,[0,0,34,0],null,false,'ov']];
 let bad=0; const fail=(n,m)=>{bad++; console.log('  ÉCHEC',n,':',m)};
 (async()=>{
  const b=await chromium.launch({args:['--no-proxy-server']});
@@ -47,7 +48,7 @@ let bad=0; const fail=(n,m)=>{bad++; console.log('  ÉCHEC',n,':',m)};
       if(e.tagName==='BUTTON'&&(r.height<44||r.width<44))out.push('cible trop petite '+Math.round(r.width)+'×'+Math.round(r.height)+' : '+(e.id||e.textContent.slice(0,30)));}
     return {out,maxRight:Math.max(...leaf.filter(e=>!e.closest('.bar-b')).map(e=>e.getBoundingClientRect().right))};});
   geo.out.forEach(m=>fail(name,m));
-  if(pid==='fp'&&geo.maxRight>382.5)fail(name,'contenu au-delà de 382 : '+geo.maxRight);
+  if(pid==='fp'&&geo.maxRight>w-84+0.5)fail(name,'contenu sous la colonne : '+geo.maxRight);
   // Caméra
   if(cam){const bs=await pg.evaluate(()=>[...document.querySelectorAll('#rail button')].filter(e=>e.offsetParent).map(e=>{const i=e.querySelector('.ic').getBoundingClientRect(),q=e.getBoundingClientRect();return [e.id,(i.left+i.right)/2,q.top,q.bottom]}));
     const off=Math.max(...bs.map(x=>Math.abs(x[1]-cam[0]))), hit=bs.filter(x=>x[3]>cam[2]&&x[2]<cam[3]).map(x=>x[0]);
@@ -79,6 +80,12 @@ let bad=0; const fail=(n,m)=>{bad++; console.log('  ÉCHEC',n,':',m)};
   if(tg.hit||tg.fold||tg.out)fail(name,'message mal placé '+JSON.stringify(tg));
   await pg.screenshot({path:`${OUT}/${name}-toast.png`});
   await t('#b-copy2'); 
+  await pg.waitForTimeout(2800); await t('#b-cadre');
+  const cg=await pg.evaluate(()=>{const c=document.getElementById('cadre'),r=c.getBoundingClientRect(),q=c.querySelector('p').getBoundingClientRect();return {hid:c.hidden,full:r.width===innerWidth&&r.height===innerHeight,txt:c.querySelector('p').textContent,fold:innerWidth>800&&innerWidth>innerHeight&&q.left<innerWidth/2+24&&q.right>innerWidth/2-24,out:q.left<0||q.right>innerWidth}});
+  if(cg.hid||!cg.full||!new RegExp(w+' × '+h+' points').test(cg.txt)||cg.fold||cg.out)fail(name,'cadre : '+JSON.stringify(cg));
+  await pg.screenshot({path:`${OUT}/${name}-cadre.png`});
+  await pg.locator('#cadre').click({position:{x:30,y:h-60}}); if(!await pg.locator('#cadre').isHidden())fail(name,'cadre encore ouvert');
+  if(!/JOURNAL/.test(await pg.locator('#report').inputValue())||!/hauteurs vh/.test(await pg.locator('#report').inputValue()))fail(name,'rapport sans journal');
   if(!rail){ // pli
     await t('#b-fold'); if(await pg.locator('#mire').isHidden())fail(name,'mire fermée');
     await t('[data-fold="w2"]'); await t('[data-fold="w2"]'); await t('[data-fold="w-2"]'); await t('[data-fold="o1"]'); await t('[data-fold="o1"]'); await t('[data-fold="o-1"]');
@@ -110,10 +117,10 @@ let bad=0; const fail=(n,m)=>{bad++; console.log('  ÉCHEC',n,':',m)};
   await ctx.close(); srv.close();
  }
  // Continuité : fermé → ouvert → tourné, mêmes données
- const ctx=await b.newContext({viewport:{width:466,height:678},screen:{width:466,height:678},userAgent:UA,hasTouch:true});
+ const ctx=await b.newContext({viewport:{width:461,height:678},screen:{width:461,height:678},userAgent:UA,hasTouch:true});
  const pg=await ctx.newPage(); await pg.goto('file://'+ROOT+'/index.html'); await pg.waitForTimeout(1500);
  await pg.locator('[data-chk="zoom"][data-v="oui"]').click();
- for(const [w,h] of [[951,669],[669,951],[678,466],[466,678]]){await pg.setViewportSize({width:w,height:h}); await pg.waitForTimeout(3200);}
+ for(const [w,h] of [[951,587],[669,869],[678,461],[461,678]]){await pg.setViewportSize({width:w,height:h}); await pg.waitForTimeout(3200);}
  const fin=await pg.evaluate(()=>({done:[...document.querySelectorAll('#pos li.done')].length,chk:document.querySelectorAll('[data-chk][aria-pressed=true]').length,duo:__duo.mode,cls:document.documentElement.className,sw:document.documentElement.scrollWidth,iw:innerWidth}));
  console.log('continuité',JSON.stringify(fin)); if(fin.done<3||fin.chk!==1||fin.sw>fin.iw)fail('continuité',JSON.stringify(fin));
  await b.close(); console.log(bad?bad+' ÉCHEC(S)':'TOUT EST BON'); process.exit(bad?1:0);

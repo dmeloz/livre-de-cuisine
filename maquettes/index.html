@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livre de cuisine · Trois directions visuelles</title>
+<style>
+:root{color-scheme:light dark;--pg:#f3f3f1;--ink:#17191b;--mute:#5c6369;--line:#d9dcdf}
+@media (prefers-color-scheme:dark){:root{--pg:#101213;--ink:#eceeef;--mute:#9aa2a9;--line:#2b3034}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+.wrap{max-width:1500px;margin:auto;padding:28px 20px 80px}
+h1{font-size:30px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 8px}
+.pick{position:sticky;top:0;z-index:5;background:var(--pg);padding:12px 0;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:8px}
+.pick button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:none;color:inherit;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--pg);border-color:var(--ink)}
+h2{font-size:24px;margin:34px 0 2px;letter-spacing:-.01em}
+.why{color:var(--mute);margin:0 0 14px;max-width:80ch}
+h3{font-size:15px;font-weight:600;color:var(--mute);margin:22px 0 10px;text-transform:none}
+.rowf{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+figure{margin:0}
+figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.dev{position:relative;border-radius:26px;background:#000;padding:7px;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.sc{position:relative;overflow:hidden;border-radius:20px;transform-origin:0 0}
+.fr{position:absolute;inset:0;overflow:hidden;background:var(--bg);color:var(--tx);font-family:var(--ff);font-size:17px;line-height:1.35}
+
+/* ===== Thèmes ===== */
+.t-carnet{--bg:#fbf9f4;--tx:#1f1b16;--mu:#6f665b;--ln:#e4ddd0;--card:#fff;--acc:#b5122b;--acc-tx:#fff;--soft:#f3ece0;--ff:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--fh:ui-serif,"New York","Iowan Old Style",Georgia,serif;--rad:16px;--hw:600;--num:ui-serif,"New York",Georgia,serif}
+.t-passe{--bg:#0b0c0d;--tx:#f4f2ec;--mu:#a09b90;--ln:#2a2b2c;--card:#17181a;--acc:#ffb020;--acc-tx:#1a1200;--soft:#1d1e20;--ff:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--fh:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--rad:10px;--hw:800;--num:ui-monospace,"SF Mono",Menlo,monospace}
+.t-planche{--bg:#ffffff;--tx:#10151a;--mu:#55606b;--ln:#10151a;--card:#fff;--acc:#0b57d0;--acc-tx:#fff;--soft:#eef3fb;--ff:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--fh:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--rad:2px;--hw:650;--num:ui-monospace,"SF Mono",Menlo,monospace}
+.dark .t-carnet{--bg:#1a1613;--tx:#f3ece2;--mu:#b3a898;--ln:#3a322a;--card:#231e19;--acc:#ff8088;--acc-tx:#2a0006;--soft:#2a231d}
+.dark .t-passe{--bg:#000;--card:#131416}
+.dark .t-planche{--bg:#0d1014;--tx:#e9eef3;--mu:#98a4b0;--ln:#e9eef3;--card:#0d1014;--acc:#8ab4ff;--acc-tx:#001a44;--soft:#16202d}
+
+/* ===== Structure commune ===== */
+.fr *{box-sizing:border-box}
+.content{position:absolute;top:0;bottom:0;left:0;right:0;padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px}
+.col{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 0 14px}
+.sys{font:600 13px/1.2 -apple-system,system-ui,sans-serif;color:var(--tx);text-align:center;opacity:.85}
+.cam{width:37px;height:37px;border-radius:50%;background:#000;margin-top:8px;outline:1px solid #333}
+.rb{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ib{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--tx)}
+.ib svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib.pr{background:var(--acc);color:var(--acc-tx)}
+.t-planche .ib{border-radius:2px;border:1.5px solid var(--ln)}
+.t-planche .ib.pr{border-color:var(--acc)}
+.fold{position:absolute;pointer-events:none;border:0 dashed rgba(128,128,128,.55)}
+.fold.v{top:0;bottom:0;border-left-width:1px}
+.fold.h{left:0;right:0;border-top-width:1px}
+.pageL,.pageR,.top,.bot{position:absolute;display:flex;flex-direction:column;gap:12px}
+
+.h1{font-family:var(--fh);font-weight:var(--hw);font-size:30px;line-height:1.05;letter-spacing:-.02em;margin:0}
+.t-passe .h1{text-transform:uppercase;letter-spacing:.01em;font-size:27px}
+.t-planche .h1{font-size:25px;letter-spacing:0;border-bottom:1.5px solid var(--ln);padding-bottom:8px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--mu);letter-spacing:.04em;text-transform:uppercase}
+.t-planche .eyebrow{font-family:var(--num);letter-spacing:0}
+.mu{color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:var(--rad);padding:14px}
+.t-carnet .card{box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.t-planche .card{border-width:1.5px}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+
+/* Signet */
+.signet{display:flex;gap:12px;align-items:center}
+.signet .tm{font-family:var(--num);font-weight:700;font-size:30px;line-height:1;color:var(--acc);font-variant-numeric:tabular-nums}
+.t-carnet .signet{border-left:6px solid var(--acc)}
+.t-passe .signet{background:var(--acc);color:var(--acc-tx);border-color:var(--acc)}
+.t-passe .signet .tm,.t-passe .signet .mu{color:var(--acc-tx)}
+.signet b{display:block;font-size:19px;line-height:1.15}
+.signet small{font-size:14px}
+
+/* Catégories */
+.cats{display:flex;flex-direction:column}
+.cat{display:flex;align-items:center;gap:12px;min-height:var(--rowh,56px);border-top:1px solid var(--ln);font-weight:600;font-size:18px}
+.cat .dot{width:12px;height:36px;border-radius:3px;flex:none;background:var(--c);font-size:0}
+.cat .n{margin-left:auto;font-family:var(--num);color:var(--mu);font-weight:500}
+.t-passe .cat{text-transform:uppercase;font-weight:800;font-size:17px;letter-spacing:.02em}
+.t-passe .cat .dot{width:4px}
+.t-planche .cat .dot{width:22px;height:22px;border-radius:0;background:none;border:1.5px solid var(--ln);font:600 11px/19px var(--num);text-align:center;color:var(--tx)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{min-height:76px;border-radius:var(--rad);border:1px solid var(--ln);background:var(--card);padding:12px;display:flex;flex-direction:column;justify-content:space-between;font-weight:600}
+.t-carnet .tile{border-top:6px solid var(--c)}
+.t-passe .tile{text-transform:uppercase;font-weight:800;font-size:15px}
+.t-planche .tile{border-width:1.5px}
+.tile .n{font-family:var(--num);color:var(--mu);font-weight:500;font-size:14px}
+/* Onglets sur le bord de la page */
+.tabs{position:absolute;top:70px;bottom:46px;width:34px;display:flex;flex-direction:column;gap:6px}
+.tab{flex:1;border-radius:0 10px 10px 0;background:var(--c);opacity:.9;writing-mode:vertical-rl;font:600 11px/34px var(--ff);color:#fff;text-align:center;overflow:hidden;white-space:nowrap}
+.tab.on{opacity:1;box-shadow:0 0 0 2px var(--tx)}
+.t-passe .tab{background:var(--soft);color:var(--mu);border-radius:0;text-transform:uppercase}
+.t-passe .tab.on{background:var(--acc);color:var(--acc-tx);box-shadow:none}
+.t-planche .tab{background:var(--bg);color:var(--tx);border:1.5px solid var(--ln);border-left:0;border-radius:0;font-family:var(--num)}
+.t-planche .tab.on{background:var(--acc);color:var(--acc-tx);border-color:var(--acc);box-shadow:none}
+
+/* Repères de la fiche */
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.facts>div{border-top:1px solid var(--ln);padding:9px 8px 9px 0}
+.facts small{display:block;font-size:13px;color:var(--mu)}
+.facts b{font-family:var(--num);font-size:20px;font-weight:700;line-height:1.2}
+.t-carnet .facts b{font-weight:600}
+.t-planche .facts>div{border-top-width:1.5px}
+.dots{display:flex;gap:5px;padding:5px 0}.dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--acc)}.dots .on{background:var(--acc)}
+.t-planche .dots i{border-radius:0}
+.seg{display:flex;gap:6px}
+.seg span{min-width:48px;height:48px;border-radius:24px;border:1.5px solid var(--ln);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--num)}
+.seg .on{background:var(--acc);border-color:var(--acc);color:var(--acc-tx)}
+.t-planche .seg span,.t-passe .seg span{border-radius:var(--rad)}
+.pager{display:flex;gap:6px;justify-content:center;margin-top:auto}
+.pager i{width:26px;height:5px;border-radius:3px;background:var(--ln)}.pager .on{background:var(--acc)}
+.pager span{font-size:13px;color:var(--mu);margin-left:8px;line-height:5px}
+
+/* Ingrédients */
+.ing h4{margin:0 0 2px;font-size:13px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.ing ul{list-style:none;margin:0 0 8px;padding:0}
+.ing li{display:flex;gap:8px;align-items:baseline;border-top:1px solid var(--ln);padding:6px 0;font-size:16px}
+.ing li b{margin-left:auto;font-family:var(--num);font-weight:700;white-space:nowrap}
+.ing li i{font-style:normal;font-family:var(--num);color:var(--mu);font-size:13px;width:44px;text-align:right;flex:none}
+.t-planche .ing li{border-top-style:dotted}
+
+/* Étapes */
+.steps{display:flex;flex-direction:column}
+.st{display:grid;grid-template-columns:54px 1fr 26px;gap:10px;align-items:start;border-top:1px solid var(--ln);padding:8px 0}
+.st time{font-family:var(--num);font-weight:700;color:var(--acc);font-size:15px;padding-top:2px}
+.st b{display:block;font-size:16px;line-height:1.2}
+.st small{display:block;color:var(--mu);font-size:13.5px;line-height:1.3;margin-top:2px}
+.st .ck{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--mu)}
+.st.done b{text-decoration:line-through;color:var(--mu)}
+.st.done .ck{background:var(--mu)}
+.st.cur{background:var(--soft);margin:0;padding:10px;border-radius:var(--rad);border-top-color:transparent}
+.st.cur b{font-size:18px}
+.t-planche .st .ck{border-radius:0}
+.t-planche .st.cur{outline:1.5px solid var(--acc);background:var(--soft)}
+.chip{display:inline-flex;align-items:center;gap:6px;margin-top:6px;height:34px;padding:0 12px;border-radius:17px;background:var(--acc);color:var(--acc-tx);font:700 15px var(--num)}
+.t-planche .chip,.t-passe .chip{border-radius:var(--rad)}
+
+/* Étape en grand (fermé, paysage) */
+.big{display:grid;grid-template-columns:1fr auto;gap:18px;height:100%;align-items:stretch}
+.big .l{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.big .stepn{font-family:var(--num);font-weight:700;color:var(--acc);font-size:18px}
+.big .t{font-family:var(--fh);font-weight:var(--hw);font-size:38px;line-height:1.02;letter-spacing:-.02em}
+.t-passe .big .t{text-transform:uppercase;font-size:36px;letter-spacing:0}
+.big .d{font-size:19px;line-height:1.3;color:var(--mu)}
+.big .r{width:228px;border-radius:var(--rad);background:var(--card);border:1px solid var(--ln);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px}
+.t-passe .big .r{background:var(--acc);color:var(--acc-tx);border-color:var(--acc)}
+.t-planche .big .r{border-width:1.5px}
+.big .clock{font-family:var(--num);font-weight:800;font-size:76px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.big .sub{font-size:15px;font-weight:600}
+.big .ser{display:flex;gap:6px}.big .ser i{width:30px;height:8px;border-radius:4px;background:currentColor;opacity:.25}.big .ser .on{opacity:1}
+.bigbtn{margin-top:6px;height:52px;padding:0 22px;border-radius:26px;background:var(--tx);color:var(--bg);font-weight:700;display:flex;align-items:center}
+.t-passe .bigbtn{background:var(--acc-tx);color:var(--acc);border-radius:var(--rad)}
+.t-planche .bigbtn{border-radius:var(--rad);background:var(--acc);color:var(--acc-tx)}
+
+/* Schéma : plaque cotée */
+.plan{align-self:flex-start}
+.plan svg{display:block;width:210px;height:auto;color:var(--tx)}
+.plan text{font:600 11px var(--num);fill:currentColor}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}.two .plan svg{width:150px}.two .ing ul{margin-bottom:6px}
+.rec{display:flex;align-items:center;gap:12px;min-height:60px;border-top:1px solid var(--ln)}
+.rec b{font-size:19px;font-family:var(--fh);font-weight:var(--hw)}
+.t-passe .rec b{text-transform:uppercase;font-size:17px}
+.rec small{display:block;color:var(--mu);font-size:14px}
+.rec .star{margin-left:auto;color:var(--acc);font-size:20px}
+.empty{color:var(--mu);font-size:15px;border:1.5px dashed var(--ln);border-radius:var(--rad);padding:14px}
+</style>
+</head>
+<body>
+<div class="wrap" id="root">
+<h1>Trois directions visuelles</h1>
+<p class="lead">Les mêmes écrans, l'accueil et la fiche focaccia, dans les quatre positions de l'iPhone Duo, aux tailles mesurées sur ton téléphone. Le pointillé gris montre le pli : il n'apparaît pas dans l'app.</p>
+<div class="pick" role="group" aria-label="Affichage">
+ <button data-th="light" aria-pressed="true">Clair</button><button data-th="dark" aria-pressed="false">Sombre</button>
+</div>
+<div id="out"></div>
+</div>
+<script>
+(function(){
+'use strict';
+var I={home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',add:'<path d="M12 5v14M5 12h14"/>',timer:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>',prev:'<path d="M14.5 5l-7 7 7 7"/>',next:'<path d="M9.5 5l7 7-7 7"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',more:'<circle cx="12" cy="5.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="18.5" r="1.2"/>'};
+function ib(k,pr){return '<span class="ib'+(pr?' pr':'')+'"><svg viewBox="0 0 24 24">'+I[k]+'</svg></span>'}
+var CATS=[['Entrées','#c2571a',0],['Plats','#b5122b',0],['Accompagnements','#5d7a2a',0],['Desserts','#a04a86',0],['Pains et pâtes','#b0811a',1],['Sauces et fonds','#2f6f8f',0]];
+function cats(max){return '<div class="cats">'+CATS.slice(0,max||6).map(function(c,i){return '<div class="cat" style="--c:'+c[1]+'"><span class="dot">'+(i+1)+'</span>'+c[0]+'<span class="n">'+c[2]+'</span></div>'}).join('')+'</div>'}
+function tiles(){return '<div class="grid2">'+CATS.map(function(c){return '<div class="tile" style="--c:'+c[1]+'">'+c[0]+'<span class="n">'+c[2]+(c[2]>1?' recettes':' recette')+'</span></div>'}).join('')+'</div>'}
+function tabs(side,on){return '<div class="tabs" style="'+side+':0">'+CATS.map(function(c,i){return '<div class="tab'+(i===on?' on':'')+'" style="--c:'+c[1]+'">'+c[0]+'</div>'}).join('')+'</div>'}
+var signet='<div class="card signet"><div><span class="eyebrow">Reprendre</span><b>Focaccia ligure</b><small class="mu">Étape 5 sur 10 · rabats, série 2 sur 3</small></div><div style="margin-left:auto;text-align:right"><div class="tm">12:40</div><small class="mu">minuteur</small></div></div>';
+var facts='<div class="facts"><div><small>Difficulté</small><div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div><div><small>Plaque</small><b>20 × 30 cm</b></div><div><small>Le jour même</small><b>3 h 15</b></div><div><small>Cuisson, four</small><b>20 min · 230 °C</b></div></div>';
+var seg='<div><div class="eyebrow" style="margin-bottom:6px">Personnes</div><div class="seg"><span class="on">2</span><span>4</span><span>6</span><span>8</span></div></div>';
+function ing(pct){function li(n,q,p){return '<li><span>'+n+'</span><b>'+q+'</b>'+(pct?'<i>'+p+'</i>':'')+'</li>'}
+ return '<div class="ing"><h4>Poolish, la veille</h4><ul>'+li('Farine','100 g','40 %')+li('Eau','100 g','40 %')+li('Levure sèche','0,5 g','0,2 %')+'</ul><h4>Pâte, le jour même</h4><ul>'+li('Farine','150 g','60 %')+li('Eau tiède','100 g','40 %')+li('Levure sèche','1,5 g','0,6 %')+li('Sel fin','5 g','2 %')+li('Huile d\u2019olive','1 c. à s.','')+'</ul></div>'}
+var STEPS=[['15:15','Monter la pâte','Poolish, 150 g de farine, 100 g d\u2019eau tiède, 1,5 g de levure.',1],['15:45','Ajouter le sel et l\u2019huile','5 g de sel, 1 c. à s. d\u2019huile.',1],['15:50','Trois séries de rabats','Étirer, replier, tourner. 30 minutes après chaque série.',2],['17:20','Étaler sur la plaque huilée','Du bout des doigts, sans chasser le gaz.',0],['18:00','Préchauffer le four','230 °C, voûte et sole.',0],['18:25','Trouer, verser la saumure','Doigts huilés, bien au fond.',0],['18:30','Cuire','Jusqu\u2019à ce que le dessous soit bien doré.',0]];
+function steps(n,from){return '<div class="steps">'+STEPS.slice(from||0,(from||0)+n).map(function(s){return '<div class="st'+(s[3]===1?' done':s[3]===2?' cur':'')+'"><time>'+s[0]+'</time><div><b>'+s[1]+'</b><small>'+s[2]+'</small>'+(s[3]===2?'<span class="chip">Série 2 sur 3 · 12:40</span>':'')+'</div><span class="ck"></span></div>'}).join('')+'</div>'}
+var plan='<div class="plan"><svg viewBox="0 0 210 150"><rect x="24" y="14" width="162" height="108" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M24 136h162M24 131v10M186 131v10M10 14v108M5 14h10M5 122h10" stroke="currentColor" stroke-width="1"/><text x="105" y="148" text-anchor="middle">30 cm</text><text x="6" y="72" text-anchor="middle" transform="rotate(-90 6 72)">20 cm</text><text x="105" y="64" text-anchor="middle">250 g de farine</text><text x="105" y="80" text-anchor="middle">hydratation 80 %</text></svg></div>';
+var rec='<div class="rec"><div><b>Focaccia ligure</b><small>Sur poolish, hydratation 80 % · 3 h 15 + une nuit</small></div><span class="star">★</span></div>';
+var big='<div class="big"><div class="l"><span class="stepn">Étape 5 sur 10 · 15:50</span><div class="t">Trois séries de rabats</div><div class="d">Étirer, replier, tourner. Couvrir et attendre 30 minutes après chaque série.</div></div><div class="r"><span class="sub">Série 2 sur 3</span><span class="clock">12:40</span><span class="ser"><i class="on"></i><i class="on"></i><i></i></span><span class="bigbtn">Étape faite</span></div></div>';
+var homeBig='<div class="big"><div class="l"><span class="stepn">Focaccia ligure · étape 5 sur 10</span><div class="t">Trois séries de rabats</div><div class="d">Prochaine étape à 17:20 : étaler sur la plaque huilée.</div></div><div class="r"><span class="sub">Série 2 sur 3</span><span class="clock">12:40</span><span class="ser"><i class="on"></i><i class="on"></i><i></i></span><span class="bigbtn">Reprendre</span></div></div>';
+
+/* Géométrie mesurée sur le téléphone (27 décembre 2026). */
+var POS={
+ fp:{w:461,h:678,name:'Fermé, portrait',cap:'461 × 678 · contenu 377 de large, actions dans la colonne de l\u2019heure'},
+ fl:{w:678,h:461,name:'Fermé, paysage',cap:'678 × 461 · contenu 594 de large, colonne de l\u2019heure à gauche'},
+ op:{w:951,h:669,name:'Ouvert, paysage (double page)',cap:'951 × 669 · deux pages de part et d\u2019autre du pli, actions à droite'},
+ ov:{w:669,h:869,name:'Ouvert, portrait',cap:'669 × 869 · pli horizontal à 394 points du haut, actions à droite'}};
+function colSys(top){return '<div><div class="sys">23:41<br>▮▮▮ 82</div>'+(top?'<div class="cam"></div>':'')+'</div>'}
+function rail(screen){var a=screen==='home'?[ib('search'),ib('add',1),ib('timer')]:[ib('prev'),ib('check',1),ib('next')];
+ return '<div class="rb">'+ib('home')+'<span style="height:6px"></span>'+a.join('')+'</div><div class="rb">'+ib('more')+'</div>'}
+function frame(theme,screen,p){
+ var P=POS[p], h='';
+ if(p==='fp'){
+  h+='<div class="content" style="right:84px;bottom:34px">'+(screen==='home'
+    ?'<div><div class="eyebrow">Dimanche 27 décembre</div><div class="h1">Livre de cuisine</div></div>'+signet+cats(6)
+    :'<div><div class="eyebrow">Pains et pâtes</div><div class="h1">Focaccia ligure</div><div class="mu">Sur poolish, hydratation 80 %</div></div>'+seg+facts+plan+'<div class="pager"><i class="on"></i><i></i><i></i><span>Fiche · 1 sur 3</span></div>')+'</div>';
+  h+='<div class="col" style="right:0;width:84px;padding-right:12px">'+colSys(1)+'<div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding-top:96px;width:100%">'+rail(screen)+'</div></div>';
+ }
+ if(p==='fl'){
+  h+='<div class="col" style="left:0;width:84px;padding-left:12px"><div class="cam" style="margin:0 0 6px"></div><div class="sys">23:41</div><div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding-top:10px;width:100%">'+rail(screen)+'</div></div>';
+  h+='<div class="content" style="left:84px;bottom:34px;padding:18px 22px 6px 14px">'+(screen==='home'?homeBig:big)+'</div>';
+ }
+ if(p==='op'){
+  var L='left:28px;width:412px;top:22px;bottom:40px', R='left:514px;right:100px;top:22px;bottom:40px';
+  if(screen==='home'){
+   h+='<div class="pageL" style="'+L+';padding-left:26px;--rowh:46px;gap:10px"><div><div class="eyebrow">Dimanche 27 décembre</div><div class="h1">Livre de cuisine</div></div>'+signet+cats(6)+'</div>'+tabs('left',4);
+   h+='<div class="pageR" style="'+R+'"><div><div class="eyebrow">Onglet 5</div><div class="h1">Pains et pâtes</div></div>'+rec+'<div class="empty">Une seule recette pour l\u2019instant. Touche + pour en ajouter une.</div></div>';
+  }else{
+   h+='<div class="pageL" style="'+L+'"><div><div class="eyebrow">Pains et pâtes</div><div class="h1">Focaccia ligure</div></div><div style="display:flex;gap:14px;align-items:flex-end">'+seg+'<div class="mu" style="font-size:14px">Plaque 20 × 30 cm<br>3 h 15 · 20 min à 230 °C</div></div>'+ing(theme!=='carnet')+'</div>';
+   h+='<div class="pageR" style="'+R+'"><div style="display:flex;justify-content:space-between;align-items:baseline"><div class="eyebrow">Préparation · on mange à 19:00</div><div class="eyebrow">3 sur 10</div></div>'+steps(6,1)+'</div>';
+  }
+  h+='<div class="fold v" style="left:477px"></div>';
+  h+='<div class="col" style="right:0;width:84px;padding-right:12px">'+colSys(0)+'<div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding-top:150px;width:100%">'+rail(screen)+'</div></div>';
+ }
+ if(p==='ov'){
+  var T='left:24px;right:88px;top:20px;height:336px', B='left:24px;right:88px;top:432px;bottom:40px';
+  if(screen==='home'){
+   h+='<div class="top" style="'+T+'"><div><div class="eyebrow">Dimanche 27 décembre</div><div class="h1">Livre de cuisine</div></div>'+signet+rec+'</div>';
+   h+='<div class="bot" style="'+B+'"><div class="eyebrow">Catégories</div>'+tiles()+'</div>';
+  }else{
+   h+='<div class="top" style="'+T+'"><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div><div class="eyebrow">Pains et pâtes</div><div class="h1">Focaccia ligure</div></div>'+seg+'</div><div class="two">'+ing(false).replace('</ul><h4>','</ul>'+plan+'</div><div class="ing"><h4>')+'</div></div>';
+   h+='<div class="bot" style="'+B+'"><div style="display:flex;justify-content:space-between"><div class="eyebrow">Préparation · on mange à 19:00</div><div class="eyebrow">3 sur 10</div></div>'+steps(4,1)+'</div>';
+  }
+  h+='<div class="fold h" style="top:394px"></div>';
+  h+='<div class="col" style="right:0;width:72px">'+rail(screen)+'</div>';
+ }
+ var s=p==='op'?.62:p==='ov'?.56:p==='fl'?.66:.66;
+ return '<figure><div class="dev" style="width:'+(P.w*s+14)+'px;height:'+(P.h*s+14)+'px"><div class="sc" style="width:'+P.w+'px;height:'+P.h+'px;transform:scale('+s+')"><div class="fr t-'+theme+'" data-pos="'+p+'" data-screen="'+screen+'">'+h+'</div></div></div><figcaption><b>'+P.name+'</b> · '+P.cap+'</figcaption></figure>';
+}
+var TH=[['carnet','A · Carnet','Le plus proche du carnet papier : fond clair et chaud, titres en caractères à empattements, une couleur par catégorie sur les onglets. Calme, facile à lire, peu contrasté de loin.'],
+ ['passe','B · Passe','Pensé pour le coup de feu : fond noir, texte en capitales grasses, chiffres en très grand, une seule couleur d\u2019alerte. Le plus lisible à bout de bras et les mains occupées, le moins « livre ».'],
+ ['planche','C · Planche technique','Le manuel professionnel : fond blanc, traits nets, chiffres à chasse fixe, pourcentages et cotes partout, un seul bleu. Le plus précis, le plus dense.']];
+var out='';
+TH.forEach(function(t){
+ out+='<section data-theme="'+t[0]+'"><h2>'+t[1]+'</h2><p class="why">'+t[2]+'</p>';
+ [['home','Accueil'],['fiche','Fiche focaccia']].forEach(function(sc){
+  out+='<h3>'+sc[1]+'</h3><div class="rowf">'+['fp','fl','op','ov'].map(function(p){return frame(t[0],sc[0],p)}).join('')+'</div>';
+ });
+ out+='</section>';
+});
+document.getElementById('out').innerHTML=out;
+[].forEach.call(document.querySelectorAll('[data-th]'),function(b){b.onclick=function(){
+ document.getElementById('root').classList.toggle('dark',b.dataset.th==='dark');
+ [].forEach.call(document.querySelectorAll('[data-th]'),function(x){x.setAttribute('aria-pressed',x===b)});
+}});
+})();
+</script>
+</body>
+</html>

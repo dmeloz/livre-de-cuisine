@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" id="vp" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+/* iPhone Duo plié : la page va sous la colonne de l'heure. Rien ne change déplié ni sur les autres iPhone.
+   Recette du skill iphone-duo-sidebar-by-d, reprise telle quelle. Deux ajouts : le réglage « affichage normal »
+   (NORMAL) qui la coupe, et window.__duo qui garde les valeurs brutes pour le rapport de mesure. */
+(function(){
+  var NORMAL=false; try{NORMAL=localStorage.getItem('ldc-normal')==='1'}catch(e){}
+  window.__duo={normal:NORMAL,mode:'',W:0,strip:0,raw:null};
+  if(NORMAL)return;
+  var DEF='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover', W=0, S0=0, MODE='';
+  function vp(){return document.getElementById('vp')}
+  function de(){return document.documentElement}
+  function reset(){W=0; MODE=''; de().classList.remove('duowide'); vp().setAttribute('content',DEF); window.__duo.mode=''; window.__duo.W=0; window.__duo.strip=0;}
+  function check(){
+    var sw=Math.min(screen.width,screen.height), iw=innerWidth, ih=innerHeight;
+    /* Déplié ou tourné : on revient au viewport normal, puis on revérifie. */
+    if(W){ if(ih<iw||sw!==S0){reset(); setTimeout(check,250);} return; }
+    var ios=/iP(hone|od)/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
+    var sc=(window.visualViewport&&visualViewport.scale)||1, viewW=Math.round(iw*sc), strip=0;
+    if(ios&&ih>iw&&iw-viewW>=50&&iw-viewW<=120){ strip=iw-viewW; W=iw; MODE='shrink'; }           /* écran d'accueil, page rapetissée */
+    else if(ios&&ih>iw&&iw>=460&&iw<=472&&Math.abs(sw-iw)<=2){ strip=84; W=iw; MODE='shrink'; } /* idem, zoom non annoncé */
+    else if(ih>iw&&iw>=360&&iw<=400&&sw-iw>=50&&sw-iw<=120){ strip=sw-iw; W=sw; MODE='narrow'; } /* Safari : 382 reçus */
+    else if(ios&&ih>iw&&iw>=380&&iw<=384){ strip=84; W=iw+84; MODE='narrow'; }
+    if(!W)return;
+    S0=sw;
+    window.__duo.mode=MODE; window.__duo.W=W; window.__duo.strip=strip;
+    window.__duo.raw={iw:iw,ih:ih,sw:screen.width,sh:screen.height,sc:sc};
+    vp().setAttribute('content',MODE==='shrink'
+      ?'width='+W+', initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'
+      :'width='+W+', user-scalable=no, viewport-fit=cover');
+    de().classList.add('duowide'); de().style.setProperty('--strip',strip+'px');
+  }
+  check();
+  addEventListener('load',function(){ if(!W)check(); });
+  addEventListener('resize',function(){clearTimeout(window.__dwT); window.__dwT=setTimeout(check,150);});
+})();
+</script>
+<title>Livre de cuisine · Mesures</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recettes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Page de mesure de l'iPhone Duo pour l'app Livre de cuisine.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#16181a;--mute:#5d646b;--line:#dfe2e5;--fill:#eceef0;--card:#f6f7f8;--acc:#0b6b58;--acc-ink:#fff;--ok:#0b6b58;--no:#b3261e;--band:rgba(214,48,49,.28);--band-line:#d63031}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--ink:#f2f3f4;--mute:#a3abb3;--line:#2c3136;--fill:#23272b;--card:#15181b;--acc:#5fd3b9;--acc-ink:#00201a;--ok:#5fd3b9;--no:#ff8a80;--band:rgba(255,120,117,.3);--band-line:#ff7875}}
+*{box-sizing:border-box;min-width:0}
+html{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+h1,h2,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+
+.app{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(112px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1{font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.sub{color:var(--mute);margin-top:4px;font-size:15px}
+h2{font-size:20px;font-weight:650;letter-spacing:-.01em;margin-bottom:8px}
+section{margin-top:28px}
+.help{color:var(--mute);font-size:15px;margin-bottom:10px}
+.steps li{display:flex;gap:10px;padding:5px 0}
+.steps b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--fill);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.warn{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--fill);font-size:15px}
+
+.now{font-variant-numeric:tabular-nums;font-size:15px;color:var(--mute);margin-bottom:6px}
+.now b{color:var(--ink);font-weight:600}
+.pos li{display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid var(--line);padding:6px 0}
+.pos li.cur{font-weight:600}
+.pos .dot{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center}
+.pos li.done .dot{background:var(--ok);border-color:var(--ok)}
+.pos li.done .dot::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.pos small{display:block;font-weight:400;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+
+.btn{min-height:52px;padding:0 18px;border-radius:14px;border:1.5px solid var(--line);background:none;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s,background-color .1s}
+.btn:active{transform:scale(.97);background:var(--fill)}
+.btn.pr{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.pr:active{filter:brightness(.9)}
+.btn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn svg,.ri svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.res{font-size:15px;color:var(--mute);margin-top:6px;min-height:21px}
+.test{border-top:1px solid var(--line);padding:12px 0}
+.test p{margin-bottom:8px}
+
+.calwrap{margin:14px -8px 10px;overflow:hidden}
+.calbar{height:44px;border-left:3px solid var(--ink);border-right:3px solid var(--ink);background:linear-gradient(var(--ink),var(--ink)) center/100% 3px no-repeat;max-width:100%}
+.calv{font-variant-numeric:tabular-nums;font-weight:600}
+.sq{width:10px;height:10px;border:2px solid var(--ink);margin-top:10px}
+
+.chk li{border-top:1px solid var(--line);padding:10px 0;display:flex;align-items:center;gap:10px}
+.chk span{flex:1}
+.yn{display:flex;gap:6px;flex:none}
+.yn button{min-width:56px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:none;font-weight:600}
+.yn button[aria-pressed=true].y{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.yn button[aria-pressed=true].n{background:var(--no);border-color:var(--no);color:var(--bg)}
+
+.field{width:100%;min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 14px}
+#report{width:100%;height:230px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:12px;font:13px/1.45 ui-monospace,"SF Mono",Menlo,monospace;resize:none;margin-bottom:10px}
+
+/* Déplié en paysage : deux pages, rien dans le pli. */
+@media (min-width:800px) and (orientation:landscape){
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:72px;align-items:start}
+  .app{padding-left:max(28px,env(safe-area-inset-left));padding-right:max(28px,env(safe-area-inset-right))}
+  .colB>section:first-child{margin-top:0}
+}
+
+/* Barre du bas (déplié) : deux groupes de part et d'autre du pli. */
+.bar-b{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-between;gap:12px;padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--bg);border-top:1px solid var(--line)}
+.bar-b .g{display:flex;gap:8px;flex:1}
+.bar-b .g:last-child{justify-content:flex-end}
+.bar-b .btn{flex:0 1 auto;white-space:nowrap}
+@media (min-width:800px) and (orientation:landscape){.bar-b{gap:72px}}
+
+/* Barre latérale (plié) : skill iphone-duo-sidebar-by-d. */
+.rail{display:none}
+.rail .rt,.rail .rb{display:flex;flex-direction:column;align-items:center;gap:2px}
+.rail .rs{display:block;width:28px;height:0;margin:6px 0}
+.ri{-webkit-tap-highlight-color:transparent;border:0;background:transparent;color:inherit;width:48px;min-height:52px;padding:4px 0;display:flex;flex-direction:column;align-items:center;font:inherit}
+.ri .ic{width:44px;height:44px;border-radius:99px;display:flex;align-items:center;justify-content:center;transition:background-color .12s,transform .12s}
+.ri:not(:disabled):active .ic{background:var(--fill);transform:scale(.94)}
+.ri.pr:not(:disabled):active .ic{background:var(--acc);filter:brightness(.88)}
+.ri .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ri.pr .ic{background:var(--acc);color:var(--acc-ink)}
+.toast{position:fixed;z-index:60;top:calc(12px + env(safe-area-inset-top));right:16px;left:16px;margin:auto;max-width:340px;padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;text-align:center;opacity:0;transform:translateY(-8px);transition:opacity .18s,transform .18s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+@media (min-width:800px) and (orientation:landscape){.toast{left:28px;right:calc(50% + 36px);margin:0;max-width:none}}
+
+@media (max-width:599.98px),(orientation:landscape) and (max-height:480px){
+  body.rm .rail{display:flex;position:fixed;top:0;right:0;bottom:0;z-index:20;box-sizing:border-box;
+    width:calc(48px + env(safe-area-inset-right));
+    padding:max(12px,env(safe-area-inset-top)) env(safe-area-inset-right) calc(10px + env(safe-area-inset-bottom)) 0;
+    flex-direction:column;justify-content:space-between;background:transparent;overflow-y:auto;overscroll-behavior:contain}
+  body.rm .app{padding-right:calc(60px + env(safe-area-inset-right));padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+  body.rm .bar-b{display:none}
+  body.rm .toast{left:16px;right:calc(48px + env(safe-area-inset-right) + 8px)}
+}
+html.duowide,html.duowide body{overflow-x:hidden}
+@media (max-width:599.98px) and (orientation:portrait){
+  html.duowide body.rm .rail{width:var(--strip,84px);padding:164px 12px calc(10px + env(safe-area-inset-bottom)) 0;align-items:center}
+  html.duowide body.rm .rail .rt,html.duowide body.rm .rail .rb,html.duowide .ri{width:100%}
+  html.duowide body.rm .app{padding-right:calc(var(--strip,84px) + 16px)}
+  html.duowide body.rm .toast{right:calc(var(--strip,84px) + 8px)}
+}
+@media (orientation:landscape) and (max-height:480px){
+  body.rm .rail{width:max(56px,env(safe-area-inset-right));
+    padding:max(10px,env(safe-area-inset-top)) 12px max(90px,calc(8px + env(safe-area-inset-bottom))) 0;align-items:center}
+  body.rm .rail .rt,body.rm .rail .rb,.ri{width:100%}
+  body.rm .app{padding-right:calc(max(56px,env(safe-area-inset-right)) + 16px)}
+  body.rm .toast{right:calc(max(56px,env(safe-area-inset-right)) + 8px)}
+}
+@media (orientation:landscape) and (max-height:480px){
+  html.rail-left body.rm .rail{left:0;right:auto;width:max(56px,env(safe-area-inset-left));
+    padding:90px 0 calc(8px + env(safe-area-inset-bottom)) 12px}
+  html.rail-left body.rm .app{padding-left:calc(max(56px,env(safe-area-inset-left)) + 16px);padding-right:max(20px,env(safe-area-inset-right))}
+  html.rail-left body.rm .toast{right:16px;left:calc(max(56px,env(safe-area-inset-left)) + 8px)}
+}
+
+/* Mire du pli */
+#mire{position:fixed;inset:0;z-index:50;background:var(--bg)}
+#mire .lines{position:absolute;inset:0;opacity:.5}
+#mire.v .lines{background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 6px)}
+#mire.h .lines{background:repeating-linear-gradient(0deg,var(--ink) 0 1px,transparent 1px 6px)}
+#band{position:absolute;background:var(--band);outline:2px solid var(--band-line)}
+#mire .cross{position:absolute;margin:0;font-size:22px;font-weight:700;white-space:nowrap;background:var(--bg);padding:2px 8px;border-radius:6px}
+#mire.v .cross{top:max(24px,env(safe-area-inset-top));left:50%;transform:translateX(-50%)}
+#mire.h .cross{left:20%;top:50%;transform:translate(-50%,-50%) rotate(-90deg)}
+#mctl{position:absolute;background:var(--bg);border:1.5px solid var(--line);border-radius:18px;padding:14px;width:min(340px,calc(50% - 64px));box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#mire.v #mctl{left:max(24px,env(safe-area-inset-left));bottom:calc(24px + env(safe-area-inset-bottom))}
+#mire.h #mctl{left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));width:min(360px,calc(100% - 48px))}
+#mctl p{font-size:15px;margin-bottom:10px}
+#mctl .val{font-variant-numeric:tabular-nums;font-weight:600}
+#mctl .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#mctl .btn{padding:0 10px;font-size:15px}
+#mctl .full{grid-column:1/-1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<script>try{if(localStorage.getItem('ldc-normal')!=='1')document.body.className='rm'}catch(e){document.body.className='rm'}</script>
+
+<main class="app" id="top">
+ <div class="cols">
+  <div class="colA">
+   <header>
+    <h1>Mesures du Duo</h1>
+    <p class="sub">Livre de cuisine · page de mesure <span id="ver"></span> · <span id="mode"></span></p>
+   </header>
+
+   <section aria-labelledby="h-how">
+    <h2 id="h-how">Marche à suivre</h2>
+    <ol class="steps">
+     <li><b>1</b><span>Dans Safari : Partager, puis « Sur l'écran d'accueil ». Ouvre ensuite la page depuis l'icône.</span></li>
+     <li><b>2</b><span>Passe par les cinq positions ci-dessous. Attends la coche à chaque fois.</span></li>
+     <li><b>3</b><span>Téléphone ouvert, règle la bande du pli, dans les deux sens.</span></li>
+     <li><b>4</b><span>Calibre la taille réelle avec une carte ou une règle.</span></li>
+     <li><b>5</b><span>Fais les tests, réponds aux questions.</span></li>
+     <li><b>6</b><span>Touche « Copier les mesures » et colle le texte dans la conversation.</span></li>
+    </ol>
+    <p class="warn" id="warn" hidden></p>
+   </section>
+
+   <section aria-labelledby="h-pos">
+    <h2 id="h-pos">Positions</h2>
+    <p class="now" id="now"></p>
+    <ul class="pos" id="pos"></ul>
+   </section>
+
+   <section aria-labelledby="h-fold">
+    <h2 id="h-fold">Pli</h2>
+    <p class="help" id="foldhelp"></p>
+    <button class="btn" id="b-fold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4 6l8-2 8 2v13l-8-2-8 2z"/></svg>Régler le pli</button>
+    <p class="res" id="foldres"></p>
+   </section>
+
+   <section aria-labelledby="h-cal">
+    <h2 id="h-cal">Taille réelle</h2>
+    <p class="help">Pour dessiner les découpes à leur vraie taille. Pose le repère contre l'écran et ajuste la barre jusqu'à ce qu'elle ait exactement la même longueur, traits des bouts compris.</p>
+    <div class="row" role="group" aria-label="Repère">
+     <button class="btn" id="ref-carte" aria-pressed="true">Carte bancaire, petit côté</button>
+     <button class="btn" id="ref-regle" aria-pressed="false">Règle, 5 cm</button>
+    </div>
+    <div class="calwrap"><div class="calbar" id="calbar"></div></div>
+    <div class="row">
+     <button class="btn" data-cal="-10" aria-label="Raccourcir de 10 points">− 10</button>
+     <button class="btn" data-cal="-1" aria-label="Raccourcir de 1 point">− 1</button>
+     <button class="btn" data-cal="1" aria-label="Allonger de 1 point">+ 1</button>
+     <button class="btn" data-cal="10" aria-label="Allonger de 10 points">+ 10</button>
+    </div>
+    <p class="res"><span class="calv" id="calv"></span></p>
+    <div id="calchk" hidden><p class="help" style="margin:10px 0 0">Contrôle : ce carré doit faire 1 cm de côté.</p><div class="sq" id="sq"></div></div>
+   </section>
+  </div>
+
+  <div class="colB">
+   <section aria-labelledby="h-tests">
+    <h2 id="h-tests">Tests</h2>
+    <div class="test"><p>Écran qui reste allumé. Lance le test, puis ne touche plus l'écran pendant 2 minutes.</p>
+     <button class="btn" id="t-wake" aria-pressed="false">Garder l'écran allumé</button><p class="res" id="r-wake"></p></div>
+    <div class="test"><p>Sonnerie A. À essayer avec le son activé, puis en mode silencieux.</p>
+     <button class="btn" id="t-sona">Jouer la sonnerie A</button><p class="res" id="r-sona"></p></div>
+    <div class="test"><p>Sonnerie B. Même essai, autre technique.</p>
+     <button class="btn" id="t-sonb">Jouer la sonnerie B</button><p class="res" id="r-sonb"></p></div>
+    <div class="test"><p>Recettes gardées sur le téléphone sans risque d'effacement automatique.</p>
+     <button class="btn" id="t-store">Demander le stockage durable</button><p class="res" id="r-store"></p></div>
+    <div class="test"><p>Saisie de texte : écris, sélectionne, colle.</p>
+     <input class="field" id="field" type="text" placeholder="Écris ici" autocomplete="off"></div>
+   </section>
+
+   <section aria-labelledby="h-chk">
+    <h2 id="h-chk">Ce que tu constates</h2>
+    <ul class="chk" id="chk"></ul>
+   </section>
+
+   <section aria-labelledby="h-set">
+    <h2 id="h-set">Réglage</h2>
+    <p class="help">L'affichage normal coupe la barre latérale et l'élargissement de la page quand le téléphone est fermé.</p>
+    <button class="btn" id="b-normal" aria-pressed="false">Affichage normal</button>
+   </section>
+
+   <section aria-labelledby="h-rep">
+    <h2 id="h-rep">Rapport</h2>
+    <textarea id="report" readonly aria-label="Rapport de mesure"></textarea>
+    <div class="row">
+     <button class="btn pr" id="b-copy2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copier les mesures</button>
+     <button class="btn" id="b-share" hidden>Partager</button>
+    </div>
+   </section>
+  </div>
+ </div>
+</main>
+
+<nav class="rail" id="rail" aria-label="Actions">
+ <div class="rt">
+  <button class="ri" id="r-top" aria-label="Haut de page"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span><span class="lb">Haut de page</span></button>
+  <i class="rs"></i>
+  <button class="ri pr" id="r-copy" aria-label="Copier les mesures"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span><span class="lb">Copier les mesures</span></button>
+ </div>
+ <div class="rb">
+  <button class="ri" id="r-clear" aria-label="Tout effacer"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></span><span class="lb">Tout effacer</span></button>
+ </div>
+</nav>
+
+<div class="bar-b" id="bar">
+ <div class="g"><button class="btn pr" id="b-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copier</button></div>
+ <div class="g"><button class="btn" id="b-clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>Tout effacer</button></div>
+</div>
+
+<div id="mire" hidden role="dialog" aria-label="Réglage du pli">
+ <div class="lines"></div>
+ <div id="band"></div>
+ <p class="cross">Texte témoin 0123456789</p>
+ <div id="mctl">
+  <p>Élargis et déplace la bande rouge jusqu'à ce qu'elle couvre toute la zone où l'image se déforme ou brille.</p>
+  <p class="val" id="mval"></p>
+  <div class="grid">
+   <button class="btn" data-fold="w-2">Plus étroite</button>
+   <button class="btn" data-fold="w2">Plus large</button>
+   <button class="btn" data-fold="o-1" id="m-prev"></button>
+   <button class="btn" data-fold="o1" id="m-next"></button>
+   <button class="btn pr full" id="m-done">Terminé</button>
+  </div>
+ </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var VER='0.1', KEY='ldc-mesure-v1';
+var $=function(i){return document.getElementById(i)};
+var S={pos:{},seen:[],fold:{},cal:null,tests:{},chk:{}};
+try{var d=JSON.parse(localStorage.getItem(KEY)); if(d&&typeof d==='object')for(var k in S)if(d[k]!=null)S[k]=d[k];}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+var POS=[['fp','Fermé, portrait'],['flg','Fermé, paysage, colonne de l\u2019heure à gauche'],['fld','Fermé, paysage, colonne de l\u2019heure à droite'],['op','Ouvert, paysage (double page)'],['ov','Ouvert, portrait (pli horizontal)']];
+var CHK=[
+ ['rail','Fermé : les boutons de la colonne répondent au toucher'],
+ ['cam','Fermé : les boutons sont alignés sous la caméra'],
+ ['zoom','Pincer ne zoome pas'],
+ ['long','Un appui long n\u2019ouvre ni loupe ni menu'],
+ ['bounce','La page ne rebondit pas en haut ni en bas'],
+ ['text','La saisie de texte marche normalement'],
+ ['a1','Sonnerie A entendue, son activé'],
+ ['a0','Sonnerie A entendue, mode silencieux'],
+ ['b1','Sonnerie B entendue, son activé'],
+ ['b0','Sonnerie B entendue, mode silencieux'],
+ ['wake','L\u2019écran est resté allumé 2 minutes'],
+ ['tent','Tu comptes cuisiner avec le téléphone à moitié ouvert, posé debout']];
+
+/* ---------- Relevé ---------- */
+var probe=document.createElement('div');
+probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;top:0;left:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+document.body.appendChild(probe);
+function envPx(expr){var e=document.createElement('div'); e.style.cssText='position:fixed;visibility:hidden;pointer-events:none;top:0;left:0;height:0;width:'+expr; document.body.appendChild(e); var w=getComputedStyle(e).width; e.remove(); return w;}
+function mm(q){try{return matchMedia(q).matches}catch(e){return null}}
+function r1(x){return Math.round(x*10)/10}
+function snap(){
+  var cs=getComputedStyle(probe), vv=window.visualViewport, o=screen.orientation, seg=null;
+  try{ if(vv&&vv.segments)seg=[].map.call(vv.segments,function(r){return [r1(r.x),r1(r.y),r1(r.width),r1(r.height)]}); }catch(e){}
+  var posture=null; try{posture=navigator.devicePosture?navigator.devicePosture.type:null}catch(e){}
+  return {iw:innerWidth,ih:innerHeight,sw:screen.width,sh:screen.height,aw:screen.availWidth,ah:screen.availHeight,
+    cw:document.documentElement.clientWidth,ch:document.documentElement.clientHeight,dpr:window.devicePixelRatio,
+    vv:vv?[r1(vv.width),r1(vv.height),r1(vv.scale),r1(vv.offsetLeft),r1(vv.offsetTop)]:null,
+    sa:[parseFloat(cs.paddingTop)||0,parseFloat(cs.paddingRight)||0,parseFloat(cs.paddingBottom)||0,parseFloat(cs.paddingLeft)||0],
+    ori:o?o.type+' '+o.angle:String(window.orientation),
+    duo:{mode:__duo.mode,W:__duo.W,strip:__duo.strip,raw:__duo.raw,normal:__duo.normal},
+    dm:(mm('(display-mode: standalone)')?'standalone ':'')+(mm('(display-mode: fullscreen)')?'fullscreen ':'')+(mm('(display-mode: browser)')?'browser ':''),
+    ns:navigator.standalone===undefined?null:navigator.standalone,
+    posture:posture,pfold:mm('(device-posture: folded)'),h2:mm('(horizontal-viewport-segments: 2)'),v2:mm('(vertical-viewport-segments: 2)'),seg:seg,
+    segenv:[envPx('env(viewport-segment-width 0 0, 0px)'),envPx('env(viewport-segment-left 1 0, 0px)'),envPx('env(viewport-segment-top 0 1, 0px)')],
+    t:new Date().toISOString()};
+}
+function classify(s){
+  var closed=Math.min(s.iw,s.ih)<520;
+  if(closed&&s.ih>=s.iw)return 'fp';
+  if(closed){ var l=s.sa[3], r=s.sa[1]; return l>r+10?'flg':r>l+10?'fld':'fl'; }
+  return s.iw>s.ih?'op':'ov';
+}
+var cur='';
+function measure(){
+  var s=snap(), id=classify(s); cur=id;
+  var p=S.pos[id]; S.pos[id]={n:(p?p.n:0)+1,s:s};
+  var sig=s.iw+'×'+s.ih+' zones '+s.sa.join('/')+' '+(s.duo.mode||'-');
+  if(S.seen.indexOf(sig)<0){S.seen.push(sig); if(S.seen.length>24)S.seen.shift();}
+  save(); render(); drawMire();
+}
+var mt=[];
+function later(){mt.forEach(clearTimeout); mt=[500,1400,2600].map(function(t){return setTimeout(measure,t)});}
+
+/* ---------- Affichage ---------- */
+function installed(){return navigator.standalone===true||mm('(display-mode: standalone)')||mm('(display-mode: fullscreen)')}
+function render(){
+  var s=(S.pos[cur]||{}).s;
+  $('ver').textContent='v'+VER;
+  $('mode').textContent=installed()?'ouverte depuis l\u2019écran d\u2019accueil':'ouverte dans le navigateur';
+  var w=$('warn');
+  if(!installed()){w.hidden=false; w.textContent='Cette page est ouverte dans le navigateur. Les mesures qui comptent sont celles prises depuis l\u2019icône de l\u2019écran d\u2019accueil.';}
+  else w.hidden=true;
+  if(s)$('now').innerHTML='Maintenant : <b>'+s.iw+' × '+s.ih+'</b> points · zones réservées haut '+s.sa[0]+', droite '+s.sa[1]+', bas '+s.sa[2]+', gauche '+s.sa[3];
+  $('pos').innerHTML=POS.map(function(p){
+    var e=S.pos[p[0]], x=e&&e.s;
+    return '<li class="'+(e?'done':'')+(p[0]===cur?' cur':'')+'"><span class="dot" aria-hidden="true"></span><span>'+p[1]+
+      '<small>'+(x?x.iw+' × '+x.ih+' · zones '+x.sa.join(' / '):'pas encore relevée')+'</small></span></li>';
+  }).join('');
+  var open=cur==='op'||cur==='ov';
+  $('b-fold').disabled=!open; $('b-fold').style.opacity=open?1:.45;
+  $('foldhelp').textContent=open?'La bande rouge doit couvrir le pli. Fais le réglage dans ce sens, puis tourne le téléphone et recommence.':'Ouvre le téléphone pour régler la marge du pli.';
+  $('foldres').textContent=['op','ov'].map(function(k){var f=S.fold[k]; return (k==='op'?'Paysage : ':'Portrait : ')+(f?'largeur '+f.w+' pt, décalage '+f.o+' pt':'pas encore réglé')}).join(' · ');
+  var c=S.cal||{ref:'carte',len:326,touched:false};
+  $('ref-carte').setAttribute('aria-pressed',c.ref==='carte'); $('ref-regle').setAttribute('aria-pressed',c.ref!=='carte');
+  $('ref-carte').classList.toggle('on',c.ref==='carte'); $('ref-regle').classList.toggle('on',c.ref!=='carte');
+  $('calbar').style.width=c.len+'px';
+  var pm=c.len/(c.ref==='carte'?53.98:50);
+  $('calv').textContent=c.len+' points pour '+(c.ref==='carte'?'53,98':'50')+' mm, soit '+pm.toFixed(2).replace('.',',')+' points par mm'+(c.touched?'':' (valeur de départ, pas encore réglée)');
+  $('calchk').hidden=!c.touched; $('sq').style.width=$('sq').style.height=(pm*10)+'px';
+  $('chk').innerHTML=CHK.map(function(q){var v=S.chk[q[0]];
+    return '<li><span id="q-'+q[0]+'">'+q[1]+'</span><span class="yn" role="group" aria-labelledby="q-'+q[0]+'">'+
+      '<button class="y" data-chk="'+q[0]+'" data-v="oui" aria-pressed="'+(v==='oui')+'">Oui</button>'+
+      '<button class="n" data-chk="'+q[0]+'" data-v="non" aria-pressed="'+(v==='non')+'">Non</button></span></li>';
+  }).join('');
+  ['wake','sona','sonb','store'].forEach(function(t){$('r-'+t).textContent=S.tests[t]||''});
+  $('b-normal').setAttribute('aria-pressed',__duo.normal); $('b-normal').classList.toggle('on',__duo.normal);
+  $('b-normal').textContent=__duo.normal?'Affichage normal : activé':'Affichage normal : désactivé';
+  $('report').value=report();
+}
+function line(id,name){
+  var e=S.pos[id]; if(!e)return '— '+name+' : pas relevée';
+  var s=e.s, o=[];
+  o.push('— '+name+' ('+e.n+' relevés)');
+  o.push('  fenêtre '+s.iw+'×'+s.ih+' · document '+s.cw+'×'+s.ch+' · écran '+s.sw+'×'+s.sh+' (utile '+s.aw+'×'+s.ah+') · dpr '+s.dpr);
+  o.push('  visualViewport '+(s.vv?s.vv[0]+'×'+s.vv[1]+' échelle '+s.vv[2]+' décalage '+s.vv[3]+','+s.vv[4]:'absent'));
+  o.push('  zones réservées haut '+s.sa[0]+' droite '+s.sa[1]+' bas '+s.sa[2]+' gauche '+s.sa[3]+' · orientation '+s.ori);
+  o.push('  réglage Duo : '+(s.duo.normal?'coupé (affichage normal)':s.duo.mode?s.duo.mode+', largeur forcée '+s.duo.W+', colonne '+s.duo.strip+', brut '+JSON.stringify(s.duo.raw):'inactif'));
+  o.push('  pli : posture '+s.posture+' · folded '+s.pfold+' · segments horiz. 2 : '+s.h2+', vert. 2 : '+s.v2+' · liste '+JSON.stringify(s.seg)+' · env '+s.segenv.join(' | '));
+  o.push('  mode '+(s.dm||'?')+'· navigator.standalone '+s.ns);
+  return o.join('\n');
+}
+function report(){
+  var o=['LIVRE DE CUISINE · MESURES v'+VER+' · '+new Date().toISOString().slice(0,16).replace('T',' ')+' UTC',
+    'Ouverture : '+(installed()?'icône de l\u2019écran d\u2019accueil':'navigateur'),'Appareil : '+navigator.userAgent+' · points de contact '+navigator.maxTouchPoints,'','POSITIONS'];
+  POS.forEach(function(p){o.push(line(p[0],p[1]))});
+  if(S.pos.fl)o.push(line('fl','Fermé, paysage, côté non reconnu'));
+  o.push('','TAILLES VUES',S.seen.join('\n')||'aucune','','PLI');
+  o.push('Ouvert paysage : '+(S.fold.op?'largeur '+S.fold.op.w+' pt, décalage '+S.fold.op.o+' pt, écran '+S.fold.op.iw+'×'+S.fold.op.ih:'pas réglé'));
+  o.push('Ouvert portrait : '+(S.fold.ov?'largeur '+S.fold.ov.w+' pt, décalage '+S.fold.ov.o+' pt, écran '+S.fold.ov.iw+'×'+S.fold.ov.ih:'pas réglé'));
+  var c=S.cal; o.push('','TAILLE RÉELLE',c&&c.touched?c.len+' pt = '+(c.ref==='carte'?'53.98':'50')+' mm → '+(c.len/(c.ref==='carte'?53.98:50)).toFixed(3)+' pt/mm ('+c.ref+', relevé en position '+c.pos+')':'pas calibrée');
+  o.push('','TESTS','Écran allumé : '+(S.tests.wake||'pas fait'),'Sonnerie A : '+(S.tests.sona||'pas faite'),'Sonnerie B : '+(S.tests.sonb||'pas faite'),'Stockage durable : '+(S.tests.store||'pas fait'),
+    'Vibration : '+('vibrate' in navigator?'disponible':'absente'),'','CONSTATS');
+  CHK.forEach(function(q){o.push((S.chk[q[0]]||'—')+' · '+q[1])});
+  return o.join('\n');
+}
+var tt;
+function toast(m){var t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show')},2600);}
+
+/* ---------- Actions ---------- */
+function copy(){
+  var txt=report();
+  function ok(){toast('Mesures copiées. Colle-les dans la conversation.')}
+  function old(){var r=$('report'); r.value=txt; r.removeAttribute('readonly'); r.focus(); r.select(); r.setSelectionRange(0,txt.length); var done=false; try{done=document.execCommand('copy')}catch(e){} r.setAttribute('readonly',''); r.blur(); done?ok():toast('Copie impossible. Sélectionne le texte du rapport à la main.');}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,old); else old();
+}
+var armed=0;
+function clearAll(){
+  if(Date.now()-armed>4000){armed=Date.now(); toast('Touche encore « Tout effacer » pour confirmer.'); return;}
+  armed=0; S={pos:{},seen:[],fold:{},cal:null,tests:{},chk:{}}; save(); measure(); toast('Mesures effacées.');
+}
+$('r-copy').onclick=$('b-copy').onclick=$('b-copy2').onclick=copy;
+$('r-clear').onclick=$('b-clear').onclick=clearAll;
+$('r-top').onclick=function(){scrollTo({top:0,behavior:'smooth'})};
+if(navigator.share){$('b-share').hidden=false; $('b-share').onclick=function(){navigator.share({title:'Mesures du Duo',text:report()}).catch(function(){})};}
+$('b-normal').onclick=function(){try{if(__duo.normal)localStorage.removeItem('ldc-normal'); else localStorage.setItem('ldc-normal','1')}catch(e){} location.reload();};
+
+/* Taille réelle */
+function cal(){return S.cal||(S.cal={ref:'carte',len:326,touched:false})}
+$('ref-carte').onclick=function(){var c=cal(); if(c.ref!=='carte'){c.ref='carte'; c.len=326; c.touched=false;} save(); render();};
+$('ref-regle').onclick=function(){var c=cal(); if(c.ref!=='regle'){c.ref='regle'; c.len=302; c.touched=false;} save(); render();};
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('button'); if(!b)return; var ds=b.dataset;
+  if(ds.cal){var c=cal(); c.len=Math.max(120,Math.min(600,c.len+ +ds.cal)); c.touched=true; c.pos=cur; save(); render();}
+  else if(ds.chk){S.chk[ds.chk]=S.chk[ds.chk]===ds.v?undefined:ds.v; save(); render(); var f=document.querySelector('[data-chk="'+ds.chk+'"][data-v="'+ds.v+'"]'); if(f)f.focus({preventScroll:true});}
+  else if(ds.fold){var f2=fold(), k=ds.fold.charAt(0), n=+ds.fold.slice(1); if(k==='w')f2.w=Math.max(4,Math.min(200,f2.w+n)); else f2.o=Math.max(-150,Math.min(150,f2.o+n)); save(); drawMire();}
+});
+
+/* Pli */
+function fold(){var s=S.fold[cur]||(S.fold[cur]={w:24,o:0}); s.iw=innerWidth; s.ih=innerHeight; return s;}
+function drawMire(){
+  var m=$('mire'); if(m.hidden)return;
+  if(cur!=='op'&&cur!=='ov'){m.hidden=true; render(); return;}
+  var v=cur==='op', f=fold(), b=$('band').style;
+  m.className=v?'v':'h';
+  if(v){b.top='0'; b.bottom='0'; b.height=''; b.left=(innerWidth/2+f.o-f.w/2)+'px'; b.width=f.w+'px';}
+  else{b.left='0'; b.right='0'; b.width=''; b.top=(innerHeight/2+f.o-f.w/2)+'px'; b.height=f.w+'px';}
+  $('m-prev').textContent=v?'Vers la gauche':'Vers le haut'; $('m-next').textContent=v?'Vers la droite':'Vers le bas';
+  $('mval').textContent='Largeur '+f.w+' points · décalage '+f.o+' points';
+}
+$('b-fold').onclick=function(){if(cur!=='op'&&cur!=='ov')return; $('mire').hidden=false; drawMire(); $('m-done').focus({preventScroll:true});};
+$('m-done').onclick=function(){$('mire').hidden=true; save(); render(); $('b-fold').focus({preventScroll:true});};
+
+/* Écran allumé */
+var lock=null, wantLock=false;
+function askLock(){
+  if(!('wakeLock' in navigator)){S.tests.wake='absent de ce navigateur'; save(); render(); return;}
+  navigator.wakeLock.request('screen').then(function(l){lock=l; S.tests.wake='accepté, écran maintenu allumé'; l.addEventListener('release',function(){lock=null}); save(); render();},
+    function(err){setWake(false); S.tests.wake='refusé : '+(err&&err.name||err); save(); render();});
+}
+function setWake(on){wantLock=on; var b=$('t-wake'); b.setAttribute('aria-pressed',on); b.classList.toggle('on',on); b.textContent=on?'Arrêter le test':'Garder l\u2019écran allumé';}
+$('t-wake').onclick=function(){
+  setWake(!wantLock);
+  if(wantLock)askLock(); else if(lock){lock.release(); S.tests.wake=(S.tests.wake||'')+' · arrêté'; save(); render();}
+};
+document.addEventListener('visibilitychange',function(){ if(!document.hidden){later(); if(wantLock&&!lock)askLock();} });
+
+/* Sonneries : A = Web Audio, B = élément audio. */
+var ac;
+$('t-sona').onclick=function(){
+  try{ var AC=window.AudioContext||window.webkitAudioContext; ac=ac||new AC(); ac.resume();
+    for(var i=0;i<3;i++){var o=ac.createOscillator(), g=ac.createGain(); o.frequency.value=880; g.gain.value=.25; o.connect(g); g.connect(ac.destination); o.start(ac.currentTime+i*.35); o.stop(ac.currentTime+i*.35+.2);}
+    S.tests.sona='jouée (Web Audio, état '+ac.state+')';
+  }catch(e){S.tests.sona='erreur : '+(e&&e.name||e);}
+  save(); render();
+};
+function wav(){
+  var sr=22050, n=Math.floor(sr*1.05), buf=new ArrayBuffer(44+n*2), v=new DataView(buf), i;
+  function str(o,s){for(var j=0;j<s.length;j++)v.setUint8(o+j,s.charCodeAt(j))}
+  str(0,'RIFF'); v.setUint32(4,36+n*2,true); str(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); str(36,'data'); v.setUint32(40,n*2,true);
+  for(i=0;i<n;i++){var t=i/sr, on=(t%.35)<.2; v.setInt16(44+i*2,on?Math.sin(2*Math.PI*880*t)*9000:0,true);}
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+}
+var au;
+$('t-sonb').onclick=function(){
+  try{ au=au||new Audio(wav()); au.currentTime=0; var p=au.play();
+    if(p&&p.then)p.then(function(){S.tests.sonb='jouée (élément audio)'; save(); render();},function(e){S.tests.sonb='refusée : '+(e&&e.name||e); save(); render();});
+    else{S.tests.sonb='jouée (élément audio)'; save(); render();}
+  }catch(e){S.tests.sonb='erreur : '+(e&&e.name||e); save(); render();}
+};
+$('t-store').onclick=function(){
+  if(!(navigator.storage&&navigator.storage.persist)){S.tests.store='absent de ce navigateur'; save(); render(); return;}
+  navigator.storage.persist().then(function(ok){
+    var done=function(q){S.tests.store=(ok?'accordé':'non accordé')+(q?' · place annoncée '+Math.round(q/1048576)+' Mo':''); save(); render();};
+    if(navigator.storage.estimate)navigator.storage.estimate().then(function(e){done(e.quota)},function(){done()}); else done();
+  },function(e){S.tests.store='erreur : '+(e&&e.name||e); save(); render();});
+};
+
+/* Pas de zoom au pincement ni de menu à l'appui long. La saisie reste normale. */
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
+document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.length>1)e.preventDefault(); },{passive:false});
+document.addEventListener('contextmenu',function(e){ if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault(); });
+
+/* De quel côté est la colonne en paysage (skill). */
+(function(){
+  function side(){ var cs=getComputedStyle(probe), l=parseFloat(cs.paddingLeft)||0, r=parseFloat(cs.paddingRight)||0;
+    document.documentElement.classList.toggle('rail-left', innerWidth>innerHeight&&l>r+10); }
+  function lat(){[60,300,700,1300].forEach(function(t){setTimeout(side,t)})}
+  side(); lat(); addEventListener('resize',lat); addEventListener('orientationchange',lat);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden)lat(); });
+  try{matchMedia('(orientation:landscape)').addEventListener('change',lat)}catch(e){}
+})();
+
+addEventListener('resize',function(){later(); drawMire();});
+addEventListener('orientationchange',later);
+if(window.visualViewport)visualViewport.addEventListener('resize',later);
+measure(); later();
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').then(null,function(){})}catch(e){}}
+})();
+</script>
+</body>
+</html>

@@ -146,21 +146,21 @@ section{margin-top:28px}
 }
 html.duowide,html.duowide body{overflow-x:hidden}
 @media (max-width:599.98px) and (orientation:portrait){
-  html.duowide body.rm .rail{width:var(--strip,84px);padding:164px 12px calc(10px + env(safe-area-inset-bottom)) 0;align-items:center}
+  html.duowide body.rm .rail{width:var(--strip,84px);padding:var(--rail-top,164px) 12px calc(10px + env(safe-area-inset-bottom)) 0;align-items:center}
   html.duowide body.rm .rail .rt,html.duowide body.rm .rail .rb,html.duowide .ri{width:100%}
   html.duowide body.rm .app{padding-right:calc(var(--strip,84px) + 16px)}
   html.duowide body.rm .toast{right:calc(var(--strip,84px) + 8px)}
 }
 @media (orientation:landscape) and (max-height:480px){
   body.rm .rail{width:max(56px,env(safe-area-inset-right));
-    padding:max(10px,env(safe-area-inset-top)) 12px max(90px,calc(8px + env(safe-area-inset-bottom))) 0;align-items:center}
+    padding:max(10px,env(safe-area-inset-top)) 12px max(var(--rail-top,90px),calc(8px + env(safe-area-inset-bottom))) 0;align-items:center}
   body.rm .rail .rt,body.rm .rail .rb,.ri{width:100%}
   body.rm .app{padding-right:calc(max(56px,env(safe-area-inset-right)) + 16px)}
   body.rm .toast{right:calc(max(56px,env(safe-area-inset-right)) + 8px)}
 }
 @media (orientation:landscape) and (max-height:480px){
   html.rail-left body.rm .rail{left:0;right:auto;width:max(56px,env(safe-area-inset-left));
-    padding:90px 0 calc(8px + env(safe-area-inset-bottom)) 12px}
+    padding:var(--rail-top,90px) 0 calc(8px + env(safe-area-inset-bottom)) 12px}
   html.rail-left body.rm .app{padding-left:calc(max(56px,env(safe-area-inset-left)) + 16px);padding-right:max(20px,env(safe-area-inset-right))}
   html.rail-left body.rm .toast{right:16px;left:calc(max(56px,env(safe-area-inset-left)) + 8px)}
 }
@@ -184,7 +184,7 @@ html.duowide,html.duowide body{overflow-x:hidden}
     flex-direction:column;justify-content:space-between;align-items:center;background:transparent}
   body.rm .rail .rt,body.rm .rail .rb,body.rm .ri{width:100%}
   /* Quand l'heure et la batterie sont dans cette colonne, les boutons commencent dessous. Valeur du téléphone fermé, à régler sur l'appareil. */
-  html.clock-side body.rm .rail{padding-top:164px}
+  html.clock-side body.rm .rail{padding-top:var(--rail-top,164px)}
   body.rm .app{padding-right:calc(max(72px,env(safe-area-inset-right)) + 16px);padding-bottom:calc(32px + env(safe-area-inset-bottom))}
   body.rm .bar-b{display:none}
 }
@@ -286,6 +286,17 @@ html.duowide,html.duowide body{overflow-x:hidden}
      <input class="field" id="field" type="text" placeholder="Écris ici" autocomplete="off"></div>
    </section>
 
+   <section aria-labelledby="h-rail">
+    <h2 id="h-rail">Colonne des boutons</h2>
+    <p class="help">Si l'heure, la batterie ou l'île dynamique recouvrent un bouton de la colonne, écarte les boutons jusqu'à ce qu'ils soient dégagés. Fais-le pendant un appel, quand l'île est agrandie. Le réglage vaut pour la position en cours.</p>
+    <div class="row">
+     <button class="btn" data-rail="-4">Rapprocher de 4</button>
+     <button class="btn" data-rail="4">Écarter de 4</button>
+     <button class="btn" data-rail="20">Écarter de 20</button>
+    </div>
+    <p class="res"><span class="calv" id="railv"></span></p>
+   </section>
+
    <section aria-labelledby="h-chk">
     <h2 id="h-chk">Ce que tu constates</h2>
     <ul class="chk" id="chk"></ul>
@@ -352,9 +363,9 @@ html.duowide,html.duowide body{overflow-x:hidden}
 <script>
 (function(){
 'use strict';
-var VER='0.4', KEY='duo-mesure-v1';
+var VER='0.5', KEY='duo-mesure-v1';
 var $=function(i){return document.getElementById(i)};
-var S={pos:{},log:[],fold:{},cal:null,tests:{},chk:{}};
+var S={pos:{},log:[],fold:{},cal:null,tests:{},chk:{},rail:{}};
 try{var d=JSON.parse(localStorage.getItem(KEY)); if(d&&typeof d==='object')for(var k in S)if(d[k]!=null)S[k]=d[k];}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
@@ -419,6 +430,7 @@ setInterval(function(){ if(!document.hidden&&quick()!==lastSig)measure(); },1000
 function measure(){
   clockSide();
   var s=snap(), id=classify(s); cur=id;
+  applyRail();
   var p=S.pos[id]; S.pos[id]={n:(p?p.n:0)+1,s:s};
   var sig=s.iw+'×'+s.ih+' zones '+s.sa.join('/')+' '+(s.duo.mode||'-')+' ext '+s.ow+'×'+s.oh+' angle '+(screen.orientation?screen.orientation.angle:window.orientation);
   if(!S.log.length||S.log[S.log.length-1].s!==sig){S.log.push({t:new Date().toTimeString().slice(0,8),s:sig}); if(S.log.length>40)S.log.shift();}
@@ -430,6 +442,10 @@ function clockSide(){
   var open=Math.min(innerWidth,innerHeight)>=520, r=parseFloat(getComputedStyle(probe).paddingRight)||0, oh=window.outerHeight||innerHeight;
   document.documentElement.classList.toggle('clock-side', open&&innerWidth>innerHeight&&r>=50&&oh-innerHeight<40);
 }
+/* Place laissée à l'heure, à la batterie, à la caméra et à l'île dynamique avant le premier bouton, par position. */
+var RAILDEF={fp:164,flg:90,fld:90,op:164};
+function railKey(){ if(__duo.normal)return null; if(cur==='op'&&!document.documentElement.classList.contains('clock-side'))return null; return RAILDEF[cur]?cur:null; }
+function applyRail(){ var k=railKey(), v=k&&S.rail[k]; if(v)document.documentElement.style.setProperty('--rail-top',v+'px'); else document.documentElement.style.removeProperty('--rail-top'); }
 var mt=[];
 function later(){mt.forEach(clearTimeout); mt=[500,1400,2600].map(function(t){return setTimeout(measure,t)});}
 
@@ -459,6 +475,9 @@ function render(){
   var pm=c.len/(c.ref==='carte'?53.98:50);
   $('calv').textContent=c.len+' points pour '+(c.ref==='carte'?'53,98':'50')+' mm, soit '+pm.toFixed(2).replace('.',',')+' points par mm'+(c.touched?'':' (valeur de départ, pas encore réglée)');
   $('calchk').hidden=!c.touched; $('sq').style.width=$('sq').style.height=(pm*10)+'px';
+  var rk=railKey();
+  $('railv').textContent=rk?'Premier bouton à '+(S.rail[rk]||RAILDEF[rk])+' points du bord'+(S.rail[rk]?' (réglé)':' (valeur de départ)'):'Dans cette position, rien n\u2019est réservé au bout de la colonne.';
+  [].forEach.call(document.querySelectorAll('[data-rail]'),function(b){b.disabled=!rk; b.style.opacity=rk?1:.45});
   $('chk').innerHTML=CHK.map(function(q){var v=S.chk[q[0]];
     return '<li><span id="q-'+q[0]+'">'+q[1]+'</span><span class="yn" role="group" aria-labelledby="q-'+q[0]+'">'+
       '<button class="y" data-chk="'+q[0]+'" data-v="oui" aria-pressed="'+(v==='oui')+'">Oui</button>'+
@@ -493,6 +512,7 @@ function report(){
   o.push('Ouvert paysage : '+fl(S.fold.op));
   o.push('Ouvert portrait : '+fl(S.fold.ov));
   var c=S.cal; o.push('','TAILLE RÉELLE',c&&c.touched?c.len+' pt = '+(c.ref==='carte'?'53.98':'50')+' mm → '+(c.len/(c.ref==='carte'?53.98:50)).toFixed(3)+' pt/mm ('+c.ref+', relevé en position '+c.pos+')':'pas calibrée');
+  o.push('','COLONNE DES BOUTONS (points avant le premier bouton)',['fp','flg','fld','op'].map(function(k){return k+' : '+(S.rail[k]?S.rail[k]+' réglé':RAILDEF[k]+' départ')}).join(' · '));
   o.push('','TESTS','Écran allumé : '+(S.tests.wake||'pas fait'),'Sonnerie A : '+(S.tests.sona||'pas faite'),'Sonnerie B : '+(S.tests.sonb||'pas faite'),'Sonnerie C : '+(S.tests.sonc||'pas faite'),'Stockage durable : '+(S.tests.store||'pas fait'),
     'Vibration : '+('vibrate' in navigator?'disponible':'absente'),'','CONSTATS');
   CHK.forEach(function(q){o.push((S.chk[q[0]]||'—')+' · '+q[1])});
@@ -511,7 +531,7 @@ function copy(){
 var armed=0;
 function clearAll(){
   if(Date.now()-armed>4000){armed=Date.now(); toast('Touche encore « Tout effacer » pour confirmer.'); return;}
-  armed=0; S={pos:{},log:[],fold:{},cal:null,tests:{},chk:{}}; save(); measure(); toast('Mesures effacées.');
+  armed=0; S={pos:{},log:[],fold:{},cal:null,tests:{},chk:{},rail:{}}; save(); measure(); toast('Mesures effacées.');
 }
 $('r-copy').onclick=$('b-copy').onclick=$('b-copy2').onclick=copy;
 $('r-clear').onclick=$('b-clear').onclick=clearAll;
@@ -530,6 +550,7 @@ $('ref-regle').onclick=function(){var c=cal(); if(c.ref!=='regle'){c.ref='regle'
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('button'); if(!b)return; var ds=b.dataset;
   if(ds.cal){var c=cal(); c.len=Math.max(120,Math.min(600,c.len+ +ds.cal)); c.touched=true; c.pos=cur; save(); render();}
+  else if(ds.rail){var rk=railKey(); if(!rk)return; S.rail[rk]=Math.max(40,Math.min(420,(S.rail[rk]||RAILDEF[rk])+ +ds.rail)); save(); applyRail(); render();}
   else if(ds.chk){S.chk[ds.chk]=S.chk[ds.chk]===ds.v?undefined:ds.v; save(); render(); var f=document.querySelector('[data-chk="'+ds.chk+'"][data-v="'+ds.v+'"]'); if(f)f.focus({preventScroll:true});}
   else if(ds.fold){var f2=fold(), k=ds.fold.charAt(0), n=+ds.fold.slice(1); if(k==='w')f2.w=Math.max(4,Math.min(200,f2.w+n)); else f2.o=Math.max(-150,Math.min(150,f2.o+n)); f2.t=true; save(); drawMire();}
 });

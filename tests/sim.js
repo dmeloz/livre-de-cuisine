@@ -73,6 +73,14 @@ let bad=0; const fail=(n,m)=>{bad++; console.log('  ÉCHEC',n,':',m)};
   await t('#t-sona'); await t('#t-sonb'); await t('#t-sonc'); await t('#t-store'); await pg.waitForTimeout(500);
   const rs=[wk,await txt('r-sona'),await txt('r-sonb'),await txt('r-sonc'),await txt('r-store')]; console.log('   tests :',rs.join(' | '));
   if(rs.some(x=>!x))fail(name,'un test sans résultat');
+  { // colonne des boutons
+   const top0=await pg.evaluate(()=>document.querySelector('#rail button').getBoundingClientRect().top), act=!(await pg.locator('[data-rail="4"]').isDisabled());
+   const want=pid==='fp'||pid==='flg'||(pid==='op'&&h===669);
+   if(pid==='fld'){ if(!act)fail(name,'réglage de colonne inactif'); else { const b0=await pg.evaluate(()=>{const b=[...document.querySelectorAll('#rail button')].pop().getBoundingClientRect();return b.bottom}); await t('[data-rail="20"]'); const b1=await pg.evaluate(()=>{const b=[...document.querySelectorAll('#rail button')].pop().getBoundingClientRect();return b.bottom}); if(Math.abs(b0-b1-20)>1)fail(name,'colonne : '+b0+' → '+b1); await t('[data-rail="-4"]'); await t('[data-rail="-4"]'); await t('[data-rail="-4"]'); await t('[data-rail="-4"]'); await t('[data-rail="-4"]'); } }
+   else if(act!==want)fail(name,'réglage de colonne actif : '+act);
+   else if(act){ await t('[data-rail="20"]'); await t('[data-rail="4"]'); const top1=await pg.evaluate(()=>document.querySelector('#rail button').getBoundingClientRect().top); if(Math.abs(top1-top0-24)>1)fail(name,'colonne : '+top0+' → '+top1);
+     if(!/ réglé/.test(await pg.locator('#report').inputValue()))fail(name,'colonne absente du rapport'); for(let i=0;i<6;i++)await t('[data-rail="-4"]'); const top2=await pg.evaluate(()=>document.querySelector('#rail button').getBoundingClientRect().top); if(Math.abs(top2-top0)>1)fail(name,'colonne, retour : '+top2); }
+  }
   await pg.locator('#field').fill('sel 5 g'); if(await pg.locator('#field').inputValue()!=='sel 5 g')fail(name,'saisie');
   const n=await pg.locator('[data-chk]').count();
   for(let i=0;i<n;i+=2)await t(`[data-chk] >> nth=${i+(i%4?1:0)}`);

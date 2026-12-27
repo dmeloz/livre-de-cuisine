@@ -26,8 +26,8 @@ Mesures relevées sur le vrai téléphone le 27 décembre 2026, app posée sur l
 | Colonne de l'heure | Bande de 84 points, téléphone fermé, avec l'heure, la batterie et la caméra | mesuré | 4 |
 | Zone libre | La fenêtre moins les zones réservées : là où va le contenu | mesuré | 2 |
 | Bandeau du haut | 82 points en haut de l'écran que la page ne reçoit pas : toujours en portrait ouvert, par moments ailleurs | mesuré ; cause des moments à confirmer | 4 |
-| Pli | Ligne où l'écran ouvert se plie. Non détectable en web, placé par calcul | mesuré dans les deux sens | 5 |
-| Marge du pli | Bande laissée vide de part et d'autre du pli | 24 points mesurés en paysage ; valeur de travail 72 points | 5 |
+| Pli | Ligne où l'écran ouvert se plie. Non détectable en web, placé par calcul | paysage : mesuré ; portrait : calculé, à vérifier | 5 |
+| Marge du pli | Bande laissée vide de part et d'autre du pli | 16 points mesurés en paysage ; valeur de travail 72 points | 5 |
 | Double page | Ouvert en paysage : deux pages séparées par la marge du pli | défini | 5 |
 | Haut et bas | Ouvert en portrait : deux zones séparées par un pli horizontal | à définir | 5 |
 | Page seule | Fermé en portrait : une page à la fois dans la zone libre | à définir | 7 |
@@ -93,9 +93,9 @@ Les zones réservées arrivent parfois en retard après une rotation ou une ouve
 ## 5. Pli, double page, haut et bas
 
 - Le pli n'est pas détectable. On le place par calcul et on n'y met rien : ni texte, ni bouton, ni dessin coupé.
-- **Ouvert, paysage** : pli vertical au milieu de la largeur de la fenêtre, à 2 points près : bande de 24 points centrée sur x = 477,5, réglée et validée par D. sur le téléphone, bonne dans les deux sens du paysage.
-- **Ouvert, portrait** : pli horizontal au milieu de l'écran, pas au milieu de la fenêtre, puisque le bandeau du haut prend 82 points. Le pli est à `innerHeight - outerHeight / 2` du haut de la fenêtre, soit 393,5 points (41 points au-dessus du milieu). Une bande de 24 points placée là tombe pile sur le pli : constaté par D. sur le téléphone.
-- **Marge du pli** : 24 points couvrent le pli en paysage ouvert (mesuré). D. a ensuite rétréci la bande, dans les deux sens, pour qu'elle tombe pile dessus : largeur exacte attendue dans le prochain rapport. Écran à plat, le pli ne se voit pas : l'image est lisse (constaté par D.). La marge sert donc surtout quand le téléphone est à moitié plié. Valeur de travail pour la mise en page : 72 points, soit 36 de chaque côté, à resserrer au moment du design.
+- **Ouvert, paysage** : pli vertical au milieu de la largeur de la fenêtre, à 2 points près : bande de 16 points centrée sur x = 477,5, réglée et validée par D. sur le téléphone (page v0.4), bonne dans les deux sens du paysage.
+- **Ouvert, portrait** : pli horizontal au milieu de l'écran, pas au milieu de la fenêtre, puisque le bandeau du haut prend 82 points. Le pli devrait être à `innerHeight - outerHeight / 2` du haut de la fenêtre, soit 393,5 points (41 points au-dessus du milieu). Calculé, pas encore vérifié : au rapport v0.4, la mire n'avait pas été ouverte en portrait. D'ici là, ne fixe rien d'important entre 350 et 440 points du haut de la fenêtre.
+- **Marge du pli** : 16 points couvrent le pli en paysage ouvert (mesuré, page v0.4). Écran à plat, le pli ne se voit pas : l'image est lisse (constaté par D.). La marge sert donc surtout quand le téléphone est à moitié plié. Valeur de travail pour la mise en page : 72 points, soit 36 de chaque côté, à resserrer au moment du design.
 
 **Double page.** Centre-la sur le milieu de la fenêtre, pas sur le milieu de la zone libre. Si une zone est réservée d'un seul côté, les deux pages n'ont pas la même largeur, et c'est voulu.
 
@@ -116,7 +116,7 @@ Avec la fenêtre mesurée : page de gauche 412 points de large, page de droite 4
 **Barre latérale.** Les actions vont dans une colonne sur le côté dans toutes les positions. Il n'y a pas de barre du bas, téléphone ouvert compris : choix de D. du 27 décembre 2026, parce que c'est la logique du Duo et que la hauteur est comptée en paysage (une barre du bas y prenait 106 points sur 587).
 
 - **Fermé** : dans la colonne de l'heure, sous la caméra. Tout est dans le skill `iphone-duo-sidebar-by-d`, dont le script s'adapte à 461 points (il accepte 460 à 472). À 461 points, les boutons sont alignés sous la caméra et répondent au toucher : constaté par D.
-- **Ouvert, paysage** : dans les 84 points réservés à droite, où le téléphone met l'heure et la batterie. Les boutons commencent sous elles : 164 points du haut, valeur reprise du téléphone fermé. Les boutons répondent au toucher : constaté par D. Quand le bandeau du haut est affiché, l'heure n'est plus dans la colonne et les boutons remontent.
+- **Ouvert, paysage** : dans les 84 points réservés à droite, où le téléphone met l'heure et la batterie. Les boutons répondent au toucher, mais placés à 164 points du haut (valeur du téléphone fermé) ils touchent encore l'heure, la batterie ou l'île dynamique : constaté par D. (page v0.4). La bonne valeur est à relever avec le réglage « Colonne des boutons » de la page v0.5. Quand le bandeau du haut est affiché, l'heure n'est plus dans la colonne et les boutons remontent.
 - **Île dynamique** : pendant une activité en direct (un appel, par exemple), elle s'allonge dans la colonne et recouvre le premier bouton placé à 164 points : constaté par D. Une page web ne peut pas le savoir. Il faut donc laisser en permanence la place de l'île agrandie avant le premier bouton. Longueur à mesurer avec le réglage « Colonne des boutons » de la page de mesure.
 - **Ouvert, portrait** : colonne de 72 points à droite. Rien n'y est réservé par le téléphone. Un groupe en haut, un groupe en bas, rien à la hauteur du pli.
 - La double page devient inégale en paysage ouvert : page de gauche 412 points, page de droite 340 points.
@@ -262,7 +262,8 @@ La simulation ne remplace pas le téléphone : Chrome ne connaît ni le pli, ni 
 
 - Barre latérale téléphone ouvert, en portrait : réponse des boutons.
 - Cause du bandeau du haut qui apparaît par moments.
-- Longueur de l'île dynamique agrandie, pour fixer la place du premier bouton de la colonne, par position.
+- Place du premier bouton de la colonne, par position, île dynamique agrandie comprise (164 points ne suffisent pas en paysage ouvert).
+- Ouvert, portrait : position du pli dans la fenêtre (393,5 points calculés).
 - Son en mode silencieux sans session audio « playback ».
 - Points par millimètre, pour dessiner à taille réelle (environ 6 attendu, non mesuré).
 
@@ -274,5 +275,5 @@ La simulation ne remplace pas le téléphone : Chrome ne connaît ni le pli, ni 
 - 27 décembre 2026, page v0.3 : la sonnerie avec session audio « playback » s'entend en mode silencieux, d'après D.
 - 27 décembre 2026, page v0.3 : pli en paysage mesuré (24 points, 2 points à droite du milieu), rebond coupé par la page fixe, écran allumé 2 minutes, bandeau du haut passager (669 ou 587 de haut sans tourner le téléphone).
 - 27 décembre 2026, décision de D. : pas de barre du bas téléphone ouvert, actions dans une colonne à droite dans toutes les positions.
-- 27 décembre 2026, page v0.4 : pli en portrait ouvert constaté à la place calculée ; boutons de la colonne de droite réactifs téléphone ouvert ; l'île dynamique agrandie recouvre le premier bouton.
-- 27 décembre 2026, constats de D. : écran à plat, le pli ne se voit pas ; bande du pli rétrécie dans les deux sens, valeur à relever.
+- 27 décembre 2026, page v0.4 : pli en paysage ouvert ramené à 16 points, 2 points à droite du milieu ; pli en portrait toujours calculé, mire non ouverte ; boutons de la colonne de droite réactifs téléphone ouvert, mais à 164 points ils touchent l'heure, la batterie ou l'île dynamique agrandie.
+- 27 décembre 2026, constat de D. : écran à plat, le pli ne se voit pas.

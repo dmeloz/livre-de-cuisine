@@ -45,3 +45,11 @@ Rapport brut de la page de mesure. La lecture et les règles qui en découlent s
 - Pli, paysage ouvert : largeur 24, décalage 2, modifié à la main et validé. D. indique qu'il est bon dans les deux sens. Portrait ouvert : mire non ouverte.
 - Sonneries A, B et C lancées ; C avec la session audio « playback ».
 - Constats de D. : la page ne rebondit plus ; sonneries A, B et C entendues en mode silencieux ; l'écran est resté allumé 2 minutes ; tous les constats précédents confirmés.
+
+## 27 décembre 2026, page v0.4, app ouverte depuis l'icône
+
+- Ouvert, paysage : 951 × 669, zones 0 / 84 / 34 / 0, angle 270, heure dans la colonne de droite.
+- Ouvert, portrait : pas de nouveau relevé depuis la page v0.3 (29 relevés, inchangé).
+- Journal : 951 × 587 aussi à l'angle 270 (00:15:38 à 00:16:16, 00:24:43, 00:25:44 à 00:25:53). Vu en passant : 867 × 669 sans zone réservée, 461 × 596.
+- Pli, paysage ouvert : largeur 16, décalage 2, modifié à la main et validé. Portrait ouvert : mire non ouverte.
+- Constats de D. : le pli ne se voit pas sur l'image ; les boutons de la colonne de droite répondent téléphone ouvert ; ils touchent l'heure, la batterie ou l'île dynamique.

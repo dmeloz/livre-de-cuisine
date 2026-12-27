@@ -34,7 +34,7 @@ Tailles mesurées sur le téléphone le 27 décembre 2026 : fermé 461 × 678 po
 - **Pli :** rien dans la marge du pli (texte, bouton, dessin). Valeur de travail : 72 points, largeur réelle à mesurer. La double page se centre sur le milieu de l'écran, pas sur le milieu de la zone libre.
 - **Gestes :** glisser tourne la page à l'intérieur de la recette. Les onglets et le sommaire changent de recette. Le glissement part du milieu de la page, pas du bord, pour ne pas croiser le retour iOS. Chaque geste a son bouton.
 - **Onglets :** les six catégories sur le bord de la page. La colonne latérale garde les actions (accueil, recherche, ajouter, minuteurs).
-- **Barres :** fermé, colonne latérale et pas de barre du bas. Ouvert, barre du bas en deux groupes de part et d'autre du pli.
+- **Barres :** pas de barre du bas, dans aucune position. Les actions vont dans une colonne sur le côté : la colonne de l'heure téléphone fermé, une colonne à droite téléphone ouvert (décision du 27 décembre 2026, qui remplace la barre du bas prévue au départ).
 - **Cibles :** 56 points au moins pour les actions de cuisine, 44 ailleurs.
 - **Blocages :** pas de zoom au pincement, pas de loupe ni de menu à l'appui long, pas de rebond. La saisie de texte reste normale.
 - **Réglage « affichage normal » :** coupe la colonne latérale et l'élargissement à 466 points.
@@ -112,7 +112,7 @@ Saisons, conversions, cuissons, découpes, bases, dressage. Toutes dessinées en
 
 ## 10. Étapes
 
-- **0a. Mesures.** Page de mesure publiée à l'adresse définitive. Fait : tailles dans les cinq positions, écran allumé, stockage, blocages de zoom et d'appui long, barre latérale sous la caméra, pli en paysage. Reste (page v0.3) : rebond, son en mode silencieux, pli en portrait, ce qui change la hauteur en paysage ouvert, calibrage.
+- **0a. Mesures.** Fait avec les pages v0.1 à v0.3 : tailles, pli en paysage, écran allumé, stockage, son en mode silencieux, blocages, rebond. Reste : la colonne de droite téléphone ouvert (page v0.4), le pli en portrait, le calibrage pour les découpes.
 - **0b. Directions visuelles.** Trois directions (Carnet, Passe, Planche technique) sur l'accueil et la fiche focaccia, dans les quatre positions, aux tailles mesurées. Choix, corrections.
 - **0c. Référence écrite.** Règles UI/UX et modèle de fiche, après essai sur trois recettes. Arrêt, approbation.
 - **1a. Accueil et fiche focaccia.** Arrêt, test sur le téléphone.

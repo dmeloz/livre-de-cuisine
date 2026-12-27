@@ -35,3 +35,13 @@ Rapport brut de la page de mesure. La lecture et les règles qui en découlent s
 - Constats de D. : en paysage ouvert, l'heure et la batterie ont été vues en haut et sur le côté ; le cadre laisse une bande vide ; boutons de la colonne alignés sous la caméra et réactifs ; pincer ne zoome pas ; pas de loupe ni de menu à l'appui long ; saisie normale ; la page rebondit encore ; sonneries A et B entendues avec le son, pas en mode silencieux ; usage à moitié ouvert, posé debout, prévu.
 - Sonnerie A : contexte audio à l'état « suspended » au moment du lancement.
 - Non fait : bande du pli en portrait, calibrage, tenue de l'écran allumé sur 2 minutes.
+
+## 27 décembre 2026, page v0.3, app ouverte depuis l'icône
+
+- Ouvert, paysage : 951 × 669, écran 951 × 669, zones 0 / 84 / 34 / 0, angles 90 et 270.
+- Ouvert, portrait : 669 × 869, écran 669 × 951, zones 0 / 0 / 34 / 0.
+- Journal, angle 90 constant : 951 × 669 à 00:08:55, 587 à 00:09:04, 669 à 00:09:55, 587 à 00:10:04, 669 à 00:10:32, 587 à 00:11:16, 669 à 00:11:28, 587 à 00:11:51, 669 à 00:12:11, 587 à 00:13:54, 669 à 00:14:48. Zones 0 / 84 / 34 / 0 dans les deux cas.
+- Fermé, portrait, dernier relevé : 461 × 596, écran 461 × 678, zones 0 / 0 / 34 / 0, visualViewport décalé de 73 vers le bas, svh 596, dvh 669.
+- Pli, paysage ouvert : largeur 24, décalage 2, modifié à la main et validé. D. indique qu'il est bon dans les deux sens. Portrait ouvert : mire non ouverte.
+- Sonneries A, B et C lancées ; C avec la session audio « playback ».
+- Constats de D. : la page ne rebondit plus ; sonneries A, B et C entendues en mode silencieux ; l'écran est resté allumé 2 minutes ; tous les constats précédents confirmés.

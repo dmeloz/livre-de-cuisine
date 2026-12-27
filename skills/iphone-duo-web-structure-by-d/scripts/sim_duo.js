@@ -12,9 +12,9 @@ const CASES=[
  ['ferme-portrait',461,678,[0,84,34,0],[413.2,47.8,0,164]],
  ['ferme-paysage-gauche',678,461,[0,0,34,84],[47.8,47.8,0,82]],
  ['ferme-paysage-droite',678,461,[0,84,34,0],[630.2,413.2,379,461]],
- ['ouvert-paysage-heure-sur-le-cote',951,669,[0,84,34,0],null],
- ['ouvert-paysage-heure-en-haut',951,587,[0,84,34,0],null],
- ['ouvert-paysage-heure-en-haut-sans-zone',951,587,[0,0,34,0],null],
+ ['ouvert-paysage',951,669,[0,84,34,0],null],
+ ['ouvert-paysage-bandeau',951,587,[0,84,34,0],null],
+ ['ouvert-paysage-bandeau-sans-zone',951,587,[0,0,34,0],null],
  ['ouvert-portrait',669,869,[0,0,34,0],null]];
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.json':'application/json','.webmanifest':'application/manifest+json'};
 let bad=0;
@@ -31,6 +31,9 @@ let bad=0;
   });
   await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));
   const ctx=await b.newContext({viewport:{width:w,height:h},screen:{width:461,height:678},userAgent:UA,hasTouch:true});
+  // Chrome ne connaît pas le bandeau du haut : on lui donne la taille de l'écran relevée sur le téléphone.
+  const outer=w===951?[951,669]:w===669?[669,951]:[w,h];
+  await ctx.addInitScript(o=>{Object.defineProperty(window,'outerWidth',{get:()=>o[0]});Object.defineProperty(window,'outerHeight',{get:()=>o[1]});},outer);
   const pg=await ctx.newPage(), errs=[];
   pg.on('pageerror',e=>errs.push(String(e))); pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
   await pg.goto('http://localhost:'+srv.address().port+'/'+PAGE); await pg.waitForTimeout(1800);
@@ -42,9 +45,11 @@ let bad=0;
    const inRail=e=>e.closest('#rail,.rail');
    const els=[...document.querySelectorAll('button,a,input,select,textarea,label,h1,h2,h3,h4,p,li,img')].filter(vis);
    const closed=Math.min(iw,ih)<520, wide=iw>=800&&iw>ih;
+   const railEl=document.querySelector('#rail,.rail'), railBox=railEl&&vis(railEl)?railEl.getBoundingClientRect():null;
    for(const e of els){ const r=e.getBoundingClientRect();
     if(r.left<-0.5||r.right>iw+0.5)o.push('hors écran : '+lab(e));
     if(closed&&!inRail(e)){ if(sa[1]&&r.right>iw-sa[1]+0.5)o.push('sous la colonne de l\u2019heure : '+lab(e)); if(sa[3]&&r.left<sa[3]-0.5)o.push('sous la colonne de l\u2019heure : '+lab(e)); }
+    if(railBox&&!inRail(e)&&r.right>railBox.left+0.5&&r.left<railBox.right-0.5&&r.bottom>railBox.top&&r.top<railBox.bottom)o.push('sous la barre latérale : '+lab(e));
     if(wide&&!e.closest('[data-pli-ok]')&&r.left<iw/2+fold/2-0.5&&r.right>iw/2-fold/2+0.5)o.push('dans la marge du pli : '+lab(e));
     if(e.tagName==='BUTTON'&&(r.width<44||r.height<44))o.push('bouton trop petit '+Math.round(r.width)+'×'+Math.round(r.height)+' : '+lab(e));
    }

@@ -2,20 +2,24 @@
 const {chromium}=require('playwright'); const fs=require('fs'), path=require('path');
 const ROOT=path.join(__dirname,'..'), OUT=process.argv[2]||require('os').tmpdir();
 const UA='Mozilla/5.0 (iPhone; CPU iPhone OS 27_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1';
-// nom, w, h, zones [haut,droite,bas,gauche], caméra [cx,cy,zoneY0,zoneY1] ou null, rail attendu, id position
+// nom, w, h, zones [haut,droite,bas,gauche], caméra [cx,cy,zoneY0,zoneY1] ou null, téléphone ouvert, id position
+// La barre latérale est attendue partout : pas de barre du bas, même téléphone ouvert.
 // Tailles relevées sur le téléphone le 27 décembre 2026 (page de mesure v0.1).
 const CASES=[
- ['ferme-portrait',461,678,[0,84,34,0],[413.2,47.8,0,164],true,'fp'],
- ['ferme-paysage-gauche',678,461,[0,0,34,84],[47.8,47.8,0,82],true,'flg'],
- ['ferme-paysage-droite',678,461,[0,84,34,0],[630.2,413.2,379,461],true,'fld'],
- ['ouvert-paysage',951,587,[0,84,34,0],null,false,'op'],
- ['ouvert-paysage-669',951,669,[0,84,34,0],null,false,'op'],
- ['ouvert-portrait',669,869,[0,0,34,0],null,false,'ov']];
+ ['ferme-portrait',461,678,[0,84,34,0],[413.2,47.8,0,164],false,'fp'],
+ ['ferme-paysage-gauche',678,461,[0,0,34,84],[47.8,47.8,0,82],false,'flg'],
+ ['ferme-paysage-droite',678,461,[0,84,34,0],[630.2,413.2,379,461],false,'fld'],
+ ['ouvert-paysage',951,587,[0,84,34,0],null,true,'op'],
+ ['ouvert-paysage-669',951,669,[0,84,34,0],null,true,'op'],
+ ['ouvert-portrait',669,869,[0,0,34,0],null,true,'ov']];
 let bad=0; const fail=(n,m)=>{bad++; console.log('  ÉCHEC',n,':',m)};
 (async()=>{
  const b=await chromium.launch({args:['--no-proxy-server']});
- for(const [name,w,h,sa,cam,rail,pid] of CASES){
+ for(const [name,w,h,sa,cam,open,pid] of CASES){ const rail=true;
   const ctx=await b.newContext({viewport:{width:w,height:h},screen:{width:w,height:h},userAgent:UA,hasTouch:true,permissions:['clipboard-read','clipboard-write']});
+  // Chrome ne connaît pas la bande hors fenêtre : on lui donne la taille de l'écran relevée sur le téléphone.
+  const outer=pid==='op'?[951,669]:pid==='ov'?[669,951]:[w,h], g=pid==='ov'?Math.round((h-951)/2):0;
+  await ctx.addInitScript(o=>{Object.defineProperty(window,'outerWidth',{get:()=>o[0]});Object.defineProperty(window,'outerHeight',{get:()=>o[1]});},outer);
   const pg=await ctx.newPage(); const errs=[];
   pg.on('pageerror',e=>errs.push(String(e))); pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
   const srv=require('http').createServer((q,r)=>{
@@ -36,6 +40,8 @@ let bad=0; const fail=(n,m)=>{bad++; console.log('  ÉCHEC',n,':',m)};
   if((st.bar==='none')!==rail)fail(name,'barre du bas '+st.bar);
   const idx=['fp','flg','fld','op','ov'].indexOf(pid);
   if(!/done/.test(st.done[idx])||!/cur/.test(st.done[idx]))fail(name,'position non cochée : '+st.done.join('|'));
+  if(open){const cs=await pg.evaluate(()=>{const b=document.querySelector('#rail button').getBoundingClientRect();return {cls:document.documentElement.classList.contains('clock-side'),top:b.top,cx:(b.left+b.right)/2}});
+   const want=pid==='op'&&sa[1]>=50&&h===669; if(cs.cls!==want||(want&&cs.top<164)||Math.abs(cs.cx-(w-(sa[1]>=84?48:36)))>1)fail(name,'colonne ouverte : '+JSON.stringify(cs));}
   if(pid==='fp'&&(st.duo.mode!=='shrink'||st.duo.strip!==84))fail(name,'réglage Duo '+JSON.stringify(st.duo));
   console.log('  ',st.now,'| duo',st.duo.mode||'-','| html.'+st.cls);
   // Contenu hors de la colonne et hors du pli
@@ -87,18 +93,18 @@ let bad=0; const fail=(n,m)=>{bad++; console.log('  ÉCHEC',n,':',m)};
   await pg.screenshot({path:`${OUT}/${name}-cadre.png`});
   await pg.locator('#cadre').click({position:{x:30,y:h-60}}); if(!await pg.locator('#cadre').isHidden())fail(name,'cadre encore ouvert');
   if(!/JOURNAL/.test(await pg.locator('#report').inputValue())||!/hauteurs vh/.test(await pg.locator('#report').inputValue()))fail(name,'rapport sans journal');
-  if(!rail){ // pli
+  if(open){ // pli
     await t('#b-fold'); if(await pg.locator('#mire').isHidden())fail(name,'mire fermée');
     await t('[data-fold="w2"]'); await t('[data-fold="w2"]'); await t('[data-fold="w-2"]'); await t('[data-fold="o1"]'); await t('[data-fold="o1"]'); await t('[data-fold="o-1"]');
     await pg.waitForTimeout(2800);
     const mg=await pg.evaluate(()=>{const b=document.getElementById('band').getBoundingClientRect(),c=document.getElementById('mctl').getBoundingClientRect();return {b:[b.left,b.top,b.width,b.height],c:[c.left,c.top,c.right,c.bottom],val:document.getElementById('mval').textContent,
       over:!(c.right<b.left||c.left>b.right||c.bottom<b.top||c.top>b.bottom)||(()=>{const x=document.querySelector('#mire .cross').getBoundingClientRect();return !(c.right<x.left||c.left>x.right||c.bottom<x.top||c.top>x.bottom)})(),small:[...document.querySelectorAll('#mctl button')].filter(x=>x.getBoundingClientRect().height<44).length}});
-    if(!/Largeur 26 points · décalage 1 points/.test(mg.val))fail(name,'mire valeurs : '+mg.val);
+    if(!new RegExp('Largeur 26 points · décalage '+(g+1)+' points').test(mg.val))fail(name,'mire valeurs : '+mg.val);
     if(mg.over)fail(name,'le panneau de la mire recouvre la bande'); if(mg.small)fail(name,'boutons de mire trop petits');
-    const exp=pid==='op'?[w/2+1-13,0,26,h]:[0,h/2+1-13,w,26]; if(mg.b.some((x,i)=>Math.abs(x-exp[i])>1))fail(name,'bande '+mg.b+' attendu '+exp);
+    const exp=pid==='op'?[w/2+1-13,0,26,h]:[0,h/2+g+1-13,w,26]; if(mg.b.some((x,i)=>Math.abs(x-exp[i])>1))fail(name,'bande '+mg.b+' attendu '+exp);
     await pg.screenshot({path:`${OUT}/${name}-mire.png`});
     await t('#m-done'); if(!await pg.locator('#mire').isHidden())fail(name,'mire encore ouverte');
-    const fr=await txt('foldres'); if(!new RegExp((pid==='op'?'Paysage':'Portrait')+' : largeur 26 pt, décalage 1 pt').test(fr))fail(name,'résultat pli : '+fr);
+    const fr=await txt('foldres'); if(!new RegExp((pid==='op'?'Paysage':'Portrait')+' : largeur 26 pt, décalage '+(g+1)+' pt').test(fr))fail(name,'résultat pli : '+fr);
     if(!/modifiée à la main · validée/.test(await pg.locator('#report').inputValue()))fail(name,'pli non validé dans le rapport');
   } else if(!await pg.locator('#b-fold').isDisabled())fail(name,'réglage du pli actif téléphone fermé');
   if(rail){await t('#r-top'); await pg.waitForTimeout(1500); if(await pg.evaluate(()=>document.getElementById('top').scrollTop)>2)fail(name,'haut de page');}

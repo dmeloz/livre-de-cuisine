@@ -26,7 +26,7 @@ Mesures relevées sur le vrai téléphone le 27 décembre 2026, app posée sur l
 | Zone libre | La fenêtre moins les zones réservées : là où va le contenu | mesuré | 2 |
 | Bande hors fenêtre | 82 points de l'écran ouvert que la page ne reçoit pas | à confirmer | 4 |
 | Pli | Ligne où l'écran ouvert se plie. Non détectable en web | partiel | 5 |
-| Marge du pli | Bande laissée vide de part et d'autre du pli | valeur de travail 72 points | 5 |
+| Marge du pli | Bande laissée vide de part et d'autre du pli | 24 points constatés en paysage ; valeur de travail 72 points | 5 |
 | Double page | Ouvert en paysage : deux pages séparées par la marge du pli | défini | 5 |
 | Haut et bas | Ouvert en portrait : deux zones séparées par un pli horizontal | à définir | 5 |
 | Page seule | Fermé en portrait : une page à la fois dans la zone libre | à définir | 7 |
@@ -87,9 +87,9 @@ Les zones réservées arrivent parfois en retard après une rotation ou une ouve
 ## 5. Pli, double page, haut et bas
 
 - Le pli n'est pas détectable. On le place par calcul et on n'y met rien : ni texte, ni bouton, ni dessin coupé.
-- **Ouvert, paysage** : pli vertical au milieu de la largeur de la fenêtre (x = 475,5). La fenêtre prend toute la largeur de l'écran.
+- **Ouvert, paysage** : pli vertical au milieu de la largeur de la fenêtre (x = 475,5), constaté sur le téléphone. La fenêtre prend toute la largeur de l'écran.
 - **Ouvert, portrait** : pli horizontal au milieu de l'écran, mais la fenêtre a 82 points de moins que l'écran. Le pli n'est donc probablement pas au milieu de la fenêtre. Position à confirmer : d'ici là, ne fixe rien d'important entre 350 et 480 points du haut de la fenêtre.
-- **Marge du pli** : largeur réelle pas encore mesurée. Valeur de travail : 72 points, soit 36 de chaque côté.
+- **Marge du pli** : en paysage ouvert, une bande de 24 points centrée sur le milieu de la fenêtre, sans décalage, couvre le pli (constaté par D. sur le téléphone le 27 décembre 2026). En portrait ouvert : pas encore réglé. Valeur de travail pour la mise en page : 72 points, soit 36 de chaque côté, ce qui laisse de l'air autour des 24 points du pli.
 
 **Double page.** Centre-la sur le milieu de la fenêtre, pas sur le milieu de la zone libre. Si une zone est réservée d'un seul côté, les deux pages n'ont pas la même largeur, et c'est voulu.
 
@@ -228,7 +228,7 @@ La simulation ne remplace pas le téléphone : Chrome ne connaît ni le pli, ni 
 - Ouvert, paysage : zones réservées réelles, et où sont l'heure et la batterie.
 - Ouvert : contenu et place de la bande hors fenêtre de 82 points.
 - Ouvert, portrait : position du pli dans la fenêtre.
-- Largeur réelle de la marge du pli, dans les deux sens.
+- Largeur et position du pli en portrait ouvert (en paysage : 24 points, au milieu, constaté).
 - Points par millimètre, pour dessiner à taille réelle (environ 6 attendu, non mesuré).
 - Son audible en mode silencieux.
 - Effet réel des blocages de gestes, alignement de la barre latérale sous la caméra à 461 points.
@@ -236,3 +236,4 @@ La simulation ne remplace pas le téléphone : Chrome ne connaît ni le pli, ni 
 ## Journal
 
 - 27 décembre 2026 : première version. Fenêtre et zones des cinq positions, capacités web, double page centrée sur le pli, barre du bas en deux groupes, message, affichage normal. Mesures faites avec la page v0.1.
+- 27 décembre 2026 : pli en paysage ouvert constaté par D. : la bande de départ de la mire (24 points, au milieu, sans décalage) le couvre.

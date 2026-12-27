@@ -17,4 +17,5 @@ Rapport brut de la page de mesure. La lecture et les règles qui en découlent s
 - Pli : posture absente, segments absents, variables d'environnement à 0.
 - Tailles vues en passant : 377 × 678 (Safari, avant installation), 951 × 669 (juste après l'ouverture).
 - Écran allumé : accepté. Stockage durable : accordé, 39 322 Mo annoncés. Vibration : absente. Sonneries A et B : lancées.
-- Non fait ce jour-là : bande du pli (laissée à la valeur de départ en paysage, pas ouverte en portrait), calibrage de la taille réelle, constats à la main.
+- Pli en paysage ouvert : la bande de départ (24 points, au milieu, sans décalage) couvre le pli, d'après D.
+- Non fait ce jour-là : bande du pli en portrait ouvert, calibrage de la taille réelle, constats à la main.

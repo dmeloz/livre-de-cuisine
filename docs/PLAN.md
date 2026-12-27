@@ -14,7 +14,7 @@ Statut : plan corrigé après audit, le 27 décembre 2026. Les points marqués �
 | Minuteurs | Justes au retour dans l'app, sonnerie et alarme plein écran si l'app est à l'écran | Alarme fiable téléphone verrouillé, Dynamic Island |
 | Vibration, rotation bloquée | Non | Oui |
 
-Tailles connues : fermé 466 × 678 points, dont 84 pour la colonne de l'heure. Ouvert : environ 951 × 669, à mesurer.
+Tailles mesurées sur le téléphone le 27 décembre 2026 : fermé 461 × 678 points, dont 84 pour la colonne de l'heure ; ouvert 951 × 587 en paysage et 669 × 869 en portrait. Le détail et les points encore à confirmer sont dans `skills/iphone-duo-web-structure-by-d/SKILL.md`, qui fait référence pour tout ce qui est propre au Duo.
 
 ## 2. Règles de test
 
@@ -26,12 +26,12 @@ Tailles connues : fermé 466 × 678 points, dont 84 pour la colonne de l'heure. 
 ## 3. Le modèle du livre
 
 - **Page :** une page ne défile pas, sauf la liste d'ingrédients si elle est très longue. Ce qui ne tient pas passe à la page suivante.
-- **Fermé, portrait :** une page à la fois, dans l'ordre fiche, ingrédients, étapes. Contenu dans les 382 points de gauche, actions dans la colonne de 84 points.
-- **Fermé, paysage :** l'étape en cours et son minuteur en très grand. Zone utile d'environ 594 × 432 points, la colonne de 84 points passe à gauche ou à droite selon le sens du téléphone.
+- **Fermé, portrait :** une page à la fois, dans l'ordre fiche, ingrédients, étapes. Contenu dans les 377 points de gauche, actions dans la colonne de 84 points.
+- **Fermé, paysage :** l'étape en cours et son minuteur en très grand. Zone utile de 594 × 427 points, la colonne de 84 points passe à gauche ou à droite selon le sens du téléphone.
 - **Ouvert, paysage (double page) :** fiche et ingrédients à gauche, fixes ; la page de droite tourne dans les étapes.
 - **Ouvert, portrait (pli horizontal) :** schéma ou ingrédients en haut, étapes en bas.
 - **À moitié ouvert, posé debout :** mêmes mises en page que l'ouvert. Rien ne dépend de la détection du pli.
-- **Pli :** rien dans la marge du pli (texte, bouton, dessin). Largeur de la marge à mesurer.
+- **Pli :** rien dans la marge du pli (texte, bouton, dessin). Valeur de travail : 72 points, largeur réelle à mesurer. La double page se centre sur le milieu de l'écran, pas sur le milieu de la zone libre.
 - **Gestes :** glisser tourne la page à l'intérieur de la recette. Les onglets et le sommaire changent de recette. Le glissement part du milieu de la page, pas du bord, pour ne pas croiser le retour iOS. Chaque geste a son bouton.
 - **Onglets :** les six catégories sur le bord de la page. La colonne latérale garde les actions (accueil, recherche, ajouter, minuteurs).
 - **Barres :** fermé, colonne latérale et pas de barre du bas. Ouvert, barre du bas en deux groupes de part et d'autre du pli.
@@ -112,7 +112,7 @@ Saisons, conversions, cuissons, découpes, bases, dressage. Toutes dessinées en
 
 ## 10. Étapes
 
-- **0a. Mesures.** Page de mesure publiée à l'adresse définitive : tailles dans les cinq positions, marge du pli, calibrage, écran allumé, sonnerie, blocages.
+- **0a. Mesures.** Page de mesure publiée à l'adresse définitive. Fait : tailles dans les cinq positions, écran allumé, stockage. Reste : écran ouvert (zones, bande de 82 points, place du pli), marge du pli, calibrage, sonnerie en mode silencieux, blocages.
 - **0b. Directions visuelles.** Trois directions (Carnet, Passe, Planche technique) sur l'accueil et la fiche focaccia, dans les quatre positions, aux tailles mesurées. Choix, corrections.
 - **0c. Référence écrite.** Règles UI/UX et modèle de fiche, après essai sur trois recettes. Arrêt, approbation.
 - **1a. Accueil et fiche focaccia.** Arrêt, test sur le téléphone.

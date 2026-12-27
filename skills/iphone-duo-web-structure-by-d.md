@@ -155,13 +155,18 @@ Dans l'app posée sur l'écran d'accueil :
 | Écran qui reste allumé (`navigator.wakeLock`) | Accepté | mesuré ; tenue sur 2 minutes à confirmer |
 | Stockage durable (`navigator.storage.persist()`) | Accordé, environ 39 Go annoncés | mesuré |
 | Son, téléphone avec le son activé | Web Audio et élément audio s'entendent | mesuré |
-| Son, mode silencieux | Ni Web Audio ni l'élément audio ne s'entendent | mesuré ; essai avec `navigator.audioSession.type = 'playback'` à faire |
+| Son, mode silencieux | S'entend avec `navigator.audioSession.type = 'playback'` posé avant de jouer | constaté par D. (page v0.3) |
+| Son, mode silencieux, sans ce réglage | Incertain : « non » au premier essai, « oui » au second, mais le réglage ci-dessus avait pu être posé entre-temps | à confirmer |
 | Vibration | Absente | mesuré |
 | Rotation bloquée | Absente (donnée MDN) | non testé |
 | Alarme téléphone verrouillé ou app fermée | Impossible en web | connu |
 | Position du pli, angle de la charnière | App native seulement | connu |
 
-Conséquence pour un minuteur : enregistre l'heure de fin, pas un compte à rebours. Le son ne suffit pas, puisqu'il est coupé en mode silencieux : prévois toujours une alarme visuelle plein écran, et dis-le à la personne.
+Conséquence pour un minuteur : enregistre l'heure de fin, pas un compte à rebours. Avant de jouer une sonnerie, pose la session audio en « playback » pour qu'elle passe en mode silencieux, et garde une alarme visuelle plein écran en plus : le son ne joue que si l'app est à l'écran.
+
+```js
+try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+```
 
 ## 9. Réglages de page qui marchent
 
@@ -248,7 +253,7 @@ La simulation ne remplace pas le téléphone : Chrome ne connaît ni le pli, ni 
 - Bande hors fenêtre : en haut ou en bas.
 - Ouvert, portrait : position du pli dans la fenêtre (393,5 points calculés) et largeur de sa marge.
 - Rebond : efficacité de la page fixe avec zone intérieure défilante.
-- Son en mode silencieux avec une session audio « playback ».
+- Son en mode silencieux sans session audio « playback » (essais contradictoires).
 - Écran allumé : tenue sur 2 minutes sans toucher.
 - Points par millimètre, pour dessiner à taille réelle (environ 6 attendu, non mesuré).
 
@@ -257,3 +262,4 @@ La simulation ne remplace pas le téléphone : Chrome ne connaît ni le pli, ni 
 - 27 décembre 2026 : première version. Fenêtre et zones des cinq positions, capacités web, double page centrée sur le pli, barre du bas en deux groupes, message, affichage normal. Mesures faites avec la page v0.1.
 - 27 décembre 2026 : pli en paysage ouvert constaté par D. : la bande de départ de la mire (24 points, au milieu, sans décalage) le couvre.
 - 27 décembre 2026, page v0.2 : deux états en paysage ouvert (669 ou 587 de haut), `outerWidth` × `outerHeight` donne l'écran, piège de `100vh` en portrait ouvert, barre latérale alignée à 461 points, blocages de zoom et d'appui long constatés, rebond non coupé, son absent en mode silencieux, usage à moitié ouvert confirmé.
+- 27 décembre 2026, page v0.3 : la sonnerie avec session audio « playback » s'entend en mode silencieux, d'après D.

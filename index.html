@@ -54,8 +54,8 @@
 :root{color-scheme:light dark;--bg:#fff;--ink:#16181a;--mute:#5d646b;--line:#dfe2e5;--fill:#eceef0;--card:#f6f7f8;--acc:#0b6b58;--acc-ink:#fff;--ok:#0b6b58;--no:#b3261e;--band:rgba(214,48,49,.28);--band-line:#d63031}
 @media (prefers-color-scheme:dark){:root{--bg:#000;--ink:#f2f3f4;--mute:#a3abb3;--line:#2c3136;--fill:#23272b;--card:#15181b;--acc:#5fd3b9;--acc-ink:#00201a;--ok:#5fd3b9;--no:#ff8a80;--band:rgba(255,120,117,.3);--band-line:#ff7875}}
 *{box-sizing:border-box;min-width:0}
-html{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;height:100%;overflow:hidden}
+body{margin:0;position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 h1,h2,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
 button,input,textarea{font:inherit;color:inherit}
@@ -63,7 +63,8 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
 
-.app{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(112px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+/* Sur le Duo, overscroll-behavior sur html et body ne coupe pas le rebond (constaté). La page est donc fixe et seule cette zone défile. */
+.app{position:absolute;top:0;left:0;right:0;bottom:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(112px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 h1{font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
 .sub{color:var(--mute);margin-top:4px;font-size:15px}
 h2{font-size:20px;font-weight:650;letter-spacing:-.01em;margin-bottom:8px}
@@ -212,7 +213,7 @@ html.duowide,html.duowide body{overflow-x:hidden}
     <h2 id="h-how">Marche à suivre</h2>
     <ol class="steps">
      <li><b>1</b><span>Dans Safari : Partager, puis « Sur l'écran d'accueil ». Ouvre ensuite la page depuis l'icône.</span></li>
-     <li><b>2</b><span>Passe par les cinq positions ci-dessous. Attends la coche à chaque fois. Téléphone ouvert, touche « Montrer le cadre de la page ».</span></li>
+     <li><b>2</b><span>Passe par les cinq positions ci-dessous. Attends la coche à chaque fois. Ouvert en paysage, attends 5 secondes, retourne le téléphone tête en bas, attends encore 5 secondes.</span></li>
      <li><b>3</b><span>Téléphone ouvert, règle la bande du pli, dans les deux sens.</span></li>
      <li><b>4</b><span>Calibre la taille réelle avec une carte ou une règle.</span></li>
      <li><b>5</b><span>Fais les tests, réponds aux questions.</span></li>
@@ -263,6 +264,8 @@ html.duowide,html.duowide body{overflow-x:hidden}
      <button class="btn" id="t-sona">Jouer la sonnerie A</button><p class="res" id="r-sona"></p></div>
     <div class="test"><p>Sonnerie B. Même essai, autre technique.</p>
      <button class="btn" id="t-sonb">Jouer la sonnerie B</button><p class="res" id="r-sonb"></p></div>
+    <div class="test"><p>Sonnerie C. À essayer en mode silencieux : elle demande au téléphone de la traiter comme de la musique.</p>
+     <button class="btn" id="t-sonc">Jouer la sonnerie C</button><p class="res" id="r-sonc"></p></div>
     <div class="test"><p>Recettes gardées sur le téléphone sans risque d'effacement automatique.</p>
      <button class="btn" id="t-store">Demander le stockage durable</button><p class="res" id="r-store"></p></div>
     <div class="test"><p>Saisie de texte : écris, sélectionne, colle.</p>
@@ -313,7 +316,7 @@ html.duowide,html.duowide body{overflow-x:hidden}
  <div id="band"></div>
  <p class="cross">Texte témoin 0123456789</p>
  <div id="mctl">
-  <p>Élargis et déplace la bande rouge jusqu'à ce qu'elle couvre toute la zone où l'image se déforme ou brille.</p>
+  <p>La bande rouge est placée là où le pli devrait être. Si elle ne le couvre pas, élargis-la ou déplace-la. Puis touche Terminé.</p>
   <p class="val" id="mval"></p>
   <div class="grid">
    <button class="btn" data-fold="w-2">Plus étroite</button>
@@ -335,7 +338,7 @@ html.duowide,html.duowide body{overflow-x:hidden}
 <script>
 (function(){
 'use strict';
-var VER='0.2', KEY='ldc-mesure-v1';
+var VER='0.3', KEY='ldc-mesure-v1';
 var $=function(i){return document.getElementById(i)};
 var S={pos:{},log:[],fold:{},cal:null,tests:{},chk:{}};
 try{var d=JSON.parse(localStorage.getItem(KEY)); if(d&&typeof d==='object')for(var k in S)if(d[k]!=null)S[k]=d[k];}catch(e){}
@@ -357,6 +360,7 @@ var CHK=[
  ['a0','Sonnerie A entendue, mode silencieux'],
  ['b1','Sonnerie B entendue, son activé'],
  ['b0','Sonnerie B entendue, mode silencieux'],
+ ['c0','Sonnerie C entendue, mode silencieux'],
  ['wake','L\u2019écran est resté allumé 2 minutes'],
  ['tent','Tu comptes cuisiner avec le téléphone à moitié ouvert, posé debout']];
 
@@ -398,7 +402,7 @@ setInterval(function(){ if(!document.hidden&&quick()!==lastSig)measure(); },1000
 function measure(){
   var s=snap(), id=classify(s); cur=id;
   var p=S.pos[id]; S.pos[id]={n:(p?p.n:0)+1,s:s};
-  var sig=s.iw+'×'+s.ih+' zones '+s.sa.join('/')+' '+(s.duo.mode||'-')+' ext '+s.ow+'×'+s.oh;
+  var sig=s.iw+'×'+s.ih+' zones '+s.sa.join('/')+' '+(s.duo.mode||'-')+' ext '+s.ow+'×'+s.oh+' angle '+(screen.orientation?screen.orientation.angle:window.orientation);
   if(!S.log.length||S.log[S.log.length-1].s!==sig){S.log.push({t:new Date().toTimeString().slice(0,8),s:sig}); if(S.log.length>40)S.log.shift();}
   lastSig=quick();
   save(); render(); drawMire();
@@ -424,7 +428,7 @@ function render(){
   var open=cur==='op'||cur==='ov';
   $('b-fold').disabled=!open; $('b-fold').style.opacity=open?1:.45;
   $('foldhelp').textContent=open?'La bande rouge doit couvrir le pli. Fais le réglage dans ce sens, puis tourne le téléphone et recommence.':'Ouvre le téléphone pour régler la marge du pli.';
-  $('foldres').textContent=['op','ov'].map(function(k){var f=S.fold[k]; return (k==='op'?'Paysage : ':'Portrait : ')+(f?'largeur '+f.w+' pt, décalage '+f.o+' pt':'pas encore réglé')}).join(' · ');
+  $('foldres').textContent=['op','ov'].map(function(k){var f=S.fold[k]; return (k==='op'?'Paysage : ':'Portrait : ')+(f&&f.ok?'largeur '+f.w+' pt, décalage '+f.o+' pt':'pas encore validé')}).join(' · ');
   var c=S.cal||{ref:'carte',len:326,touched:false};
   $('ref-carte').setAttribute('aria-pressed',c.ref==='carte'); $('ref-regle').setAttribute('aria-pressed',c.ref!=='carte');
   $('ref-carte').classList.toggle('on',c.ref==='carte'); $('ref-regle').classList.toggle('on',c.ref!=='carte');
@@ -437,7 +441,7 @@ function render(){
       '<button class="y" data-chk="'+q[0]+'" data-v="oui" aria-pressed="'+(v==='oui')+'">Oui</button>'+
       '<button class="n" data-chk="'+q[0]+'" data-v="non" aria-pressed="'+(v==='non')+'">Non</button></span></li>';
   }).join('');
-  ['wake','sona','sonb','store'].forEach(function(t){$('r-'+t).textContent=S.tests[t]||''});
+  ['wake','sona','sonb','sonc','store'].forEach(function(t){$('r-'+t).textContent=S.tests[t]||''});
   $('b-normal').setAttribute('aria-pressed',__duo.normal); $('b-normal').classList.toggle('on',__duo.normal);
   $('b-normal').textContent=__duo.normal?'Affichage normal : activé':'Affichage normal : désactivé';
   var c2=$('cadre'); if(!c2.hidden&&s)$('cadretxt').textContent='Le trait rouge est le bord de la page : '+s.iw+' × '+s.ih+' points. Les zones teintées sont réservées par le téléphone. Regarde s\u2019il reste une bande hors du cadre, puis touche pour fermer.';
@@ -462,11 +466,11 @@ function report(){
   POS.forEach(function(p){o.push(line(p[0],p[1]))});
   if(S.pos.fl)o.push(line('fl','Fermé, paysage, côté non reconnu'));
   o.push('','JOURNAL (dans l\u2019ordre)',S.log.map(function(l){return l.t+' '+l.s}).join('\n')||'vide','','PLI');
-  function fl(f){return f?'largeur '+f.w+' pt, décalage '+f.o+' pt, écran '+f.iw+'×'+f.ih+(f.t?'':' (valeur de départ, bande non modifiée)'):'pas réglé'}
+  function fl(f){return f?'largeur '+f.w+' pt, décalage '+f.o+' pt (place calculée : '+(f.g||0)+'), fenêtre '+f.iw+'×'+f.ih+(f.t?' · modifiée à la main':' · bande non modifiée')+(f.ok?' · validée':' · pas validée'):'pas réglé'}
   o.push('Ouvert paysage : '+fl(S.fold.op));
   o.push('Ouvert portrait : '+fl(S.fold.ov));
   var c=S.cal; o.push('','TAILLE RÉELLE',c&&c.touched?c.len+' pt = '+(c.ref==='carte'?'53.98':'50')+' mm → '+(c.len/(c.ref==='carte'?53.98:50)).toFixed(3)+' pt/mm ('+c.ref+', relevé en position '+c.pos+')':'pas calibrée');
-  o.push('','TESTS','Écran allumé : '+(S.tests.wake||'pas fait'),'Sonnerie A : '+(S.tests.sona||'pas faite'),'Sonnerie B : '+(S.tests.sonb||'pas faite'),'Stockage durable : '+(S.tests.store||'pas fait'),
+  o.push('','TESTS','Écran allumé : '+(S.tests.wake||'pas fait'),'Sonnerie A : '+(S.tests.sona||'pas faite'),'Sonnerie B : '+(S.tests.sonb||'pas faite'),'Sonnerie C : '+(S.tests.sonc||'pas faite'),'Stockage durable : '+(S.tests.store||'pas fait'),
     'Vibration : '+('vibrate' in navigator?'disponible':'absente'),'','CONSTATS');
   CHK.forEach(function(q){o.push((S.chk[q[0]]||'—')+' · '+q[1])});
   return o.join('\n');
@@ -488,7 +492,7 @@ function clearAll(){
 }
 $('r-copy').onclick=$('b-copy').onclick=$('b-copy2').onclick=copy;
 $('r-clear').onclick=$('b-clear').onclick=clearAll;
-$('r-top').onclick=function(){scrollTo({top:0,behavior:'smooth'})};
+$('r-top').onclick=function(){$('top').scrollTo({top:0,behavior:'smooth'})};
 if(navigator.share){$('b-share').hidden=false; $('b-share').onclick=function(){navigator.share({title:'Mesures du Duo',text:report()}).catch(function(){})};}
 $('b-normal').onclick=function(){try{if(__duo.normal)localStorage.removeItem('ldc-normal'); else localStorage.setItem('ldc-normal','1')}catch(e){} location.reload();};
 
@@ -508,7 +512,8 @@ document.addEventListener('click',function(e){
 });
 
 /* Pli */
-function fold(){var s=S.fold[cur]||(S.fold[cur]={w:24,o:0}); s.iw=innerWidth; s.ih=innerHeight; return s;}
+function foldGuess(){var d=cur==='op'?innerWidth-window.outerWidth:innerHeight-window.outerHeight; return (d<0&&d>-200)?Math.round(d/2):0;}
+function fold(){var s=S.fold[cur]; if(!s||(!s.t&&s.o!==foldGuess()))s=S.fold[cur]={w:24,o:foldGuess()}; s.iw=innerWidth; s.ih=innerHeight; s.g=foldGuess(); return s;}
 function drawMire(){
   var m=$('mire'); if(m.hidden)return;
   if(cur!=='op'&&cur!=='ov'){m.hidden=true; render(); return;}
@@ -520,7 +525,7 @@ function drawMire(){
   $('mval').textContent='Largeur '+f.w+' points · décalage '+f.o+' points';
 }
 $('b-fold').onclick=function(){if(cur!=='op'&&cur!=='ov')return; $('mire').hidden=false; drawMire(); $('m-done').focus({preventScroll:true});};
-$('m-done').onclick=function(){$('mire').hidden=true; save(); render(); $('b-fold').focus({preventScroll:true});};
+$('m-done').onclick=function(){$('mire').hidden=true; if(S.fold[cur])S.fold[cur].ok=true; save(); render(); $('b-fold').focus({preventScroll:true});};
 
 /* Écran allumé */
 var lock=null, wantLock=false;
@@ -554,6 +559,14 @@ function wav(){
   return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
 }
 var au;
+$('t-sonc').onclick=function(){
+  var how='session audio absente';
+  try{ if(navigator.audioSession){navigator.audioSession.type='playback'; how='session audio « playback »';} }catch(e){how='session audio refusée : '+(e&&e.name||e);}
+  try{ au=au||new Audio(wav()); au.currentTime=0; var p=au.play();
+    if(p&&p.then)p.then(function(){S.tests.sonc='jouée ('+how+')'; save(); render();},function(e){S.tests.sonc='refusée : '+(e&&e.name||e)+' ('+how+')'; save(); render();});
+    else{S.tests.sonc='jouée ('+how+')'; save(); render();}
+  }catch(e){S.tests.sonc='erreur : '+(e&&e.name||e); save(); render();}
+};
 $('t-sonb').onclick=function(){
   try{ au=au||new Audio(wav()); au.currentTime=0; var p=au.play();
     if(p&&p.then)p.then(function(){S.tests.sonb='jouée (élément audio)'; save(); render();},function(e){S.tests.sonb='refusée : '+(e&&e.name||e); save(); render();});

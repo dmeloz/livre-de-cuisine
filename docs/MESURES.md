@@ -19,3 +19,19 @@ Rapport brut de la page de mesure. La lecture et les règles qui en découlent s
 - Écran allumé : accepté. Stockage durable : accordé, 39 322 Mo annoncés. Vibration : absente. Sonneries A et B : lancées.
 - Pli en paysage ouvert : la bande de départ (24 points, au milieu, sans décalage) couvre le pli, d'après D.
 - Non fait ce jour-là : bande du pli en portrait ouvert, calibrage de la taille réelle, constats à la main.
+
+## 27 décembre 2026, page v0.2, app ouverte depuis l'icône
+
+| Position | Fenêtre | Écran (extérieur) | Zones réservées | Angle |
+|---|---|---|---|---|
+| Fermé, portrait | 461 × 678 | 461 × 678 | 0 / 84 / 34 / 0 | 0 |
+| Fermé, paysage, colonne à droite | 678 × 461 | 678 × 461 | 0 / 84 / 34 / 0 | 270 |
+| Ouvert, paysage | 951 × 669 | 951 × 669 | 0 / 84 / 34 / 0 | 270 |
+| Ouvert, portrait | 669 × 869 | 669 × 951 | 0 / 0 / 34 / 0 | 0 |
+
+- Ouvert, paysage : le journal montre la fenêtre à 951 × 669, puis 951 × 587, puis de nouveau 951 × 669, toujours avec 84 réservés à droite.
+- Ouvert, portrait : vh et lvh à 951, svh et dvh à 869.
+- Fermé, portrait, vu une fois en passant : 461 × 596, zones 0 / 0 / 34 / 0.
+- Constats de D. : en paysage ouvert, l'heure et la batterie ont été vues en haut et sur le côté ; le cadre laisse une bande vide ; boutons de la colonne alignés sous la caméra et réactifs ; pincer ne zoome pas ; pas de loupe ni de menu à l'appui long ; saisie normale ; la page rebondit encore ; sonneries A et B entendues avec le son, pas en mode silencieux ; usage à moitié ouvert, posé debout, prévu.
+- Sonnerie A : contexte audio à l'état « suspended » au moment du lancement.
+- Non fait : bande du pli en portrait, calibrage, tenue de l'écran allumé sur 2 minutes.

@@ -9,6 +9,7 @@ const CASES=[
  ['ferme-paysage-gauche',678,461,[0,0,34,84],[47.8,47.8,0,82],true,'flg'],
  ['ferme-paysage-droite',678,461,[0,84,34,0],[630.2,413.2,379,461],true,'fld'],
  ['ouvert-paysage',951,587,[0,84,34,0],null,false,'op'],
+ ['ouvert-paysage-669',951,669,[0,84,34,0],null,false,'op'],
  ['ouvert-portrait',669,869,[0,0,34,0],null,false,'ov']];
 let bad=0; const fail=(n,m)=>{bad++; console.log('  ÉCHEC',n,':',m)};
 (async()=>{
@@ -63,8 +64,8 @@ let bad=0; const fail=(n,m)=>{bad++; console.log('  ÉCHEC',n,':',m)};
   await t('#ref-carte'); await t('[data-cal="1"]'); v=await txt('calv'); if(!/327 points pour 53,98 mm/.test(v)||/pas encore/.test(v))fail(name,'calibrage carte : '+v);
   if(await pg.locator('#calchk').isHidden())fail(name,'carré de contrôle caché');
   await t('#t-wake'); await pg.waitForTimeout(300); const wk=await txt('r-wake'); await t('#t-wake');
-  await t('#t-sona'); await t('#t-sonb'); await t('#t-store'); await pg.waitForTimeout(500);
-  const rs=[wk,await txt('r-sona'),await txt('r-sonb'),await txt('r-store')]; console.log('   tests :',rs.join(' | '));
+  await t('#t-sona'); await t('#t-sonb'); await t('#t-sonc'); await t('#t-store'); await pg.waitForTimeout(500);
+  const rs=[wk,await txt('r-sona'),await txt('r-sonb'),await txt('r-sonc'),await txt('r-store')]; console.log('   tests :',rs.join(' | '));
   if(rs.some(x=>!x))fail(name,'un test sans résultat');
   await pg.locator('#field').fill('sel 5 g'); if(await pg.locator('#field').inputValue()!=='sel 5 g')fail(name,'saisie');
   const n=await pg.locator('[data-chk]').count();
@@ -98,9 +99,10 @@ let bad=0; const fail=(n,m)=>{bad++; console.log('  ÉCHEC',n,':',m)};
     await pg.screenshot({path:`${OUT}/${name}-mire.png`});
     await t('#m-done'); if(!await pg.locator('#mire').isHidden())fail(name,'mire encore ouverte');
     const fr=await txt('foldres'); if(!new RegExp((pid==='op'?'Paysage':'Portrait')+' : largeur 26 pt, décalage 1 pt').test(fr))fail(name,'résultat pli : '+fr);
+    if(!/modifiée à la main · validée/.test(await pg.locator('#report').inputValue()))fail(name,'pli non validé dans le rapport');
   } else if(!await pg.locator('#b-fold').isDisabled())fail(name,'réglage du pli actif téléphone fermé');
-  if(rail){await t('#r-top'); await pg.waitForTimeout(1500); if(await pg.evaluate(()=>scrollY)>2)fail(name,'haut de page');}
-  await pg.evaluate(()=>scrollTo(0,document.body.scrollHeight)); await pg.waitForTimeout(200); await pg.screenshot({path:`${OUT}/${name}-2.png`});
+  if(rail){await t('#r-top'); await pg.waitForTimeout(1500); if(await pg.evaluate(()=>document.getElementById('top').scrollTop)>2)fail(name,'haut de page');}
+  await pg.evaluate(()=>{const a=document.getElementById('top'); a.scrollTop=a.scrollHeight; if(scrollY!==0||document.documentElement.scrollHeight>innerHeight)throw new Error('la page défile encore')}); await pg.waitForTimeout(200); await pg.screenshot({path:`${OUT}/${name}-2.png`});
   // Affichage normal
   await t('#b-normal'); await pg.waitForTimeout(1500);
   const nm=await pg.evaluate(()=>({n:__duo.normal,rail:getComputedStyle(document.getElementById('rail')).display,bar:getComputedStyle(document.getElementById('bar')).display,cls:document.documentElement.className,sw:document.documentElement.scrollWidth,iw:innerWidth,lab:document.getElementById('b-normal').textContent}));

@@ -14,7 +14,7 @@ Statut : plan corrigé après audit, le 27 décembre 2026. Les points marqués �
 | Minuteurs | Justes au retour dans l'app, sonnerie et alarme plein écran si l'app est à l'écran | Alarme fiable téléphone verrouillé, Dynamic Island |
 | Vibration, rotation bloquée | Non | Oui |
 
-Tailles mesurées sur le téléphone le 27 décembre 2026 : fermé 461 × 678 points, dont 84 pour la colonne de l'heure ; ouvert 951 × 587 en paysage et 669 × 869 en portrait. Le détail et les points encore à confirmer sont dans `skills/iphone-duo-web-structure-by-d/SKILL.md`, qui fait référence pour tout ce qui est propre au Duo.
+Tailles mesurées sur le téléphone le 27 décembre 2026 : fermé 461 × 678 points, dont 84 pour la colonne de l'heure ; ouvert 951 × 669 ou 951 × 587 en paysage (selon que l'heure est sur le côté ou en haut) et 669 × 869 en portrait. Le détail et les points encore à confirmer sont dans `skills/iphone-duo-web-structure-by-d/SKILL.md`, qui fait référence pour tout ce qui est propre au Duo.
 
 ## 2. Règles de test
 
@@ -112,7 +112,7 @@ Saisons, conversions, cuissons, découpes, bases, dressage. Toutes dessinées en
 
 ## 10. Étapes
 
-- **0a. Mesures.** Page de mesure publiée à l'adresse définitive. Fait : tailles dans les cinq positions, écran allumé, stockage. Reste : écran ouvert (zones, bande de 82 points, place du pli), marge du pli, calibrage, sonnerie en mode silencieux, blocages.
+- **0a. Mesures.** Page de mesure publiée à l'adresse définitive. Fait : tailles dans les cinq positions, écran allumé, stockage, blocages de zoom et d'appui long, barre latérale sous la caméra, pli en paysage. Reste (page v0.3) : rebond, son en mode silencieux, pli en portrait, ce qui change la hauteur en paysage ouvert, calibrage.
 - **0b. Directions visuelles.** Trois directions (Carnet, Passe, Planche technique) sur l'accueil et la fiche focaccia, dans les quatre positions, aux tailles mesurées. Choix, corrections.
 - **0c. Référence écrite.** Règles UI/UX et modèle de fiche, après essai sur trois recettes. Arrêt, approbation.
 - **1a. Accueil et fiche focaccia.** Arrêt, test sur le téléphone.

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Simulation d'une page web sur l'iPhone Duo, dans les six cas du skill iphone-duo-web-structure-by-d.
+/* Simulation d'une page web sur l'iPhone Duo, dans les sept cas du skill iphone-duo-web-structure-by-d.
    Usage : node sim_duo.js <dossier du site> [page=index.html] [dossier des captures] [marge du pli en points=72]
    Chrome ne connaît pas env(safe-area-inset-*) : la page est servie avec les zones réservées écrites en dur.
    Il faut Playwright (require('playwright')). Sortie 1 s'il y a un échec. */
@@ -12,8 +12,9 @@ const CASES=[
  ['ferme-portrait',461,678,[0,84,34,0],[413.2,47.8,0,164]],
  ['ferme-paysage-gauche',678,461,[0,0,34,84],[47.8,47.8,0,82]],
  ['ferme-paysage-droite',678,461,[0,84,34,0],[630.2,413.2,379,461]],
- ['ouvert-paysage-zones-annoncees',951,587,[0,84,34,0],null],
- ['ouvert-paysage-sans-zone',951,587,[0,0,34,0],null],
+ ['ouvert-paysage-heure-sur-le-cote',951,669,[0,84,34,0],null],
+ ['ouvert-paysage-heure-en-haut',951,587,[0,84,34,0],null],
+ ['ouvert-paysage-heure-en-haut-sans-zone',951,587,[0,0,34,0],null],
  ['ouvert-portrait',669,869,[0,0,34,0],null]];
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.json':'application/json','.webmanifest':'application/manifest+json'};
 let bad=0;

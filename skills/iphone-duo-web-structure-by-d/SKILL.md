@@ -7,7 +7,7 @@ description: Référence complète de la structure des apps web et PWA sur l'iPh
 
 Référence commune à toutes les apps web et PWA sur l'iPhone Duo. Elle nomme chaque structure propre au Duo, la définit, donne ses tailles et son code minimal.
 
-Mesures relevées sur le vrai téléphone le 27 décembre 2026, app posée sur l'écran d'accueil, Safari 27.3.1, avec la page de mesure v0.1 (`assets/mesure.html`). Elles décrivent ce que reçoit une page web, pas l'écran physique.
+Mesures relevées sur le vrai téléphone le 27 décembre 2026, app posée sur l'écran d'accueil, Safari 27.3.1, avec la page de mesure v0.1 puis v0.2 (`assets/mesure.html`). Elles décrivent ce que reçoit une page web, pas l'écran physique.
 
 ## Comment lire et tenir ce fichier
 
@@ -21,10 +21,11 @@ Mesures relevées sur le vrai téléphone le 27 décembre 2026, app posée sur l
 |---|---|---|---|
 | Position | Une des cinq façons de tenir le téléphone, chacune avec sa mise en page | mesuré | 2 |
 | Fenêtre | Ce que la page reçoit vraiment (`innerWidth` × `innerHeight`) | mesuré | 2 |
-| Zone réservée | Bord de la fenêtre pris par le téléphone (`env(safe-area-inset-*)`) | mesuré, sauf ouvert paysage | 2 |
+| Écran | La taille de l'écran dans le sens courant (`outerWidth` × `outerHeight`) | mesuré | 2 |
+| Zone réservée | Bord de la fenêtre pris par le téléphone (`env(safe-area-inset-*)`) | mesuré | 2 |
 | Colonne de l'heure | Bande de 84 points, téléphone fermé, avec l'heure, la batterie et la caméra | mesuré | 4 |
 | Zone libre | La fenêtre moins les zones réservées : là où va le contenu | mesuré | 2 |
-| Bande hors fenêtre | 82 points de l'écran ouvert que la page ne reçoit pas | à confirmer | 4 |
+| Bande hors fenêtre | 82 points de l'écran ouvert que la page ne reçoit pas, quand l'heure est en haut | mesuré ; place (haut) à confirmer | 4 |
 | Pli | Ligne où l'écran ouvert se plie. Non détectable en web | partiel | 5 |
 | Marge du pli | Bande laissée vide de part et d'autre du pli | 24 points constatés en paysage ; valeur de travail 72 points | 5 |
 | Double page | Ouvert en paysage : deux pages séparées par la marge du pli | défini | 5 |
@@ -47,13 +48,16 @@ En points CSS (1 px CSS = 1 point, densité 3). Zones réservées dans l'ordre h
 | Fermé, portrait | 461 × 678 | 0 / 84 / 34 / 0 | 377 × 644 | mesuré |
 | Fermé, paysage, colonne de l'heure à gauche (angle 90) | 678 × 461 | 0 / 0 / 34 / 84 | 594 × 427 | mesuré |
 | Fermé, paysage, colonne de l'heure à droite (angle 270) | 678 × 461 | 0 / 84 / 34 / 0 | 594 × 427 | mesuré |
-| Ouvert, paysage (pli vertical) | 951 × 587 | 0 / 84 / 34 / 0 annoncé | à confirmer | fenêtre mesurée, zones à confirmer |
+| Ouvert, paysage, heure sur le côté | 951 × 669 | 0 / 84 / 34 / 0 | 867 × 635 | mesuré |
+| Ouvert, paysage, heure en haut | 951 × 587 | 0 / 84 / 34 / 0 annoncé | 867 × 553 au plus juste | mesuré ; zone de droite à confirmer |
 | Ouvert, portrait (pli horizontal) | 669 × 869 | 0 / 0 / 34 / 0 | 669 × 835 | mesuré |
 
 À savoir :
 
 - **Fermé, portrait, dans Safari** (pas depuis l'icône) : la page reçoit 377 points de large. Depuis l'icône, elle en reçoit 461 et doit elle-même rester hors de la colonne de l'heure.
-- **Ouvert, paysage** : les zones annoncées (84 à droite, 34 en bas) sont les mêmes que téléphone fermé. Elles peuvent être un reste de la position précédente. Tant que ce n'est pas confirmé, une mise en page doit tenir avec 84 points réservés à droite comme avec 0.
+- **Ouvert, paysage : deux états.** L'heure et la batterie sont tantôt sur le côté (fenêtre de 669 points de haut), tantôt en haut (fenêtre de 587 points, la bande du haut est hors fenêtre). Les deux ont été vus sur le téléphone. Ce qui fait passer de l'un à l'autre (sens du téléphone, délai) : à confirmer. Règle : la mise en page tient dans 587 points de haut et s'étend à 669, et elle tient avec 84 points réservés à droite comme avec 0.
+- **Écran.** `outerWidth` × `outerHeight` donne la taille de l'écran dans le sens courant : 461 × 678, 678 × 461, 951 × 669, 669 × 951. L'écart avec la fenêtre donne la bande hors fenêtre.
+- **Piège de `100vh`.** Ouvert en portrait, `100vh` et `100lvh` valent 951 alors que la fenêtre fait 869 : un élément en `100vh` déborde de 82 points. Utilise `100dvh` (869) ou `innerHeight`.
 - **Écart avec un autre relevé** : le skill de la barre latérale (iOS 27.0) donne 466 × 678 et 382 points de contenu. Cause de l'écart de 5 points inconnue. Conclusion : n'écris jamais ces nombres en dur, lis la fenêtre.
 - Chaque position a sa propre mise en page. Une position n'est pas une version étirée d'une autre.
 
@@ -82,13 +86,15 @@ Les zones réservées arrivent parfois en retard après une rotation ou une ouve
 
 **Colonne de l'heure** (fermé). 84 points de large. En portrait elle est à droite, de x = 377 à 461. En paysage elle est du côté de la caméra, à gauche ou à droite selon le sens. Le contenu s'arrête avant, des boutons d'action peuvent y flotter (section 6). La caméra est une pièce physique : une capture d'écran ne la montre pas.
 
-**Bande hors fenêtre** (ouvert). La fenêtre a 82 points de moins que l'écran dans le sens de la hauteur : 587 au lieu de 669 en paysage, 869 au lieu de 951 en portrait. Relevé avec `apple-mobile-web-app-status-bar-style` à `default`. Ce que le téléphone y met, et si elle est en haut ou en bas : à confirmer. Juste après l'ouverture, la fenêtre a brièvement fait 951 × 669.
+**Bande hors fenêtre** (ouvert). Quand l'heure et la batterie sont en haut, la fenêtre a 82 points de moins que l'écran en hauteur : 869 au lieu de 951 en portrait (toujours), 587 au lieu de 669 en paysage (dans un des deux états). D. voit bien une bande que la page n'occupe pas. Relevé avec `apple-mobile-web-app-status-bar-style` à `default`. Elle se calcule : `outerHeight - innerHeight`. Qu'elle soit en haut plutôt qu'en bas : très probable (c'est là qu'est l'heure), à confirmer.
+
+**Barre latérale sous la caméra** (fermé). À 461 points de large, les boutons sont alignés sous la caméra et répondent au toucher : constaté par D.
 
 ## 5. Pli, double page, haut et bas
 
 - Le pli n'est pas détectable. On le place par calcul et on n'y met rien : ni texte, ni bouton, ni dessin coupé.
 - **Ouvert, paysage** : pli vertical au milieu de la largeur de la fenêtre (x = 475,5), constaté sur le téléphone. La fenêtre prend toute la largeur de l'écran.
-- **Ouvert, portrait** : pli horizontal au milieu de l'écran, mais la fenêtre a 82 points de moins que l'écran. Le pli n'est donc probablement pas au milieu de la fenêtre. Position à confirmer : d'ici là, ne fixe rien d'important entre 350 et 480 points du haut de la fenêtre.
+- **Ouvert, portrait** : pli horizontal au milieu de l'écran, pas au milieu de la fenêtre, puisque 82 points sont hors fenêtre. Si la bande est en haut, le pli est à `innerHeight - outerHeight / 2` du haut de la fenêtre, soit 393,5 points (41 points au-dessus du milieu). Calculé, à confirmer sur le téléphone : d'ici là, ne fixe rien d'important entre 350 et 480 points du haut de la fenêtre.
 - **Marge du pli** : en paysage ouvert, une bande de 24 points centrée sur le milieu de la fenêtre, sans décalage, couvre le pli (constaté par D. sur le téléphone le 27 décembre 2026). En portrait ouvert : pas encore réglé. Valeur de travail pour la mise en page : 72 points, soit 36 de chaque côté, ce qui laisse de l'air autour des 24 points du pli.
 
 **Double page.** Centre-la sur le milieu de la fenêtre, pas sur le milieu de la zone libre. Si une zone est réservée d'un seul côté, les deux pages n'ont pas la même largeur, et c'est voulu.
@@ -137,7 +143,7 @@ Avec la fenêtre mesurée : page de gauche 412 points de large, page de droite 4
 - **Haut et bas** (ouvert, portrait) : deux zones de part et d'autre du pli horizontal.
 - **Continuité** : ouvrir, fermer ou tourner garde l'écran, la position dans le contenu, les saisies et les minuteurs. La position se retrouve par l'élément en cours, pas par le défilement, puisque la mise en page change.
 - **Gestes de page et onglets** : glisser pour tourner une page sans croiser le retour d'iOS par le bord de l'écran ; onglets sur le bord de la page. Chaque geste a un bouton équivalent.
-- **Téléphone à moitié ouvert, posé debout** : mêmes mises en page que l'ouvert, puisque rien ne dépend de la détection du pli.
+- **Téléphone à moitié ouvert, posé debout** : mêmes mises en page que l'ouvert, puisque rien ne dépend de la détection du pli. D. compte s'en servir en cuisine : c'est une position à part entière, à tester à chaque livraison.
 
 ## 8. Ce qu'une app web peut faire
 
@@ -147,13 +153,14 @@ Dans l'app posée sur l'écran d'accueil :
 |---|---|---|
 | Écran qui reste allumé (`navigator.wakeLock`) | Accepté | mesuré ; tenue sur 2 minutes à confirmer |
 | Stockage durable (`navigator.storage.persist()`) | Accordé, environ 39 Go annoncés | mesuré |
-| Son (Web Audio et élément audio) | Les deux se lancent | lancement mesuré ; audible en mode silencieux à confirmer |
+| Son, téléphone avec le son activé | Web Audio et élément audio s'entendent | mesuré |
+| Son, mode silencieux | Ni Web Audio ni l'élément audio ne s'entendent | mesuré ; essai avec `navigator.audioSession.type = 'playback'` à faire |
 | Vibration | Absente | mesuré |
 | Rotation bloquée | Absente (donnée MDN) | non testé |
 | Alarme téléphone verrouillé ou app fermée | Impossible en web | connu |
 | Position du pli, angle de la charnière | App native seulement | connu |
 
-Conséquence pour un minuteur : enregistre l'heure de fin, pas un compte à rebours, et prévois une alarme visuelle en plus du son.
+Conséquence pour un minuteur : enregistre l'heure de fin, pas un compte à rebours. Le son ne suffit pas, puisqu'il est coupé en mode silencieux : prévois toujours une alarme visuelle plein écran, et dis-le à la personne.
 
 ## 9. Réglages de page qui marchent
 
@@ -183,7 +190,17 @@ document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.lengt
 document.addEventListener('contextmenu',function(e){ if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault(); });
 ```
 
-Effet réel de ces blocages sur le Duo : à confirmer.
+Constaté sur le Duo : pincer ne zoome pas, l'appui long n'ouvre ni loupe ni menu, la saisie de texte reste normale.
+
+**Le rebond, lui, n'est pas coupé** par `overscroll-behavior` sur `html` et `body` : la page rebondit encore en haut et en bas. Parade à confirmer (page v0.3) : la page elle-même ne défile jamais, seule une zone intérieure défile.
+
+```css
+html{height:100%;overflow:hidden}
+body{position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden}
+.app{position:absolute;top:0;left:0;right:0;bottom:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none}
+```
+
+Une app faite de pages qui ne défilent pas n'a pas ce problème.
 
 ## 10. Tester et publier
 
@@ -196,7 +213,7 @@ Effet réel de ces blocages sur le Duo : à confirmer.
 
 ## 11. Simuler avant de livrer
 
-`scripts/sim_duo.js` ouvre une page dans les six cas ci-dessous avec Playwright, zones réservées écrites en dur. Il vérifie : pas d'erreur, pas de débordement horizontal, rien sous la colonne de l'heure, rien dans la marge du pli en paysage ouvert, boutons d'au moins 44 points, barre latérale alignée sous la caméra s'il y en a une (`#rail`). Il enregistre une capture par cas.
+`scripts/sim_duo.js` ouvre une page dans les sept cas ci-dessous avec Playwright, zones réservées écrites en dur. Il vérifie : pas d'erreur, pas de débordement horizontal, rien sous la colonne de l'heure, rien dans la marge du pli en paysage ouvert, boutons d'au moins 44 points, barre latérale alignée sous la caméra s'il y en a une (`#rail`). Il enregistre une capture par cas.
 
 ```
 node scripts/sim_duo.js <dossier du site> [page] [dossier des captures] [marge du pli en points]
@@ -207,8 +224,9 @@ node scripts/sim_duo.js <dossier du site> [page] [dossier des captures] [marge d
 | Fermé, portrait | 461 × 678 | 0 / 84 / 34 / 0 |
 | Fermé, paysage, gauche | 678 × 461 | 0 / 0 / 34 / 84 |
 | Fermé, paysage, droite | 678 × 461 | 0 / 84 / 34 / 0 |
-| Ouvert, paysage, zones annoncées | 951 × 587 | 0 / 84 / 34 / 0 |
-| Ouvert, paysage, sans zone à droite | 951 × 587 | 0 / 0 / 34 / 0 |
+| Ouvert, paysage, heure sur le côté | 951 × 669 | 0 / 84 / 34 / 0 |
+| Ouvert, paysage, heure en haut | 951 × 587 | 0 / 84 / 34 / 0 |
+| Ouvert, paysage, heure en haut, sans zone à droite | 951 × 587 | 0 / 0 / 34 / 0 |
 | Ouvert, portrait | 669 × 869 | 0 / 0 / 34 / 0 |
 
 La simulation ne remplace pas le téléphone : Chrome ne connaît ni le pli, ni la caméra, ni les gestes d'iOS.
@@ -225,15 +243,16 @@ La simulation ne remplace pas le téléphone : Chrome ne connaît ni le pli, ni 
 
 ## 13. Encore à confirmer
 
-- Ouvert, paysage : zones réservées réelles, et où sont l'heure et la batterie.
-- Ouvert : contenu et place de la bande hors fenêtre de 82 points.
-- Ouvert, portrait : position du pli dans la fenêtre.
-- Largeur et position du pli en portrait ouvert (en paysage : 24 points, au milieu, constaté).
+- Ouvert, paysage : ce qui fait passer de l'heure sur le côté (669 de haut) à l'heure en haut (587), et la zone de droite réelle dans ce second état.
+- Bande hors fenêtre : en haut ou en bas.
+- Ouvert, portrait : position du pli dans la fenêtre (393,5 points calculés) et largeur de sa marge.
+- Rebond : efficacité de la page fixe avec zone intérieure défilante.
+- Son en mode silencieux avec une session audio « playback ».
+- Écran allumé : tenue sur 2 minutes sans toucher.
 - Points par millimètre, pour dessiner à taille réelle (environ 6 attendu, non mesuré).
-- Son audible en mode silencieux.
-- Effet réel des blocages de gestes, alignement de la barre latérale sous la caméra à 461 points.
 
 ## Journal
 
 - 27 décembre 2026 : première version. Fenêtre et zones des cinq positions, capacités web, double page centrée sur le pli, barre du bas en deux groupes, message, affichage normal. Mesures faites avec la page v0.1.
 - 27 décembre 2026 : pli en paysage ouvert constaté par D. : la bande de départ de la mire (24 points, au milieu, sans décalage) le couvre.
+- 27 décembre 2026, page v0.2 : deux états en paysage ouvert (669 ou 587 de haut), `outerWidth` × `outerHeight` donne l'écran, piège de `100vh` en portrait ouvert, barre latérale alignée à 461 points, blocages de zoom et d'appui long constatés, rebond non coupé, son absent en mode silencieux, usage à moitié ouvert confirmé.

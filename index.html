@@ -35,7 +35,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Recettes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<!-- black-translucent : la fenêtre passe sous le bandeau du haut, pour que la barre d'outils monte sur la ligne de l'île dynamique. Essai en cours sur le Duo : revenir à "default" si une position s'affiche mal. -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -113,7 +114,7 @@ html.anchor-start .rail{justify-content:flex-start}
    Île debout dans la colonne de l'heure : barre debout dans cette colonne, à l'opposé de la caméra (cas par défaut, ci-dessus).
    Île couchée en haut à droite (téléphone ouvert, sauf quand l'heure est dans la colonne de droite) : barre couchée en haut, depuis la gauche.
    L'ordre des boutons se lit en s'éloignant de l'île : le plus utilisé est le plus loin d'elle. */
-html.bar-top .rail{top:0;left:0;right:auto;bottom:auto;width:auto;height:max(60px,env(safe-area-inset-top));padding:0 0 0 max(12px,env(safe-area-inset-left));flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:8px}
+html.bar-top .rail{top:0;left:0;right:auto;bottom:auto;width:auto;height:max(60px,env(safe-area-inset-top));padding:max(0px,calc(env(safe-area-inset-top) - 68px)) 0 0 max(12px,env(safe-area-inset-left));flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:8px}
 html.bar-top .rail .g{flex-direction:row-reverse;width:auto;gap:2px}
 html.bar-top .ri{width:54px;min-height:50px}
 html.bar-top .app{--pr:0px;--pt:calc(max(60px,env(safe-area-inset-top)) + 4px);padding-right:max(18px,env(safe-area-inset-right))}
@@ -281,7 +282,7 @@ html[data-d=etabli] #nav .tabx small{font-family:var(--num);color:var(--mu);font
 <script>
 (function(){
 'use strict';
-var KEY='ldc-app-v1', RKEY='ldc-recettes-v1', VERSION='bêta 1', $=function(i){return document.getElementById(i)};
+var KEY='ldc-app-v1', RKEY='ldc-recettes-v1', VERSION='bêta 1.1', $=function(i){return document.getElementById(i)};
 var S={d:'etabli',scr:'home',p:0,cat:4,rid:'focaccia',tid:'saisons',y:{},meal:'19:00',mep:{},tm:null,q:'',arr:{},prog:{},fav:{},last:null,eid:null,draft:null};
 try{var sv=JSON.parse(localStorage.getItem(KEY)); if(sv)for(var kk in S)if(sv[kk]!=null)S[kk]=sv[kk];}catch(e){}
 var qs=new URLSearchParams(location.search); ['scr','rid','tid'].forEach(function(k){if(qs.get(k))S[k]=qs.get(k)}); if(qs.get('p'))S.p=+qs.get('p'); if(qs.get('ov'))S.arr.ov=qs.get('ov'); if(qs.get('fl'))S.arr.fl=qs.get('fl'); S.d='etabli';

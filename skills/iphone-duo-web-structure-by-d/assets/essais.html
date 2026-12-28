@@ -70,7 +70,7 @@ html.duowide #strip{right:var(--strip,84px)}
 <p class="mu">Six essais courts, à faire sur le Duo, depuis l’icône de l’écran d’accueil. À la fin : « Copier le rapport », et colle-le dans la conversation.</p>
 
 <section><h2>1 · Savoir si le téléphone est posé</h2>
-<p class="mu">Le capteur de mouvement peut-il distinguer « à plat », « posé comme un ordinateur », « en tente » et « en main » ? Autorise le capteur, mets le téléphone dans la position, attends deux secondes, puis touche le bouton de cette position.</p>
+<p class="mu">Le capteur de mouvement peut-il distinguer « à plat », « posé comme un ordinateur », « en tente » et « en main » ? Autorise le capteur, mets le téléphone dans la position, attends deux secondes, puis touche le bouton de cette position. Chaque position se note deux fois : téléphone en portrait, puis en paysage. Les deux relevés sont gardés.</p>
 <p class="mu">À plat, le téléphone penche un peu à cause du bloc photo : c’est normal, on relève justement cet angle. Note aussi s’il bascule quand tu touches l’écran.</p>
 <button class="pr" id="perm">Autoriser le capteur</button>
 <div class="val" id="sens">Capteur : pas encore autorisé</div>
@@ -152,11 +152,12 @@ $('kbn').addEventListener('pointerdown',function(e){e.preventDefault()});
 [].forEach.call(document.querySelectorAll('.q'),function(q){q.insertAdjacentHTML('beforeend','<button class="y">Oui</button><button class="n">Non</button>')});
 document.addEventListener('click',function(e){var b=e.target.closest('.q button'), p=e.target.closest('[data-pose]');
  if(b){S.q[b.parentNode.dataset.q]=b.classList.contains('y')?'oui':'non'; save()}
- if(p){S.poses[p.dataset.pose]=(cur?'avant-arrière '+cur.b+'°, gauche-droite '+cur.g+'°':'capteur sans valeur')+' · fenêtre '+win()+' · posture annoncée : '+posture(); save()}
+ if(p){var o=innerWidth>innerHeight?'paysage':'portrait', k=p.dataset.pose; if(typeof S.poses[k]!=='object'||!S.poses[k])S.poses[k]={}; S.poses[k][o]=(cur?'avant-arrière '+cur.b+'°, gauche-droite '+cur.g+'°':'capteur sans valeur')+' · fenêtre '+win()+' · posture annoncée : '+posture(); save()}
 });
 $('raz').onclick=function(){ if(S.raz){localStorage.removeItem(K); location.reload()} else {S.raz=1; $('raz').textContent='Toucher encore pour effacer'; setTimeout(function(){S.raz=0; $('raz').textContent='Tout effacer'},4000)} };
-function text(){var L=['ESSAIS v1 · '+new Date().toISOString().slice(0,16).replace('T',' '),'Fenêtre : '+win(),'Installée : '+(navigator.standalone?'oui':'non'),'',
- '1 Capteur : '+(S.sens||'pas demandé')]; POS.forEach(function(p){L.push('  '+p[1]+' : '+(S.poses[p[0]]||'non noté'))});
+function pv(k){var v=S.poses[k]; if(!v)return 'non noté'; if(typeof v==='string')return v; return ['portrait','paysage'].map(function(o){return '\n      en '+o+' : '+(v[o]||'non noté')}).join('')}
+function text(){var L=['ESSAIS v2 · '+new Date().toISOString().slice(0,16).replace('T',' '),'Fenêtre : '+win(),'Installée : '+(navigator.standalone?'oui':'non'),'',
+ '1 Capteur : '+(S.sens||'pas demandé')]; POS.forEach(function(p){L.push('  '+p[1]+' : '+pv(p[0]))});
  L.push('  À plat, bascule au toucher : '+(S.q.bascule||'?'));
  L.push('2 Page qui suit le doigt : images par seconde '+(S.fps.length?S.fps.join(', '):'non mesuré')+' · gestes annulés '+(S.cancel||0)+' · fluide : '+(S.q.fluide||'?'));
  L.push('3 Bord : '+(S.edge.length?S.edge.join(' | '):'aucun geste')+' · resté en place : '+(S.q.bord||'?'));
@@ -166,7 +167,7 @@ function text(){var L=['ESSAIS v1 · '+new Date().toISOString().slice(0,16).repl
  return L.join('\n')}
 function report(){
  $('rep').textContent=text();
- $('posesv').textContent=POS.map(function(p){return p[1]+' : '+(S.poses[p[0]]||'non noté')}).join('\n');
+ $('posesv').textContent=POS.map(function(p){return p[1]+' : '+pv(p[0])}).join('\n');
  $('fps').textContent=S.fps.length?'Images par seconde pendant le geste : '+S.fps.join(', ')+(S.cancel?' · gestes annulés : '+S.cancel:''):'Pas encore mesuré';
  $('edgev').textContent=S.edge.length?S.edge.join('\n'):'Aucun geste reçu';
  $('cornv').textContent='Coin : '+S.corner+' · Bande : '+S.strip.join(' / ');

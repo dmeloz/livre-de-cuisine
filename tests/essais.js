@@ -7,7 +7,7 @@ await pg.locator('#edge').scrollIntoViewIfNeeded();const ex=await pg.locator('#e
 for(let i=0;i<3;i++)await pg.click('#corner');await pg.click('#strip [data-s="1"]');
 await pg.click('#kb');await pg.click('#kbn');for(const q of await pg.locator('.q .y').all())await q.click();
 const r=await pg.locator('#rep').innerText();const ov=await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
-const ok=/À plat, ouvert : (avant|capteur)/.test(r)&&/images par seconde \d+/.test(r)&&/Coin 3 touches/.test(r)&&/0 \/ 1 \/ 0/.test(r)&&/fluide : oui/.test(r)&&!/non noté\n6/.test(r)&&!ov&&!er.length;
+const ok=/en (portrait|paysage) : (avant|capteur)/.test(r)&&/images par seconde \d+/.test(r)&&/Coin 3 touches/.test(r)&&/0 \/ 1 \/ 0/.test(r)&&/fluide : oui/.test(r)&&!/non noté\n6/.test(r)&&!ov&&!er.length;
 if(!ok){bad++;console.log('ÉCHEC',w,h,er,ov,'\n'+r)}
 await pg.screenshot({path:process.argv[2]+'/essais-'+w+'.png'});await pg.close()}
 await b.close();console.log(bad?bad+' échecs':'Essais : tout est bon')})();

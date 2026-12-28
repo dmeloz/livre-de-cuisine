@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" id="vp" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+/* iPhone Duo plié : la page va sous la colonne de l'heure (skill iphone-duo-sidebar-by-d, repris tel quel). */
+(function(){
+  var DEF='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover', W=0, S0=0, MODE='';
+  function vp(){return document.getElementById('vp')}
+  function de(){return document.documentElement}
+  function reset(){W=0; MODE=''; de().classList.remove('duowide'); vp().setAttribute('content',DEF);}
+  function check(){
+    var sw=Math.min(screen.width,screen.height), iw=innerWidth, ih=innerHeight;
+    if(W){ if(ih<iw||sw!==S0){reset(); setTimeout(check,250);} return; }
+    var ios=/iP(hone|od)/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
+    var sc=(window.visualViewport&&visualViewport.scale)||1, viewW=Math.round(iw*sc), strip=0;
+    if(ios&&ih>iw&&iw-viewW>=50&&iw-viewW<=120){ strip=iw-viewW; W=iw; MODE='shrink'; }
+    else if(ios&&ih>iw&&iw>=460&&iw<=472&&Math.abs(sw-iw)<=2){ strip=84; W=iw; MODE='shrink'; }
+    else if(ih>iw&&iw>=360&&iw<=400&&sw-iw>=50&&sw-iw<=120){ strip=sw-iw; W=sw; MODE='narrow'; }
+    else if(ios&&ih>iw&&iw>=380&&iw<=384){ strip=84; W=iw+84; MODE='narrow'; }
+    if(!W)return;
+    S0=sw;
+    vp().setAttribute('content',MODE==='shrink'
+      ?'width='+W+', initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'
+      :'width='+W+', user-scalable=no, viewport-fit=cover');
+    de().classList.add('duowide'); de().style.setProperty('--strip',strip+'px');
+  }
+  check();
+  addEventListener('load',function(){ if(!W)check(); });
+  addEventListener('resize',function(){clearTimeout(window.__dwT); window.__dwT=setTimeout(check,150);});
+})();
+</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Livre de cuisine · Essais de faisabilité</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f6f4;--card:#fff;--tx:#14171a;--mu:#5b6470;--ln:#d9dcdf;--ac:#b45309;--ok:#15803d;--no:#b91c1c}
+@media (prefers-color-scheme:dark){:root{--bg:#121416;--card:#1c1f22;--tx:#f1f3f4;--mu:#a3acb5;--ln:#33383d;--ac:#f59e0b;--ok:#4ade80;--no:#f87171}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%;overflow:hidden}
+body{position:fixed;inset:0;margin:0;overflow:hidden;background:var(--bg);color:var(--tx);font:17px/1.45 -apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.app{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:none;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 120px max(16px,env(safe-area-inset-left))}
+html.duowide .app{padding-right:calc(var(--strip,84px) + 12px)}
+h1{font-size:22px;margin:0 0 4px} h2{font-size:18px;margin:0 0 6px}
+p{margin:6px 0} .mu{color:var(--mu);font-size:15px}
+section{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin:14px 0}
+button{font:inherit;color:inherit;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);margin:4px 6px 4px 0}
+button.pr{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:650}
+button.on{outline:3px solid var(--ac)}
+.val{font:15px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);border-radius:10px;padding:8px 10px;margin:8px 0;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text}
+.q{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--ln);padding-top:8px;margin-top:8px}
+.q span{flex:1}.q button{min-width:60px;margin:0 0 0 6px}
+.q button.on.y{background:var(--ok);border-color:var(--ok);color:#fff;outline:0}.q button.on.n{background:var(--no);border-color:var(--no);color:#fff;outline:0}
+#book{position:relative;height:230px;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:var(--bg);touch-action:pan-y;perspective:1100px}
+#book .under,#book .sheet{position:absolute;inset:0;padding:16px;font-size:18px}
+#book .sheet{background:var(--card);transform-origin:left center;box-shadow:0 0 24px rgba(0,0,0,.25);will-change:transform}
+#edge{height:90px;border:2px dashed var(--ln);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:8px -4px;touch-action:none}
+input{font:inherit;width:100%;min-height:48px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);padding:0 12px;-webkit-user-select:text;user-select:text}
+#corner{position:fixed;right:max(0px,env(safe-area-inset-right));bottom:0;width:64px;height:64px;border:0;border-radius:14px 0 0 0;margin:0;background:var(--ac);color:#fff;font-weight:700;z-index:5}
+html.duowide #corner{right:var(--strip,84px)}
+#strip{position:fixed;left:0;right:0;bottom:0;height:calc(34px + env(safe-area-inset-bottom));display:flex;z-index:4}
+html.duowide #strip{right:var(--strip,84px)}
+#strip button{flex:1;margin:0;border-radius:0;min-height:0;font-size:13px;opacity:.85}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<h1>Essais de faisabilité</h1>
+<p class="mu">Six essais courts, à faire sur le Duo, depuis l’icône de l’écran d’accueil. À la fin : « Copier le rapport », et colle-le dans la conversation.</p>
+
+<section><h2>1 · Savoir si le téléphone est posé</h2>
+<p class="mu">Le capteur de mouvement peut-il distinguer « à plat », « posé comme un ordinateur », « en tente » et « en main » ? Autorise le capteur, mets le téléphone dans la position, attends deux secondes, puis touche le bouton de cette position.</p>
+<button class="pr" id="perm">Autoriser le capteur</button>
+<div class="val" id="sens">Capteur : pas encore autorisé</div>
+<div id="poses"></div>
+<div class="val" id="posesv">Aucune position notée</div></section>
+
+<section><h2>2 · La page qui suit le doigt</h2>
+<p class="mu">Tire la feuille vers la gauche, lentement puis vite, plusieurs fois.</p>
+<div id="book"><div class="under"><b>Page suivante</b><br>Trois séries de rabats. Étirer, replier, tourner.</div><div class="sheet" id="sheet"><b>Page en cours</b><br>Mélanger la poolish, l’eau tiède et la farine. Tirer vers la gauche pour tourner.</div></div>
+<div class="val" id="fps">Pas encore mesuré</div>
+<div class="q" data-q="fluide"><span>La feuille suit le doigt sans saccade ?</span></div></section>
+
+<section><h2>3 · Glisser depuis le bord</h2>
+<p class="mu">Dans le cadre, glisse du bord gauche de l’écran vers la droite, puis du bord droit vers la gauche. On vérifie que le téléphone ne prend pas le geste pour lui.</p>
+<div id="edge">Glisser ici, d’un bord à l’autre</div>
+<div class="val" id="edgev">Aucun geste reçu</div>
+<div class="q" data-q="bord"><span>L’app est restée en place, sans revenir en arrière ni se fermer ?</span></div></section>
+
+<section><h2>4 · Le coin et la bande du bas</h2>
+<p class="mu">Touche dix fois le carré orange en bas à droite, puis chacune des trois cases de la bande tout en bas.</p>
+<div class="val" id="cornv">Coin : 0 · Bande : 0 / 0 / 0</div>
+<div class="q" data-q="coin"><span>Le coin répond à chaque fois, sans déclencher le geste d’accueil ?</span></div>
+<div class="q" data-q="bande"><span>La bande du bas répond sans déclencher le geste d’accueil ?</span></div></section>
+
+<section><h2>5 · Où arrive le clavier</h2>
+<p class="mu">À faire dans chaque position, surtout ouvert en portrait. Touche le champ, attends le clavier, puis touche « Noter ».</p>
+<input id="kb" placeholder="Toucher ici pour ouvrir le clavier" autocomplete="off">
+<button id="kbn">Noter</button>
+<div class="val" id="kbv">Rien de noté</div></section>
+
+<section><h2>6 · Ce que le téléphone annonce</h2>
+<div class="val" id="sys"></div></section>
+
+<section><button class="pr" id="copy">Copier le rapport</button> <button id="raz">Tout effacer</button>
+<div class="val" id="rep"></div></section>
+</div>
+<button id="corner" aria-label="Coin de page">coin</button>
+<div id="strip"><button data-s="0">gauche</button><button data-s="1">milieu</button><button data-s="2">droite</button></div>
+<script>
+(function(){
+var K='ldc-essais-v1', S; try{S=JSON.parse(localStorage.getItem(K))}catch(e){} S=S||{};
+S.poses=S.poses||{}; S.q=S.q||{}; S.kb=S.kb||[]; S.edge=S.edge||[]; S.fps=S.fps||[]; S.corner=S.corner||0; S.strip=S.strip||[0,0,0];
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){} report()}
+function $(i){return document.getElementById(i)}
+function win(){return innerWidth+'×'+innerHeight+' (écran '+outerWidth+'×'+outerHeight+')'}
+/* 1. capteur */
+var cur=null, POS=[['plat','À plat, ouvert'],['ordi','Posé comme un ordinateur'],['tente','En tente'],['main','En main, ouvert'],['mainf','En main, fermé']];
+$('poses').innerHTML=POS.map(function(p){return '<button data-pose="'+p[0]+'">'+p[1]+'</button>'}).join('');
+function onO(e){cur={b:Math.round(e.beta),g:Math.round(e.gamma),a:Math.round(e.alpha)}; $('sens').textContent='Inclinaison avant-arrière '+cur.b+'°, gauche-droite '+cur.g+'°';}
+$('perm').onclick=function(){
+ var D=window.DeviceOrientationEvent;
+ if(!D){$('sens').textContent='Capteur : absent'; S.sens='absent'; save(); return}
+ if(D.requestPermission){D.requestPermission().then(function(r){S.sens=r; $('sens').textContent='Capteur : '+(r==='granted'?'autorisé, en attente d’une valeur':'refusé'); if(r==='granted')addEventListener('deviceorientation',onO); save()}).catch(function(e){S.sens='erreur '+e.name; $('sens').textContent='Capteur : '+S.sens; save()})}
+ else{S.sens='sans demande'; addEventListener('deviceorientation',onO); $('sens').textContent='Capteur : en attente d’une valeur'; save()}
+};
+function posture(){try{return navigator.devicePosture?navigator.devicePosture.type:'absent'}catch(e){return 'erreur'}}
+/* 2. page qui suit le doigt */
+var sh=$('sheet'), bk=$('book'), dr=null;
+function setA(a){sh.style.transform='rotateY('+a+'deg)'}
+bk.addEventListener('pointerdown',function(e){dr={x:e.clientX,t:performance.now(),f:0,a:0,w:bk.clientWidth}; sh.style.transition='none'; bk.setPointerCapture(e.pointerId); (function tick(){if(!dr)return; dr.f++; requestAnimationFrame(tick)})()});
+bk.addEventListener('pointermove',function(e){if(!dr)return; dr.a=Math.max(-170,Math.min(0,(e.clientX-dr.x)/dr.w*150)); setA(dr.a)});
+function endD(){if(!dr)return; var ms=performance.now()-dr.t, f=ms>250?Math.round(dr.f/ms*1000):0; sh.style.transition='transform .28s ease-out'; setA(dr.a<-60?-180:0); if(dr.a<-60)setTimeout(function(){sh.style.transition='none'; setA(0)},700);
+ if(f){S.fps.push(f); if(S.fps.length>12)S.fps.shift(); save()} dr=null}
+bk.addEventListener('pointerup',endD); bk.addEventListener('pointercancel',function(){S.cancel=(S.cancel||0)+1; endD()});
+/* 3. bord */
+var ed=$('edge'), e0=null;
+ed.addEventListener('pointerdown',function(e){e0={x:Math.round(e.clientX),w:innerWidth}; ed.setPointerCapture(e.pointerId)});
+ed.addEventListener('pointerup',function(e){if(!e0)return; S.edge.push(e0.x+'→'+Math.round(e.clientX)+' sur '+e0.w); if(S.edge.length>8)S.edge.shift(); e0=null; save()});
+ed.addEventListener('pointercancel',function(){if(e0){S.edge.push(e0.x+'→annulé par le téléphone'); e0=null; save()}});
+/* 4. coin et bande */
+$('corner').onclick=function(){S.corner++; save()};
+$('strip').onclick=function(e){var b=e.target.closest('button'); if(b){S.strip[+b.dataset.s]++; save()}};
+/* 5. clavier */
+$('kbn').onclick=function(){var v=window.visualViewport, a=document.activeElement===$('kb');
+ S.kb.push(win()+' · visible '+(v?Math.round(v.width)+'×'+Math.round(v.height)+' décalé de '+Math.round(v.offsetTop):'inconnu')+(a?'':' · champ non actif')); if(S.kb.length>8)S.kb.shift(); save()};
+$('kbn').addEventListener('pointerdown',function(e){e.preventDefault()});
+/* questions */
+[].forEach.call(document.querySelectorAll('.q'),function(q){q.insertAdjacentHTML('beforeend','<button class="y">Oui</button><button class="n">Non</button>')});
+document.addEventListener('click',function(e){var b=e.target.closest('.q button'), p=e.target.closest('[data-pose]');
+ if(b){S.q[b.parentNode.dataset.q]=b.classList.contains('y')?'oui':'non'; save()}
+ if(p){S.poses[p.dataset.pose]=(cur?'avant-arrière '+cur.b+'°, gauche-droite '+cur.g+'°':'capteur sans valeur')+' · fenêtre '+win()+' · posture annoncée : '+posture(); save()}
+});
+$('raz').onclick=function(){ if(S.raz){localStorage.removeItem(K); location.reload()} else {S.raz=1; $('raz').textContent='Toucher encore pour effacer'; setTimeout(function(){S.raz=0; $('raz').textContent='Tout effacer'},4000)} };
+function text(){var L=['ESSAIS v1 · '+new Date().toISOString().slice(0,16).replace('T',' '),'Fenêtre : '+win(),'Installée : '+(navigator.standalone?'oui':'non'),'',
+ '1 Capteur : '+(S.sens||'pas demandé')]; POS.forEach(function(p){L.push('  '+p[1]+' : '+(S.poses[p[0]]||'non noté'))});
+ L.push('2 Page qui suit le doigt : images par seconde '+(S.fps.length?S.fps.join(', '):'non mesuré')+' · gestes annulés '+(S.cancel||0)+' · fluide : '+(S.q.fluide||'?'));
+ L.push('3 Bord : '+(S.edge.length?S.edge.join(' | '):'aucun geste')+' · resté en place : '+(S.q.bord||'?'));
+ L.push('4 Coin '+S.corner+' touches, répond : '+(S.q.coin||'?')+' · Bande '+S.strip.join(' / ')+', répond : '+(S.q.bande||'?'));
+ L.push('5 Clavier :'); (S.kb.length?S.kb:['non noté']).forEach(function(k){L.push('  '+k)});
+ L.push('6 Posture annoncée : '+posture()+' · écran allumé : '+('wakeLock' in navigator?'disponible':'absent')+' · vibration : '+('vibrate' in navigator?'disponible':'absente'));
+ return L.join('\n')}
+function report(){
+ $('rep').textContent=text();
+ $('posesv').textContent=POS.map(function(p){return p[1]+' : '+(S.poses[p[0]]||'non noté')}).join('\n');
+ $('fps').textContent=S.fps.length?'Images par seconde pendant le geste : '+S.fps.join(', ')+(S.cancel?' · gestes annulés : '+S.cancel:''):'Pas encore mesuré';
+ $('edgev').textContent=S.edge.length?S.edge.join('\n'):'Aucun geste reçu';
+ $('cornv').textContent='Coin : '+S.corner+' · Bande : '+S.strip.join(' / ');
+ $('kbv').textContent=S.kb.length?S.kb.join('\n'):'Rien de noté';
+ $('sys').textContent='Fenêtre : '+win()+'\nPosture annoncée : '+posture()+'\nApp installée : '+(navigator.standalone?'oui':'non');
+ [].forEach.call(document.querySelectorAll('.q'),function(q){var v=S.q[q.dataset.q]; q.querySelector('.y').classList.toggle('on',v==='oui'); q.querySelector('.n').classList.toggle('on',v==='non')});
+ [].forEach.call(document.querySelectorAll('[data-pose]'),function(b){b.classList.toggle('on',!!S.poses[b.dataset.pose])});
+}
+$('copy').onclick=function(){var t=text(), b=$('copy'); function ok(){b.textContent='Copié'; setTimeout(function(){b.textContent='Copier le rapport'},1500)}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){b.textContent='Copie refusée : sélectionne le texte dessous'}); else b.textContent='Sélectionne le texte dessous'};
+addEventListener('resize',report); report();
+})();
+</script>
+</body>
+</html>

@@ -31,17 +31,15 @@
   addEventListener('resize',function(){clearTimeout(window.__dwT); window.__dwT=setTimeout(check,150);});
 })();
 </script>
-<title>Livre de cuisine · Deux directions</title>
-<meta name="claude:search" content="Prototype interactif d'un carnet de recettes pour téléphone pliable, en français, en deux directions qu'on échange d'un bouton : Reliure, un livre à onglets, et Établi, un outil avec recherche et carrousel. On ouvre une recette, on change le rendement, on tourne les pages de la préparation par un coin relevé ou en glissant, on coche les étapes, on lance un minuteur, et on consulte des pages techniques de saisons, de cuissons et de découpes. La mise en page change selon la taille et le sens de l'écran.">
+<title>Livre de cuisine · Maquette</title>
+<meta name="claude:search" content="Maquette interactive d'un carnet de recettes pour téléphone pliable, en français. La mise en page change selon la position : un volet d'une main, petite double page, recette entière sur une feuille, lecture en haut et commandes en bas, ou double page. On ouvre une recette, on change le rendement, on tourne les pages de la préparation en glissant ou par un coin relevé, on coche les étapes, on lance un minuteur, et on consulte des pages techniques de saisons, de cuissons et de découpes.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Recettes proto">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{color-scheme:light dark}
-html[data-d=reliure]{--bg:#fbf9f4;--tx:#1f1b16;--mu:#6f665b;--ln:#e4ddd0;--card:#fff;--acc:#a3122a;--acc-tx:#fff;--soft:#f3ece0;--fh:ui-serif,"New York","Iowan Old Style",Georgia,serif;--rad:14px;--hw:600;--num:ui-serif,"New York",Georgia,serif;--up:none}
 html[data-d=etabli]{--bg:#0c0d0e;--tx:#f4f2ec;--mu:#a5a096;--ln:#2b2c2e;--card:#17181a;--acc:#ffb020;--acc-tx:#1a1200;--soft:#1e1f22;--fh:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--rad:10px;--hw:750;--num:ui-monospace,"SF Mono",Menlo,monospace;--up:none}
-@media (prefers-color-scheme:dark){html[data-d=reliure]{--bg:#1a1613;--tx:#f3ece2;--mu:#b3a898;--ln:#3a322a;--card:#231e19;--acc:#ff8088;--acc-tx:#2a0006;--soft:#2a231d}}
 @media (prefers-color-scheme:light){html[data-d=etabli]{--bg:#f4f5f6;--tx:#111417;--mu:#59616a;--ln:#d5d9dd;--card:#fff;--acc:#b45f00;--acc-tx:#fff;--soft:#e9ecef}}
 *{box-sizing:border-box;min-width:0}
 html{height:100%;overflow:hidden;touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%}
@@ -60,11 +58,17 @@ h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
 .app{position:absolute;top:0;left:0;right:0;bottom:0;--pr:max(72px,env(safe-area-inset-right));
   padding:max(14px,env(safe-area-inset-top)) calc(var(--pr) + 14px) max(12px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 .view{height:100%;display:flex;flex-direction:column}
-.pane{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;overscroll-behavior:contain;flex:1}
-.view.go-next .pane.turn{animation:flipN .34s cubic-bezier(.2,.7,.2,1);transform-origin:left center}
-.view.go-prev .pane.turn{animation:flipP .34s cubic-bezier(.2,.7,.2,1);transform-origin:right center}
-@keyframes flipN{from{transform:perspective(1100px) rotateY(-62deg);opacity:.25;box-shadow:-30px 0 40px rgba(0,0,0,.25)}}
-@keyframes flipP{from{transform:perspective(1100px) rotateY(62deg);opacity:.25;box-shadow:30px 0 40px rgba(0,0,0,.25)}}
+.pane{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;overscroll-behavior:contain;flex:1;touch-action:pan-y}
+/* Le mouvement a un sens : entrer dans une fiche monte du bas, en sortir redescend, tourner une page pivote. */
+.view.go-in .pane{animation:rise .28s cubic-bezier(.2,.7,.2,1)}
+.view.go-out .pane{animation:sink .2s ease-out}
+@keyframes rise{from{transform:translateY(28px);opacity:0}}
+@keyframes sink{from{transform:translateY(-16px);opacity:0}}
+.view.go-next .pane.turn{animation:flipN .56s cubic-bezier(.3,.6,.2,1);transform-origin:left center;backface-visibility:hidden}
+.view.go-prev .pane.turn{animation:flipP .56s cubic-bezier(.3,.6,.2,1);transform-origin:right center;backface-visibility:hidden}
+/* Une page qui se tourne : elle arrive de biais, dans l'ombre, puis se pose à plat et s'éclaire. */
+@keyframes flipN{0%{transform:perspective(1100px) rotateY(-78deg);filter:brightness(.62);box-shadow:-46px 0 60px rgba(0,0,0,.38)}55%{transform:perspective(1100px) rotateY(-16deg);filter:brightness(.9);box-shadow:-18px 0 30px rgba(0,0,0,.2)}100%{transform:perspective(1100px) rotateY(0);filter:none;box-shadow:0 0 0 rgba(0,0,0,0)}}
+@keyframes flipP{0%{transform:perspective(1100px) rotateY(78deg);filter:brightness(.62);box-shadow:46px 0 60px rgba(0,0,0,.38)}55%{transform:perspective(1100px) rotateY(16deg);filter:brightness(.9);box-shadow:18px 0 30px rgba(0,0,0,.2)}100%{transform:perspective(1100px) rotateY(0);filter:none;box-shadow:0 0 0 rgba(0,0,0,0)}}
 /* Coins de page : en bas à droite pour tourner, en bas à gauche pour revenir. On peut aussi glisser. */
 .coins{position:sticky;bottom:0;margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;flex:none;height:0}
 .coin{pointer-events:auto;width:60px;height:60px;transform:translateY(-60px);position:relative;flex:none}
@@ -122,7 +126,6 @@ html.anchor-start .rail{justify-content:flex-start}
 .row[aria-current=true]{color:var(--acc)}
 .row b{font-family:var(--fh);font-weight:var(--hw);font-size:18px}
 .signet{display:flex;gap:12px;align-items:center;width:100%;min-height:68px}
-html[data-d=reliure] .signet{border-left:6px solid var(--acc)}
 html[data-d=etabli] .signet{background:var(--acc);color:var(--acc-tx);border-color:var(--acc)}
 html[data-d=etabli] .signet .eyebrow,html[data-d=etabli] .signet .mu,html[data-d=etabli] .signet .tm{color:var(--acc-tx)}
 .signet b{display:block;font-size:18px;line-height:1.15}.signet small{font-size:14px}
@@ -172,6 +175,32 @@ html[data-d=etabli] .signet .eyebrow,html[data-d=etabli] .signet .mu,html[data-d
 .big .r{width:220px;border-radius:var(--rad);background:var(--card);border:1px solid var(--ln);display:flex;flex-direction:column;justify-content:center;gap:8px;padding:12px;text-align:center}
 .clock{font-family:var(--num);font-weight:800;font-size:54px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
 .bigi{columns:2;column-gap:28px}.bigi li{break-inside:avoid}
+/* Fermé, portrait : une étape par écran, tout ce qui se touche en bas */
+.st.solo{grid-template-columns:1fr 48px;padding:14px;border-radius:var(--rad);background:var(--soft);border-top-color:transparent}
+.st.solo time{grid-column:1/-1;font-size:16px}
+.st.solo b{font-size:24px;line-height:1.12}.st.solo p{font-size:19px;line-height:1.35;margin-top:6px}
+.lowq{margin-top:auto;position:sticky;bottom:0;background:var(--bg);padding-top:8px}
+/* Fermé, paysage ou en tente : une petite double page, sans pli */
+@media (orientation:landscape) and (max-height:480px){
+  .view.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;grid-template-rows:minmax(0,1fr)}
+  .h1{font-size:22px}.ing li{min-height:40px;font-size:16px}.ing li b{font-size:17px}
+  .st{grid-template-columns:50px 1fr 44px}.st time{font-size:13px}.st b{font-size:16px}.st p{font-size:15px}
+  .tile{min-height:54px}.stepper button{width:46px;height:46px}
+}
+/* Ouvert, portrait, à plat : la recette entière sur une feuille */
+.ing li span{flex:1}
+.ing.cols ul{columns:2;column-gap:32px}.ing.cols li{break-inside:avoid}.ing.cols li b{white-space:normal;text-align:right;margin-left:8px;font-size:18px}
+.t3{grid-template-columns:repeat(3,1fr)}
+.sheet2{display:grid;grid-template-columns:1fr 1fr;gap:10px 32px}
+/* Ouvert, portrait, posé comme un ordinateur : en haut on lit, en bas on touche */
+.read{display:flex;flex-direction:column;gap:10px;justify-content:center;flex:1;min-height:0}
+.read .stepn{font-family:var(--num);font-weight:700;color:var(--acc);font-size:17px}
+.read .t{font-family:var(--fh);font-weight:var(--hw);font-size:34px;line-height:1.05}
+.read .d{font-size:21px;line-height:1.35}
+.read .nx{color:var(--mu);font-size:16px;border-top:1px solid var(--ln);padding-top:8px}
+.tz{display:grid;grid-template-columns:2fr 1.3fr 1fr;gap:8px}
+.tz .btn{min-height:64px;padding:0 10px;font-size:17px}
+.btn:disabled{opacity:.35}
 /* Pages techniques */
 .cal{display:grid;grid-template-columns:minmax(96px,1.3fr) repeat(6,1fr);gap:3px 2px;align-items:center;font-size:14px}
 .cal .m{font-size:11px;color:var(--mu);text-align:center;font-family:var(--num)}
@@ -191,11 +220,6 @@ td.q{text-align:right;font-family:var(--num);font-weight:700;white-space:nowrap}
 #nav{position:fixed;z-index:40;background:var(--bg);box-shadow:0 0 0 1px var(--ln),0 12px 40px rgba(0,0,0,.28)}
 #navbg{position:fixed;inset:0;z-index:39;background:rgba(0,0,0,.25)}
 /* Reliure : la tranche du livre sort de la colonne, avec ses onglets */
-html[data-d=reliure] #nav{top:0;bottom:0;right:var(--navr,84px);width:min(280px,calc(100vw - var(--navr,84px) - 40px));padding:max(18px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:4px;overflow-y:auto;animation:navR .2s ease-out}
-html.rail-left[data-d=reliure] #nav{right:auto;left:var(--navr,84px);animation-name:navL}
-html[data-d=reliure] #nav .tabx{min-height:50px;border-radius:0 12px 12px 0;border-left:10px solid var(--c);padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-weight:650;background:var(--card)}
-html[data-d=reliure] #nav .tabx small{font-family:var(--num);color:var(--mu);font-weight:500}
-html[data-d=reliure] #nav .car{display:contents}
 @keyframes navR{from{transform:translateX(40px);opacity:0}}@keyframes navL{from{transform:translateX(-40px);opacity:0}}@keyframes navU{from{transform:translateY(40px);opacity:0}}
 /* Établi : un carrousel de cartes, qu'on fait défiler du pouce */
 html[data-d=etabli] #nav{left:var(--navl,0px);right:var(--navr,84px);bottom:0;padding:12px 0 max(14px,env(safe-area-inset-bottom));border-radius:18px 18px 0 0;animation:navU .2s ease-out}
@@ -220,12 +244,11 @@ html[data-d=etabli] #nav .tabx small{font-family:var(--num);color:var(--mu);font
 <script>
 (function(){
 'use strict';
-var KEY='ldc-proto-v3', $=function(i){return document.getElementById(i)};
-var S={d:'reliure',scr:'home',p:0,cat:4,rid:'focaccia',tid:'saisons',y:{},meal:'19:00',done:{},mep:{},tm:null,ser:0,q:'',arr:{}};
+var KEY='ldc-proto-v4', $=function(i){return document.getElementById(i)};
+var S={d:'etabli',scr:'home',p:0,cat:4,rid:'focaccia',tid:'saisons',y:{},meal:'19:00',done:{},mep:{},tm:null,ser:0,q:'',arr:{}};
 try{var sv=JSON.parse(localStorage.getItem(KEY)); if(sv)for(var kk in S)if(sv[kk]!=null)S[kk]=sv[kk];}catch(e){}
-var qs=new URLSearchParams(location.search); ['d','scr','rid','tid'].forEach(function(k){if(qs.get(k))S[k]=qs.get(k)}); if(qs.get('p'))S.p=+qs.get('p');
+var qs=new URLSearchParams(location.search); ['scr','rid','tid'].forEach(function(k){if(qs.get(k))S[k]=qs.get(k)}); if(qs.get('p'))S.p=+qs.get('p'); if(qs.get('ov'))S.arr.ov=qs.get('ov'); if(qs.get('fl'))S.arr.fl=qs.get('fl'); S.d='etabli';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-var DIRS=[['reliure','Reliure'],['etabli','Établi']];
 var CATS=[['Entrées','#c2571a'],['Plats','#a3122a'],['Accompagnements','#5d7a2a'],['Desserts','#a04a86'],['Pains et pâtes','#b0811a'],['Sauces et fonds','#2f6f8f']];
 var I={menu:'<path d="M5 7h14M5 12h14M5 17h14"/>',home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',prev:'<path d="M14.5 5l-7 7 7 7"/>',next:'<path d="M9.5 5l7 7-7 7"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',arr:'<rect x="4" y="5" width="7" height="14" rx="1.5"/><rect x="13" y="5" width="7" height="14" rx="1.5"/><path d="M9 3l-2 2 2 2M15 17l2 2-2 2"/>',dir:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>'};
 function ri(id,k,label,pr,dis){return '<button class="ri'+(pr?' pr':'')+'" id="'+id+'" aria-label="'+label+'"'+(dis?' disabled':'')+'><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24">'+I[k]+'</svg></span><span class="lb">'+label+'</span></button>'}
@@ -290,41 +313,57 @@ function head(t,s){return '<div><div class="eyebrow">Page technique</div><div cl
 function signet(){var c=cur(), n=rec('focaccia').steps.length; return '<button class="card signet" data-rid="focaccia"><span><span class="eyebrow">Reprendre</span><b>Focaccia ligure</b><small class="mu">'+(c<0?'Terminée':'Étape '+(c+1)+' sur '+n)+'</small></span><span class="tm" id="sigtm">'+(S.tm?mmss(left()):'')+'</span></button>'}
 function techList(){return Object.keys(TECH).map(function(k){return '<button class="row" data-tid="'+k+'"><span>'+TECH[k].name+'<small>'+TECH[k].sub+'</small></span></button>'}).join('')}
 function search(){return '<input class="field" id="q" type="search" placeholder="Chercher une recette, un ingrédient" value="'+esc(S.q)+'" autocomplete="off" aria-label="Chercher">'}
+function tiles(cls){return '<div class="tiles'+(cls||'')+'">'+CATS.map(function(c,i){return '<button class="tile" style="--c:'+c[1]+'" data-cat="'+i+'"'+(i===S.cat?' aria-current="true"':'')+'>'+c[0]+'<span class="n">'+count(i)+(count(i)>1?' recettes':' recette')+'</span></button>'}).join('')+'</div>'}
+function saison(){return '<div><div class="eyebrow">De saison ce mois-ci</div><div class="chips">'+deSaison().map(function(s){return '<span class="chipx">'+s+'</span>'}).join('')+'</div></div>'}
+function outils(){return '<div><div class="eyebrow">Outils</div>'+techList()+'</div>'}
 function homePane(){
- if(S.d==='reliure')return '<div><div class="eyebrow">Mon carnet</div><h1 class="h1">Livre de cuisine</h1></div>'+signet()+'<div>'+CATS.map(function(c,i){return '<button class="row" style="--c:'+c[1]+'" data-cat="'+i+'"'+(i===S.cat?' aria-current="true"':'')+'><span class="dot"></span>'+c[0]+'<span class="n">'+count(i)+'</span></button>'}).join('')+'</div><div><div class="eyebrow">Annexes</div>'+techList()+'</div>'+search();
- return search()+signet()+'<div class="tiles">'+CATS.map(function(c,i){return '<button class="tile" style="--c:'+c[1]+'" data-cat="'+i+'">'+c[0]+'<span class="n">'+count(i)+(count(i)>1?' recettes':' recette')+'</span></button>'}).join('')+'</div><div><div class="eyebrow">De saison ce mois-ci</div><div class="chips">'+deSaison().map(function(s){return '<span class="chipx">'+s+'</span>'}).join('')+'</div></div><div><div class="eyebrow">Outils</div>'+techList()+'</div>';
+ /* Fermé en portrait, on tient d'une main : la recherche est en bas, sous le pouce. */
+ if(posKey()==='fp')return '<div><div class="eyebrow">Mon carnet</div><h1 class="h1">Livre de cuisine</h1></div>'+saison()+outils()+tiles()+signet()+'<div class="lowq">'+search()+'</div>';
+ return search()+signet()+tiles()+saison()+outils();
 }
+/* Ouvert en portrait, à plat : tout l'accueil sur une feuille, les recettes de la catégorie choisie dessous. */
+function homeSheet(){return search()+signet()+tiles(' t3')+listPane()+'<div class="sheet2">'+saison()+outils()+'</div>'}
 function listPane(){
  var q=S.q.trim().toLowerCase(), list=q?R.filter(function(r){return (r.name+' '+CATS[r.cat][0]+' '+r.groups.map(function(g){return g[1].map(function(l){return l[0]}).join(' ')}).join(' ')).toLowerCase().indexOf(q)>=0}):R.filter(function(r){return r.cat===S.cat});
- return '<div><div class="eyebrow">'+(q?'Recherche':'Onglet '+(S.cat+1))+'</div><div class="h1">'+(q?'« '+esc(S.q)+' »':CATS[S.cat][0])+'</div></div><div>'+(list.length?list.map(function(r){return '<button class="row" data-rid="'+r.id+'"><span><b>'+r.name+'</b><small>'+r.rep+'</small></span></button>'}).join(''):'<p class="todo">Aucune recette ici pour l\u2019instant.</p>')+'</div>';
+ return '<div><div class="eyebrow">'+(q?'Recherche':'Catégorie')+'</div><div class="h1">'+(q?'« '+esc(S.q)+' »':CATS[S.cat][0])+'</div></div><div>'+(list.length?list.map(function(r){return '<button class="row" data-rid="'+r.id+'"><span><b>'+r.name+'</b><small>'+r.rep+'</small></span></button>'}).join(''):'<p class="todo">Aucune recette ici pour l\u2019instant.</p>')+'</div>';
 }
-function yieldCtl(r){
- if(S.d==='etabli'){var i=r.opts.indexOf(yv(r)); return '<div class="stepper" role="group" aria-label="Rendement"><button data-ys="-1" aria-label="Moins"'+(i<=0?' disabled':'')+'>−</button><b>'+yv(r)+' '+r.unit+'</b><button data-ys="1" aria-label="Plus"'+(i>=r.opts.length-1?' disabled':'')+'>+</button></div>';}
- return '<div class="yield"><div class="seg" role="group" aria-label="Rendement">'+r.opts.map(function(n){return '<button data-y="'+n+'" aria-pressed="'+(n===yv(r))+'">'+n+'</button>'}).join('')+'</div><span class="rep">'+r.unit+'</span></div>';
-}
-function ingList(r){return '<div class="ing">'+r.groups.map(function(grp,a){return '<h2>'+grp[0]+'</h2><ul>'+grp[1].map(function(l,i){var id=r.id+a+'-'+i;return '<li>'+(S.d==='etabli'?'<button class="box" data-mep="'+id+'" aria-pressed="'+!!S.mep[id]+'" aria-label="'+l[0]+', pesé"></button>':'')+'<span>'+l[0]+'</span><b>'+qty(r,l[1],l[2])+'</b></li>'}).join('')+'</ul>'}).join('')+'</div>'}
-function ingPane(r){return '<div><div class="eyebrow">'+CATS[r.cat][0]+'</div><h1 class="h1">'+r.name+'</h1><div class="rep">'+r.rep+'</div></div>'+yieldCtl(r)+ingList(r)}
-function prepSize(){var k=posKey(); return k==='op'?4:3}
+function yieldCtl(r){var i=r.opts.indexOf(yv(r)); return '<div class="stepper" role="group" aria-label="Rendement"><button data-ys="-1" aria-label="Moins"'+(i<=0?' disabled':'')+'>−</button><b>'+yv(r)+' '+r.unit+'</b><button data-ys="1" aria-label="Plus"'+(i>=r.opts.length-1?' disabled':'')+'>+</button></div>'}
+function ingList(r,cls){return '<div class="ing'+(cls||'')+'">'+r.groups.map(function(grp,a){return '<h2>'+grp[0]+'</h2><ul>'+grp[1].map(function(l,i){var id=r.id+a+'-'+i;return '<li><button class="box" data-mep="'+id+'" aria-pressed="'+!!S.mep[id]+'" aria-label="'+l[0]+', pesé"></button><span>'+l[0]+'</span><b>'+qty(r,l[1],l[2])+'</b></li>'}).join('')+'</ul>'}).join('')+'</div>'}
+function titre(r){return '<div><div class="eyebrow">'+CATS[r.cat][0]+'</div><h1 class="h1">'+r.name+'</h1><div class="rep">'+r.rep+'</div></div>'}
+function ingPane(r){return titre(r)+yieldCtl(r)+ingList(r)}
+function prepSize(){var k=posKey(); return k==='op'?4:k==='fl'?2:1}
+function stepRow(r,i,solo){var s=r.steps[i], isC=i===cur(), run=S.tm&&S.tm.i===i;
+ return '<div class="st'+(solo?' solo':'')+(S.done[i]?' done':'')+(isC&&!solo?' cur':'')+'"><time>'+(solo?'Étape '+(i+1)+' sur '+r.steps.length+' · ':'')+(s.w||clock(s.b))+'</time><div><b>'+s.t+'</b><p>'+fill(r,s.p)+'</p>'+(isC&&s.m?'<button class="chip" data-act="timer">'+(s.rep?'Série '+Math.min(S.ser+1,s.rep)+' sur '+s.rep+' · ':'')+'<span data-clock>'+(run?mmss(left()):'lancer '+s.m+' min')+'</span></button>':'')+'</div><button class="ck" data-ck="'+i+'" aria-label="'+s.t+(S.done[i]?', faite':', à faire')+'"></button></div>'}
+function mealCtl(){return '<div class="meal"><label class="eyebrow" for="meal">Préparation · on mange à</label><input class="field" type="time" id="meal" value="'+S.meal+'"></div>'}
+function noSteps(r){return '<div class="eyebrow">Préparation</div><p style="font-size:18px">'+r.method+'</p><p class="todo">Progression détaillée à compléter. Fiche d\u2019exemple, tirée de la base Sanji.</p>'}
 function prepPages(r){
- if(!r.steps.length)return ['<div class="eyebrow">Préparation</div><p style="font-size:18px">'+r.method+'</p><p class="todo">Progression détaillée à compléter. Fiche d\u2019exemple, tirée de la base Sanji.</p>',infoPane(r)];
- var c=cur(), n=prepSize(), out=[], tot=Math.ceil(r.steps.length/n);
- for(var a=0;a<r.steps.length;a+=n){
-  out.push((a===0?'<div class="meal"><label class="eyebrow" for="meal">Préparation · on mange à</label><input class="field" type="time" id="meal" value="'+S.meal+'"></div>':'<div class="eyebrow">Préparation, suite</div>')+'<div>'+r.steps.slice(a,a+n).map(function(s,j){var i=a+j, isC=i===c, run=S.tm&&S.tm.i===i;
-   return '<div class="st'+(S.done[i]?' done':'')+(isC?' cur':'')+'"><time>'+(s.w||clock(s.b))+'</time><div><b>'+s.t+'</b><p>'+fill(r,s.p)+'</p>'+(isC&&s.m?'<button class="chip" data-act="timer">'+(s.rep?'Série '+Math.min(S.ser+1,s.rep)+' sur '+s.rep+' · ':'')+'<span data-clock>'+(run?mmss(left()):'lancer '+s.m+' min')+'</span></button>':'')+'</div><button class="ck" data-ck="'+i+'" aria-label="'+s.t+(S.done[i]?', faite':', à faire')+'"></button></div>'}).join('')+'</div><div class="folio">Préparation '+(a/n+1)+' / '+tot+'</div>');
- }
+ if(!r.steps.length)return [noSteps(r),infoPane(r)];
+ var n=prepSize(), out=[], tot=Math.ceil(r.steps.length/n);
+ for(var a=0;a<r.steps.length;a+=n){var rows=''; for(var i=a;i<Math.min(a+n,r.steps.length);i++)rows+=stepRow(r,i,n===1);
+  out.push((a===0?mealCtl():'<div class="eyebrow">Préparation, suite</div>')+'<div>'+rows+'</div><div class="folio">Préparation '+(a/n+1)+' / '+tot+'</div>');}
  out.push(infoPane(r)); return out;
 }
+/* Ouvert en portrait, à plat : toute la recette sur une feuille. */
+function sheetPane(r){var rows=''; for(var i=0;i<r.steps.length;i++)rows+=stepRow(r,i);
+ return titre(r)+yieldCtl(r)+ingList(r,' cols')+(r.steps.length?mealCtl()+'<div>'+rows+'</div>':noSteps(r))+infoPane(r)}
+/* Posé comme un ordinateur. En haut : l'étape, à lire. En bas : ce qui se touche. */
+function readPane(r){
+ if(!r.steps.length)return '<div class="read"><span class="stepn">'+r.name+'</span><div class="d">'+r.method+'</div></div>';
+ var c=cur(); if(c<0)return '<div class="read"><div class="t">'+r.name+' terminée</div></div>';
+ var s=r.steps[c], run=S.tm&&S.tm.i===c, nx=r.steps[c+1];
+ return '<div class="read"><span class="stepn">Étape '+(c+1)+' sur '+r.steps.length+' · '+(s.w||clock(s.b))+(s.rep?' · série '+Math.min(S.ser+1,s.rep)+' sur '+s.rep:'')+'</span><div class="t">'+s.t+'</div><div class="d">'+fill(r,s.p)+'</div>'+(s.m?'<span class="clock" data-clock>'+(run?mmss(left()):s.m+':00')+'</span>':'')+(nx?'<div class="nx">Ensuite : '+nx.t+'</div>':'')+'</div>'}
+function touchPane(r){var c=cur(), s=r.steps[c], run=S.tm&&S.tm.i===c, any=Object.keys(S.done).length>0||S.ser>0;
+ return (r.steps.length?'<div class="tz"><button class="btn" data-act="'+(c<0?'reset':'done')+'">'+(c<0?'Recommencer':'Étape faite')+'</button><button class="btn alt" data-act="timer"'+(s&&s.m?'':' disabled')+'>'+(s&&s.m?(run?'Arrêter':'Lancer '+s.m+' min'):'Sans minuteur')+'</button><button class="btn alt" data-act="undo"'+(any?'':' disabled')+'>Revenir</button></div>':'')+'<div class="rep">'+r.name+'</div>'+yieldCtl(r)+ingList(r,' cols')}
 function infoPane(r){return '<div class="eyebrow">'+r.name+' · repères</div><div>'+r.info.map(function(x){return '<div class="info"><b>'+x[0]+'</b>'+x[1]+'</div>'}).join('')+'</div>'}
 function bigPane(r){
- var mode=arr('fl')||'etape';
- if(mode==='ingredients'||!r.steps.length)return '<div class="rep">'+r.name+' · '+yv(r)+' '+r.unit+'</div><div class="bigi">'+ingList(r)+'</div>';
  var c=cur(); if(c<0)return '<div class="big"><div class="l"><div class="t">Focaccia terminée</div></div><div class="r"><button class="btn" data-act="reset">Recommencer</button></div></div>';
  var s=r.steps[c], run=S.tm&&S.tm.i===c;
  return '<div class="big"><div class="l"><span class="stepn">Étape '+(c+1)+' sur '+r.steps.length+' · '+(s.w||clock(s.b))+'</span><div class="t">'+s.t+'</div><div class="d">'+fill(r,s.p)+'</div></div><div class="r">'+(s.rep?'<span class="eyebrow">Série '+Math.min(S.ser+1,s.rep)+' sur '+s.rep+'</span>':'')+(s.m?'<span class="clock" data-clock>'+(run?mmss(left()):s.m+':00')+'</span><button class="btn alt" data-act="timer">'+(run?'Arrêter':'Lancer '+s.m+' min')+'</button>':'')+'<button class="btn" data-act="done">Étape faite</button></div></div>';
 }
-function folded(){try{return !!(navigator.devicePosture&&navigator.devicePosture.type==='folded')}catch(e){return false}}
-function isTwo(){var k=posKey(); return k==='op'||(k==='ov'&&(S.arr.ov==='pose'||(S.arr.ov!=='page'&&folded())))}
-try{ if(navigator.devicePosture)navigator.devicePosture.addEventListener('change',function(){render()}); }catch(e){}
+/* Une mise en page par position. one : un volet. two : double page. sheet : une feuille entière. pose : lire en haut, toucher en bas. big : l'étape en grand. */
+function layout(){var k=posKey(); if(k==='fp')return 'one'; if(k==='op')return 'two'; if(k==='ov')return S.arr.ov==='pose'?'pose':'sheet';
+ return (S.arr.fl==='etape'&&S.scr==='rec'&&rec().steps.length)?'big':'two'}
+function isTwo(){return layout()!=='one'}
 function posKey(){var w=innerWidth,h=innerHeight; return Math.min(w,h)<520?(h>w?'fp':'fl'):(w>h?'op':'ov')}
 function arr(k){return S.arr[k||posKey()]}
 function panes(){
@@ -332,23 +371,28 @@ function panes(){
  if(S.scr==='tech'){var t=TECH[S.tid]||TECH.saisons; return [t.a(),t.b()];}
  return [homePane(),listPane()];
 }
+var MAX=0;
+function canBack(){return S.scr!=='home'||S.p>0}
 function render(dir){
- document.documentElement.dataset.d=S.d;
- var pk=posKey(), P=panes(), two=isTwo(), v=$('view'), html, sc=[], fixed=two&&S.scr==='rec';
- /* Dans une recette ouverte en deux volets, les ingrédients restent en place : seul le volet de la préparation tourne. */
- var max=fixed?P.length-2:P.length-(two?2:1); S.p=Math.max(0,Math.min(S.p,max));
- [].forEach.call(v.children,function(p){sc.push(p.scrollTop)}); var key=S.scr+S.p+S.rid+S.tid+pk+S.d, same=v.dataset.key===key;
- if(pk==='fl'&&S.scr==='rec')html='<div class="pane">'+bigPane(rec())+'</div>';
- else if(fixed){var ing=P[0], prep=P[S.p+1], prepFirst=pk==='ov'; if(pk==='op'&&arr()==='inverse')prepFirst=true;
-  html=prepFirst?'<div class="pane turn">'+prep+'</div><div class="pane">'+ing+'</div>':'<div class="pane">'+ing+'</div><div class="pane turn">'+prep+'</div>';}
- else if(two)html='<div class="pane turn">'+P[S.p]+'</div><div class="pane turn">'+(P[S.p+1]||'')+'</div>';
- else html='<div class="pane turn">'+P[S.p]+(S.d==='reliure'&&S.scr!=='rec'?'<div class="folio">'+(S.p+1)+' / '+P.length+'</div>':'')+'</div>';
- key+=two;{var back2=S.scr!=='home'||S.p>0, coins='<div class="coins"><button class="coin prev" data-act="pprev" aria-label="Page précédente"'+(back2?'':' hidden')+'></button><button class="coin" data-act="pnext" aria-label="Page suivante"'+(S.p<max?'':' hidden')+'></button></div>';
-  var parts=html.split('<div class="pane turn">'), last=parts.length-1; if(last>0&&pk!=='fl'){var cut=parts[last].lastIndexOf('</div>'); parts[last]=parts[last].slice(0,cut)+coins+parts[last].slice(cut); html=parts.join('<div class="pane turn">');}}
- v.dataset.key=key; v.className='view'+(two&&pk==='ov'?' split':'')+(dir?' go-'+dir:''); v.innerHTML=html;
+ document.documentElement.dataset.d='etabli';
+ var pk=posKey(), L=layout(), P=panes(), v=$('view'), html, sc=[], r=rec(), T=function(x){return '<div class="pane turn">'+x+'</div>'}, F=function(x){return '<div class="pane">'+x+'</div>'};
+ var fixed=L==='two'&&S.scr==='rec';
+ MAX=(L==='sheet'||L==='pose'||L==='big')?0:fixed?P.length-2:P.length-(L==='two'?2:1); S.p=Math.max(0,Math.min(S.p,MAX));
+ [].forEach.call(v.children,function(p){sc.push(p.scrollTop)}); var key=S.scr+S.p+S.rid+S.tid+pk+L, same=v.dataset.key===key;
+ if(L==='big')html=F(bigPane(r));
+ else if(L==='sheet')html=F(S.scr==='rec'?sheetPane(r):S.scr==='tech'?P[0]+P[1]:homeSheet());
+ else if(L==='pose')html=S.scr==='rec'?F(readPane(r))+F(touchPane(r)):S.scr==='tech'?F(P[0])+F(P[1]):F(listPane())+F(homePane());
+ /* Dans une recette en double page, les ingrédients restent en place : seule la préparation tourne. */
+ else if(fixed)html=(pk==='op'&&S.arr.op==='inverse')?T(P[S.p+1])+F(P[0]):F(P[0])+T(P[S.p+1]);
+ else if(L==='two')html=T(P[S.p])+T(P[S.p+1]||'');
+ else html=T(P[S.p]);
+ if((L==='one'||L==='two')&&!(L==='one'&&S.scr==='home'&&S.p===0)){var coins='<div class="coins"><button class="coin prev" data-act="pprev" aria-label="Page précédente"'+(canBack()?'':' hidden')+'></button><button class="coin" data-act="pnext" aria-label="Page suivante"'+(S.p<MAX?'':' hidden')+'></button></div>';
+  var parts=html.split('<div class="pane turn">'), last=parts.length-1; if(last>0){var cut=parts[last].lastIndexOf('</div>'); parts[last]=parts[last].slice(0,cut)+coins+parts[last].slice(cut); html=parts.join('<div class="pane turn">');}}
+ v.dataset.key=key; v.className='view '+L+(L==='pose'?' split':'')+(dir?' go-'+dir:''); v.innerHTML=html;
  if(same)[].forEach.call(v.children,function(p,i){if(sc[i])p.scrollTop=sc[i]});
- var c=cur(), back=S.scr!=='home'||S.p>0;
- $('rail').innerHTML='<div class="g">'+ri('r-dir','dir','Changer de direction')+ri('r-arr','arr','Changer la disposition')+'</div><div class="g">'+ri('r-prev','prev',S.p>0?'Page précédente':'Retour',0,!back)+(S.scr==='rec'&&rec().steps.length?ri('r-done','check','Étape faite',0,c<0):'')+ri('r-menu','menu','Sommaire',1)+'</div>';
+ var steps=S.scr==='rec'&&r.steps.length;
+ /* Une seule action principale, en couleur : l'étape faite dans une recette, le sommaire ailleurs. */
+ $('rail').innerHTML='<div class="g">'+ri('r-arr','arr','Changer la disposition')+'</div><div class="g">'+ri('r-prev','prev',S.p>0?'Page précédente':'Retour',0,!canBack())+(steps?ri('r-done','check','Étape faite',1,cur()<0):'')+ri('r-menu','menu','Sommaire',!steps)+'</div>';
  geometry(); anchor(); wake();
 }
 /* L'île dynamique est au bout de la colonne où se trouve la caméra. Les boutons s'ancrent à l'autre bout. */
@@ -356,18 +400,19 @@ function anchor(){var de=document.documentElement, cs=getComputedStyle(probe), l
  de.classList.toggle('anchor-start', posKey()==='fl'&&r>l+10);
  var railW=$('rail').getBoundingClientRect().width; de.style.setProperty('--navr',railW+'px');
  de.style.setProperty('--navl',posKey()==='op'?'calc(50vw + 36px)':'0px');
- if(posKey()==='ov'&&S.d==='etabli')$('nav').style.top=''; }
+ }
 function openNav(){
  var items=[['Accueil','','home','var(--mu)']].concat(CATS.map(function(c,i){return [c[0],count(i)+(count(i)>1?' recettes':' recette'),'cat:'+i,c[1]]})).concat(R.map(function(r){return [r.name,CATS[r.cat][0],'rid:'+r.id,CATS[r.cat][1]]})).concat(Object.keys(TECH).map(function(k){return [TECH[k].name,TECH[k].sub,'tid:'+k,'var(--mu)']}));
- $('nav').innerHTML='<div class="eyebrow">'+(S.d==='reliure'?'Onglets':'Faire défiler')+'</div><div class="car">'+items.map(function(x){return '<button class="tabx" style="--c:'+x[3]+'" data-nav="'+x[2]+'"><span>'+x[0]+'</span><small>'+x[1]+'</small></button>'}).join('')+'</div>';
+ $('nav').innerHTML='<div class="eyebrow">'+'Faire défiler'+'</div><div class="car">'+items.map(function(x){return '<button class="tabx" style="--c:'+x[3]+'" data-nav="'+x[2]+'"><span>'+x[0]+'</span><small>'+x[1]+'</small></button>'}).join('')+'</div>';
  $('nav').hidden=false; $('navbg').hidden=false; var f1=$('nav').querySelector('button'); if(f1)f1.focus({preventScroll:true});
 }
 function closeNav(){$('nav').hidden=true; $('navbg').hidden=true;}
 $('navbg').addEventListener('click',closeNav);
 var tt; function toast(m){var t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show')},2600);}
-function go(scr,p,dir){S.scr=scr; S.p=p||0; save(); render(dir||'next');}
-function back(){ if(S.p>0){S.p--; save(); render('prev');} else if(S.scr==='rec'){go('home',1,'prev');} else if(S.scr==='tech'){go('home',0,'prev');} }
-function fwd(){S.p++; save(); render('next');}
+function go(scr,p,dir){S.scr=scr; S.p=p||0; save(); render(dir||(scr==='home'?'out':'in'));}
+function back(){ if(S.p>0){S.p--; save(); render('prev');} else if(S.scr==='rec'){go('home',isTwo()?0:1,'out');} else if(S.scr==='tech'){go('home',0,'out');} }
+function fwd(){ if(S.p<MAX){S.p++; save(); render('next');} }
+function undo(){ if(S.ser>0){S.ser--;} else {var k=Object.keys(S.done).map(Number).sort(function(a,b){return b-a})[0]; if(k==null)return; delete S.done[k];} S.tm=null; save(); render(); toast('Étape remise à faire.');}
 function stepDone(){var r=rec('focaccia'), c=cur(), s=r.steps[c]; if(c<0)return;
  if(s.rep&&S.ser<s.rep-1){S.ser++; S.tm=null; toast('Série '+S.ser+' faite. Série '+(S.ser+1)+' sur '+s.rep+'.');}
  else{S.done[c]=true; S.ser=0; if(S.tm&&S.tm.i===c)S.tm=null;}
@@ -375,22 +420,23 @@ function stepDone(){var r=rec('focaccia'), c=cur(), s=r.steps[c]; if(c<0)return;
 function timer(){var c=cur(), s=rec('focaccia').steps[c]; if(c<0||!s.m)return; unlock();
  if(S.tm&&S.tm.i===c)S.tm=null; else S.tm={i:c,end:Date.now()+s.m*60000,t:s.t}; save(); render();}
 function arrange(){var k=posKey(), msg;
- if(k==='fl'){S.arr.fl=arr('fl')==='ingredients'?'etape':'ingredients'; msg='Fermé en paysage : '+(S.arr.fl==='etape'?'l\u2019étape en cours':'les ingrédients')+' en grand.';}
- else if(k==='op'){S.arr.op=arr('op')==='inverse'?'normal':'inverse'; msg='Ouvert en paysage : '+(S.arr.op==='inverse'?'préparation à gauche, ingrédients à droite.':'ingrédients à gauche, préparation à droite.');}
- else if(k==='ov'){S.arr.ov=S.arr.ov==='pose'?'page':'pose'; msg=S.arr.ov==='pose'?'Posé comme un ordinateur : préparation en haut, ingrédients en bas.':'Ouvert en portrait : une seule page, comme un grand iPhone.';}
- else msg='Téléphone fermé : un volet à la fois. Rien à réagencer ici.';
+ if(k==='fl'){S.arr.fl=S.arr.fl==='etape'?'double':'etape'; msg=S.arr.fl==='etape'?'Fermé en paysage : l\u2019étape en cours en grand, dans une recette.':'Fermé en paysage : petite double page.';}
+ else if(k==='op'){S.arr.op=S.arr.op==='inverse'?'normal':'inverse'; msg='Ouvert en paysage : '+(S.arr.op==='inverse'?'préparation à gauche, ingrédients à droite.':'ingrédients à gauche, préparation à droite.');}
+ else if(k==='ov'){S.arr.ov=S.arr.ov==='pose'?'page':'pose'; msg=S.arr.ov==='pose'?'Posé comme un ordinateur : on lit en haut, on touche en bas.':'Ouvert en portrait, à plat : la recette entière sur une feuille.';}
+ else msg='Téléphone fermé en portrait : un volet à la fois. Rien à réagencer ici.';
  save(); render(); toast(msg);}
+var noClick=0;
 document.addEventListener('click',function(e){
- var b=e.target.closest&&e.target.closest('button'); if(!b)return; var ds=b.dataset, r=rec();
+ if(Date.now()-noClick<400){e.preventDefault(); return} var b=e.target.closest&&e.target.closest('button'); if(!b)return; var ds=b.dataset, r=rec();
  if(b.id==='r-menu'){ if($('nav').hidden)openNav(); else closeNav(); }
- else if(ds.nav){closeNav(); var nv=ds.nav.split(':'); if(nv[0]==='home')go('home',0,'prev'); else if(nv[0]==='cat'){S.cat=+nv[1]; S.q=''; go('home',isTwo()?0:1);} else if(nv[0]==='rid'){S.rid=nv[1]; go('rec',0);} else {S.tid=nv[1]; go('tech',0);} }
+ else if(ds.nav){closeNav(); var nv=ds.nav.split(':'); if(nv[0]==='home')go('home',0,'out'); else if(nv[0]==='cat'){S.cat=+nv[1]; S.q=''; go('home',isTwo()?0:1,'out');} else if(nv[0]==='rid'){S.rid=nv[1]; go('rec',0);} else {S.tid=nv[1]; go('tech',0);} }
  else if(b.id==='r-prev')back();
  else if(b.id==='r-next'||ds.act==='pnext')fwd();
  else if(ds.act==='pprev')back();
  else if(b.id==='r-done'||ds.act==='done')stepDone();
  else if(b.id==='r-arr')arrange();
- else if(b.id==='r-dir'){var i=(DIRS.map(function(x){return x[0]}).indexOf(S.d)+1)%DIRS.length; S.d=DIRS[i][0]; save(); render(); toast('Direction : '+DIRS[i][1]);}
- else if(ds.cat!=null){S.cat=+ds.cat; S.q=''; go('home',isTwo()?0:1);}
+ else if(ds.act==='undo')undo();
+ else if(ds.cat!=null){S.cat=+ds.cat; S.q=''; if(isTwo()){save(); render();} else go('home',1,'next');}
  else if(ds.rid){S.rid=ds.rid; go('rec',0);}
  else if(ds.tid){S.tid=ds.tid; go('tech',0);}
  else if(ds.y){S.y[r.id]=+ds.y; save(); render();}
@@ -406,9 +452,16 @@ document.addEventListener('input',function(e){ if(e.target.id==='q'){S.q=e.targe
 document.addEventListener('keydown',function(e){ if(e.target.id==='q'&&e.key==='Enter'){e.target.blur(); if(!isTwo())go('home',1);} });
 /* Glisser pour tourner le volet. Le geste part du contenu, pas du bord de l'écran. */
 var sw=null;
-$('view').addEventListener('pointerdown',function(e){ sw=(e.clientX>24&&e.clientX<innerWidth-90&&!(e.target.closest&&e.target.closest('input')))?{x:e.clientX,y:e.clientY,t:Date.now()}:null; });
-$('view').addEventListener('pointerup',function(e){ if(!sw)return; var dx=e.clientX-sw.x, dy=e.clientY-sw.y, dt=Date.now()-sw.t; sw=null;
- if(Math.abs(dx)>70&&Math.abs(dy)<45&&dt<700){ if(dx<0){var two=isTwo(), n=panes().length-(two?2:1); if(two&&S.scr==='rec')n=panes().length-2; if(S.p<n)fwd();} else back(); } });
+function swEnd(){ if(sw&&sw.el){var el=sw.el; el.style.transition='transform .22s ease-out,filter .22s'; el.style.transform=''; el.style.filter=''; el.style.boxShadow=''; setTimeout(function(){el.style.transition=''; el.style.animation=''},200);} sw=null; }
+$('view').addEventListener('pointerdown',function(e){ sw=(e.clientX>24&&e.clientX<innerWidth-90&&!(e.target.closest&&e.target.closest('input')))?{x:e.clientX,y:e.clientY,on:false,el:null}:null; });
+$('view').addEventListener('pointermove',function(e){ if(!sw)return; var dx=e.clientX-sw.x, dy=e.clientY-sw.y;
+ if(!sw.on){ if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5)return; sw.on=true; var t=$('view').querySelectorAll('.pane.turn'); sw.el=t[t.length-1]||null; if(sw.el)sw.el.style.animation='none'; }
+ if(!sw.el)return; var ok=dx<0?S.p<MAX:canBack(), a=Math.max(-62,Math.min(62,dx/(sw.el.clientWidth||300)*72))*(ok?1:.15);
+ sw.el.style.transformOrigin=dx<0?'left center':'right center'; sw.el.style.transform='perspective(1100px) rotateY('+a+'deg)'; sw.el.style.filter='brightness('+(1-Math.abs(a)/62*.3).toFixed(2)+')'; sw.el.style.boxShadow=(a<0?'-':'')+Math.round(Math.abs(a)/62*36)+'px 0 40px rgba(0,0,0,.3)'; });
+$('view').addEventListener('pointerup',function(e){ if(!sw)return; var dx=e.clientX-sw.x, on=sw.on; if(on)noClick=Date.now();
+ if(on&&dx<-70&&S.p<MAX){sw=null; fwd();} else if(on&&dx>70&&canBack()){sw=null; back();} else swEnd(); });
+$('view').addEventListener('pointercancel',swEnd);
+document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});
 
 var ac, ringT;
 function unlock(){try{ if(navigator.audioSession)navigator.audioSession.type='playback'; var AC=window.AudioContext||window.webkitAudioContext; ac=ac||new AC(); ac.resume(); }catch(e){}}

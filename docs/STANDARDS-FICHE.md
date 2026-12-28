@@ -110,3 +110,24 @@ Ce que ça change par rapport au plan : la mise en place devient une rubrique à
 - Pourcentage du boulanger : [Coralie boulange](https://coralieboulange.blogspot.com/2012/04/les-pourcentages-de-boulanger-pb.html), [calculateur](https://calculover.com/fr/food-cooking/cooking/bakers-percentage/)
 - Moleskine : [John Lewis](https://www.johnlewis.com/moleskine-passion-recipe-journal/p3695340), [Pen Heaven](https://www.penheaven.co.uk/moleskine-passions-recipe-journal), [Fullers](https://shop.fullersbookshop.com.au/p/stationery-moleskine-recipe-journal-moleskine-passion)
 - Sanji : dépôt `dmeloz/sanji`, dossier `savoir/` (base métier 5.5, référentiel culinaire validé le 4 octobre 2026, modèle de fiche de production croisée 1.1)
+
+## 7. Ce que font les apps (recherche du 28 décembre 2026)
+
+Le but du Livre a été précisé : numériser le carnet de recettes, pour en faire une base qui suit toute une carrière, ouverte tous les jours, y compris au travail pour se rappeler une recette, des quantités ou un processus.
+
+| Famille | Exemples | À calquer | Ce qui ne convient pas |
+|---|---|---|---|
+| Apps de recettes grand public | Paprika, Mela, Crouton, Pestle | Entrée rapide d'une recette (page web, photo scannée), synchronisation, mode cuisson à grand bouton | Pas de rendement de travail, pas de sous-recettes, données enfermées dans l'app |
+| Apps de chefs | meez | Mise à l'échelle par quantité, lot ou rendement total, conversion d'unités, import depuis des photos de recettes | Abonnement, pensé pour une équipe |
+| Logiciels de restauration | Galley, Apicbase | Sous-recettes imbriquées, rendements de parage, allergènes déduits des ingrédients | Coûts et production : c'est le rôle de Sanji |
+| Formats de texte | Cooklang | Une recette = un fichier texte lisible sans l'app, ingrédients, ustensiles et minuteurs marqués dans la phrase | Pas d'interface en soi |
+
+Ce qu'on peut faire de mieux, en mélangeant :
+
+- La double page du carnet, que personne n'exploite sur un téléphone pliable.
+- Une base durable : des fichiers lisibles dans vingt ans, pas une base enfermée dans une app.
+- Le rendement de travail et les pourcentages des fiches pros, avec la simplicité d'un carnet.
+- Le savoir de Sanji au moment utile (cuissons, découpes, conservation).
+- Une entrée rapide des recettes existantes, sans quoi la base ne se remplit pas.
+
+Sources : [meez, fonctions](https://zoftwarehub.com/en-ae/products/meez/features), [meez, import](https://getmeez.com/organization), [Mela, Paprika, Crouton](https://www.iphone-ticker.de/mela-paprika-crouton-drei-rezept-verwaltungen-fuer-iphone-und-mac-225637), [Pestle](https://www.macstories.net/reviews/pestle-1-2-the-macstories-review/), [Galley](https://www.galleysolutions.com/recipe-food-costing-software-for-foodservice), [Apicbase, avis](https://www.g2.com/products/apicbase/reviews), [Cooklang, spécification](https://cooklang.org/docs/spec/), [formats comparés](https://cooklang.org/blog/19-recipe-formats-compared/). Les descriptions de meez et de Galley viennent surtout de leurs propres pages.

@@ -49,6 +49,12 @@ Changer de position garde la recette, l'étape et le minuteur.
 - Affichage normal, dans « Sauvegarde et réglages ».
 - Proposition de modèle de fiche : `docs/MODELE-FICHE.md`, à valider par D.
 
+## Bêta 1.3 (28 décembre 2026)
+
+- Outil de test `tests/cent.js` : cent utilisateurs simulés, sept profils, 45 gestes chacun, contrôles après chaque geste.
+- Trois défauts trouvés et corrigés : la page entière glissait sous la barre d'outils au toucher d'un champ ; une feuille restait de travers si le doigt se relevait hors de la page ; la page rejouait son animation après un glissement annulé.
+- Dernier passage : 4 500 gestes, aucun défaut.
+
 ## À revoir après la bêta 1
 
 1. **Avis de D. sur le vrai téléphone**, position par position.

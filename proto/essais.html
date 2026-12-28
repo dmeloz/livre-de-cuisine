@@ -71,10 +71,12 @@ html.duowide #strip{right:var(--strip,84px)}
 
 <section><h2>1 · Savoir si le téléphone est posé</h2>
 <p class="mu">Le capteur de mouvement peut-il distinguer « à plat », « posé comme un ordinateur », « en tente » et « en main » ? Autorise le capteur, mets le téléphone dans la position, attends deux secondes, puis touche le bouton de cette position.</p>
+<p class="mu">À plat, le téléphone penche un peu à cause du bloc photo : c’est normal, on relève justement cet angle. Note aussi s’il bascule quand tu touches l’écran.</p>
 <button class="pr" id="perm">Autoriser le capteur</button>
 <div class="val" id="sens">Capteur : pas encore autorisé</div>
 <div id="poses"></div>
-<div class="val" id="posesv">Aucune position notée</div></section>
+<div class="val" id="posesv">Aucune position notée</div>
+<div class="q" data-q="bascule"><span>À plat, le téléphone bascule quand tu touches l’écran ?</span></div></section>
 
 <section><h2>2 · La page qui suit le doigt</h2>
 <p class="mu">Tire la feuille vers la gauche, lentement puis vite, plusieurs fois.</p>
@@ -155,6 +157,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('.q button'
 $('raz').onclick=function(){ if(S.raz){localStorage.removeItem(K); location.reload()} else {S.raz=1; $('raz').textContent='Toucher encore pour effacer'; setTimeout(function(){S.raz=0; $('raz').textContent='Tout effacer'},4000)} };
 function text(){var L=['ESSAIS v1 · '+new Date().toISOString().slice(0,16).replace('T',' '),'Fenêtre : '+win(),'Installée : '+(navigator.standalone?'oui':'non'),'',
  '1 Capteur : '+(S.sens||'pas demandé')]; POS.forEach(function(p){L.push('  '+p[1]+' : '+(S.poses[p[0]]||'non noté'))});
+ L.push('  À plat, bascule au toucher : '+(S.q.bascule||'?'));
  L.push('2 Page qui suit le doigt : images par seconde '+(S.fps.length?S.fps.join(', '):'non mesuré')+' · gestes annulés '+(S.cancel||0)+' · fluide : '+(S.q.fluide||'?'));
  L.push('3 Bord : '+(S.edge.length?S.edge.join(' | '):'aucun geste')+' · resté en place : '+(S.q.bord||'?'));
  L.push('4 Coin '+S.corner+' touches, répond : '+(S.q.coin||'?')+' · Bande '+S.strip.join(' / ')+', répond : '+(S.q.bande||'?'));

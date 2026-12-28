@@ -274,6 +274,8 @@ Publie-la à côté de l'app, ouvre-la depuis l'icône de l'écran d'accueil, fa
 | 5 · Clavier | Où arrive le clavier dans chaque position (fenêtre visible relevée) ? | Adapter l'écran de saisie à la place restante |
 | 6 · Ce que le téléphone annonce | Posture, écran allumé, vibration : relevé automatique | |
 
+Posé à plat et ouvert, le téléphone n'est pas à l'horizontale : le bloc photo le fait pencher un peu, d'après D. Ne prends donc jamais 0° comme repère du « à plat » : relève l'angle réel avec l'essai 1 et garde une marge. Il peut aussi basculer quand on touche l'écran du côté surélevé : l'essai 1 le demande, et si c'est le cas, garde les cibles fréquentes du côté qui repose sur la table.
+
 Résultats : pas encore relevés. Reporte-les ici, dans la section 8 et dans le journal dès que le rapport arrive.
 
 Pour ajouter un essai : une section dans `proto/essais.html` du dépôt (question, geste à faire, valeur relevée, constat oui ou non, ligne dans le rapport), puis `python3 skills/build.py <version>`.

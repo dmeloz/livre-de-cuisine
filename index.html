@@ -230,6 +230,14 @@ html[data-d=etabli] .signet .eyebrow,html[data-d=etabli] .signet .mu,html[data-d
 .ynum{width:64px;height:52px;border:1.5px solid var(--ln);border-radius:var(--rad);background:var(--card);text-align:center;font:700 19px var(--num);padding:0;-moz-appearance:textfield}
 .ynum::-webkit-outer-spin-button,.ynum::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .stepper b{min-width:0;text-align:left;font-size:17px}
+.bt{font-size:12px;color:var(--mu);font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+.okl,.atl{font-size:15px!important;margin-top:5px!important}
+.okl b,.atl b{display:inline;font-size:12px!important;letter-spacing:.04em;text-transform:uppercase;color:var(--mu);margin-right:4px}
+.atl{border-left:3px solid var(--acc);padding-left:8px}.atl b{color:var(--acc)}
+.read .okl,.read .atl{font-size:19px!important}
+.mp li{min-height:44px}
+.nt p{font-size:16px;padding:0 0 10px}.nt{border-top:1px solid var(--ln)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .acts .btn{min-height:50px;padding:0 16px;flex:1 1 auto}
 .btn.danger{color:#d93025;border-color:#d93025;margin-left:auto;flex:0 0 auto}
@@ -276,6 +284,15 @@ html[data-d=etabli] #nav .car{display:flex;gap:10px;overflow-x:auto;scroll-snap-
 html[data-d=etabli] #nav .tabx{flex:none;width:148px;min-height:104px;scroll-snap-align:start;border-radius:14px;border:1px solid var(--ln);border-top:6px solid var(--c);background:var(--card);padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;font-weight:650}
 html[data-d=etabli] #nav .tabx small{font-family:var(--num);color:var(--mu);font-weight:500;font-size:13px}
 @media (prefers-reduced-motion:reduce){#nav{animation:none!important}}
+.phs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ph{display:block;width:100%;height:150px;object-fit:cover;border-radius:var(--rad);background:var(--soft)}
+.ph0{height:150px;border-radius:var(--rad);border:1.5px dashed var(--ln);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mu);font-size:15px;padding:8px}
+.phb{display:flex;flex-direction:column;gap:4px;text-align:left}.phb small{color:var(--mu);font-size:14px}
+.phe{display:flex;flex-direction:column;gap:6px}
+.read .phb .ph{height:180px}
+#photo{position:fixed;inset:0;z-index:70;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+#photo img{max-width:100%;max-height:calc(100% - 76px);object-fit:contain}
+#photo button{min-height:56px;padding:0 28px;border-radius:28px;background:#fff;color:#000;font-weight:700}
 #alarm{position:fixed;inset:0;z-index:80;background:var(--acc);color:var(--acc-tx);display:flex;flex-direction:column;align-items:flex-start;gap:18px;padding:56px 100px 24px 36px}
 #alarm b{font-family:var(--fh);font-size:30px;line-height:1.1;max-width:min(360px,100%)}
 #alarm button{min-height:64px;padding:0 30px;border-radius:32px;background:var(--acc-tx);color:var(--acc);font-weight:800;font-size:19px}
@@ -293,12 +310,13 @@ html.normal #nav{bottom:calc(58px + env(safe-area-inset-bottom))}
 <main class="app"><div class="view" id="view"></div></main>
 <nav class="rail" id="rail" aria-label="Actions"></nav>
 <div id="navbg" hidden></div><div id="nav" hidden role="dialog" aria-label="Sommaire"></div>
+<div id="photo" hidden role="dialog" aria-label="Photo en grand"><img id="photoi" alt=""><button id="photox">Fermer</button></div>
 <div id="alarm" hidden role="alertdialog" aria-label="Minuteur terminé"><b id="alarmt"></b><button id="alarmok">Arrêter</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 (function(){
 'use strict';
-var KEY='ldc-app-v1', RKEY='ldc-recettes-v1', VERSION='bêta 1.3', $=function(i){return document.getElementById(i)};
+var KEY='ldc-app-v1', RKEY='ldc-recettes-v1', VERSION='bêta 1.4', $=function(i){return document.getElementById(i)};
 var S={d:'etabli',scr:'home',p:0,cat:4,rid:'focaccia',tid:'saisons',y:{},meal:'19:00',mep:{},tm:null,q:'',arr:{},prog:{},fav:{},last:null,eid:null,draft:null,cv:{v:'',u:'g'}};
 try{var sv=JSON.parse(localStorage.getItem(KEY)); if(sv)for(var kk in S)if(sv[kk]!=null)S[kk]=sv[kk];}catch(e){}
 var qs=new URLSearchParams(location.search); ['scr','rid','tid'].forEach(function(k){if(qs.get(k))S[k]=qs.get(k)}); if(qs.get('p'))S.p=+qs.get('p'); if(qs.get('ov'))S.arr.ov=qs.get('ov'); if(qs.get('fl'))S.arr.fl=qs.get('fl'); S.d='etabli';
@@ -337,14 +355,20 @@ var SEED=[
   info:[['Rendement','Perte de cuisson d\u2019une volaille rôtie entière : 25 à 30 %. (Base Sanji §11.2)'],['Allergènes','Lait (beurre). (Base Sanji §34)']]}];
 /* Les recettes vivent sur le téléphone. Au premier lancement, le carnet contient la focaccia et trois fiches d'exemple de la base Sanji. */
 var R; try{R=JSON.parse(localStorage.getItem(RKEY))}catch(e){} if(!Array.isArray(R)||!R.length)R=JSON.parse(JSON.stringify(SEED));
+R.forEach(migrate);
 function saveR(){try{localStorage.setItem(RKEY,JSON.stringify(R)); if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(function(){},function(){});}catch(e){toast('Enregistrement impossible : mémoire du téléphone pleine ?')}}
 function rec(id){for(var i=0;i<R.length;i++)if(R[i].id===(id||S.rid))return R[i];return R[0]}
+/* Repères : difficulté, rendement, temps, cuisson, conservation, toujours dans cet ordre. Un élément vide n'apparaît pas. Sans aucune case remplie, l'ancienne ligne libre s'affiche telle quelle. */
+function repLine(r){ if(!(r.diff||r.tact||r.ttot||r.cuis||r.cons))return r.rep||''; var a=[]; if(r.diff)a.push(r.diff+' sur 5'); a.push(String(r.base).replace('.',',')+' '+r.unit);
+ if(r.tact&&r.ttot)a.push(r.ttot+', dont '+r.tact+' actif'); else if(r.ttot)a.push(r.ttot); else if(r.tact)a.push(r.tact+' actif'); if(r.cuis)a.push(r.cuis); if(r.cons)a.push(r.cons); return a.join(' · ')}
+/* Une recette d'une ancienne version reste valable : on ne fait que renommer une rubrique. */
+function migrate(r){ if(!r)return r; r.info=(r.info||[]).map(function(x){return x[0]==='Points d\u2019attention'||x[0]==="Points d'attention"?['Points critiques',x[1]]:x}); return r}
 function PG(id){id=id||rec().id; return S.prog[id]||(S.prog[id]={done:{},ser:0})}
 function when(s,i){return s.w||(s.b!=null?clock(s.b):String(i+1))}
 function yv(r){return S.y[r.id]||r.base}
 function f(x){return String(Math.round(x*10)/10).replace('.',',')}
-function qty(r,n,u){ if(!n)return u; var v=n*yv(r)/r.base; if(u==='g'&&v>=1000)return f(v/1000)+'\u00a0kg'; return f(v)+'\u00a0'+u; }
-function fill(r,t){return t.replace(/\{([\d.]+) (g|cs)\}/g,function(_,n,u){return qty(r,+n,u==='cs'?'c.\u00a0à\u00a0s.':'g')})}
+function qty(r,n,u){ if(!n)return u; var v=n*yv(r)/r.base; if(u==='g'&&v>=1000)return f(v/1000)+'\u00a0kg'; return f(v)+(u?'\u00a0'+u:''); }
+function fill(r,t){return esc(t||'').replace(/\{([\d.,]+)\s*([^}]*)\}/g,function(_,n,u){u=u.trim(); if(u==='cs')u='c.\u00a0à\u00a0s.'; if(u==='cc')u='c.\u00a0à\u00a0c.'; var v=parseFloat(n.replace(',','.')); return v>0?qty(r,v,u):_})}
 function clock(b){var p=(S.meal||'19:00').split(':'),x=((+p[0]*60+ +p[1]-b)%1440+1440)%1440;return String(x/60|0).padStart(2,'0')+':'+String(x%60).padStart(2,'0')}
 function cur(r){r=r||rec(); var d=PG(r.id).done; for(var i=0;i<r.steps.length;i++)if(!d[i])return i;return -1}
 function left(){return S.tm?Math.ceil((S.tm.end-Date.now())/1000):0}
@@ -397,7 +421,7 @@ function head(t,s,e){return '<div><div class="eyebrow">'+(e||'Page technique')+'
 
 /* ===== Volets ===== */
 function signet(){var r=S.last&&R.filter(function(x){return x.id===S.last})[0]; if(!r)return '';
- var c=cur(r), n=r.steps.length; return '<button class="card signet" data-rid="'+r.id+'"><span><span class="eyebrow">Reprendre</span><b>'+esc(r.name)+'</b><small class="mu">'+(!n?esc(r.rep||''):c<0?'Terminée':'Étape '+(c+1)+' sur '+n)+'</small></span><span class="tm" id="sigtm">'+(S.tm?mmss(left()):'')+'</span></button>'}
+ var c=cur(r), n=r.steps.length; return '<button class="card signet" data-rid="'+r.id+'"><span><span class="eyebrow">Reprendre</span><b>'+esc(r.name)+'</b><small class="mu">'+(!n?esc(repLine(r)):c<0?'Terminée':'Étape '+(c+1)+' sur '+n)+'</small></span><span class="tm" id="sigtm">'+(S.tm?mmss(left()):'')+'</span></button>'}
 function favRow(){var n=favs().length; return n?'<button class="row" data-cat="-1"'+(S.cat===-1?' aria-current="true"':'')+'><span>Favoris</span><span class="n">'+n+'</span></button>':''}
 function techList(){var ord=['saisons','cuissons','decoupes','bases','portions','conversions','reglages']; return '<div class="tools">'+ord.filter(function(k){return TECH[k]}).map(function(k){return '<button class="tool" data-tid="'+k+'">'+TECH[k].name+'</button>'}).join('')+'</div>'}
 function search(){return '<input class="field" id="q" type="search" placeholder="Chercher une recette, un ingrédient" value="'+esc(S.q)+'" autocomplete="off" aria-label="Chercher">'}
@@ -414,91 +438,139 @@ function homePane(){
 }
 /* Ouvert en portrait, à plat : tout l'accueil sur une feuille, les recettes de la catégorie choisie dessous. */
 function homeSheet(){return search()+signet()+saison()+tiles(' t3')+favRow()+listPane()+outils()}
-function hay(r){return (r.name+' '+CATS[r.cat][0]+' '+(r.rep||'')+' '+r.groups.map(function(g){return g[0]+' '+g[1].map(function(l){return l[0]}).join(' ')}).join(' ')+' '+r.steps.map(function(x){return x.t+' '+x.p}).join(' ')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function hay(r){return (r.name+' '+CATS[r.cat][0]+' '+repLine(r)+' '+r.groups.map(function(g){return g[0]+' '+g[1].map(function(l){return l[0]}).join(' ')}).join(' ')+' '+r.steps.map(function(x){return x.t+' '+x.p}).join(' ')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 function listPane(){
  var q=S.q.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''), fav=S.cat===-1, list=q?R.filter(function(r){return q.split(/\s+/).every(function(w){return hay(r).indexOf(w)>=0})}):fav?favs():R.filter(function(r){return r.cat===S.cat});
  list=list.slice().sort(function(a,b){return a.name.localeCompare(b.name,'fr')});
- return '<div><div class="eyebrow">'+(q?'Recherche':fav?'Mes recettes':'Catégorie')+'</div><div class="h1">'+(q?'« '+esc(S.q)+' »':fav?'Favoris':CATS[S.cat][0])+'</div></div><div>'+(list.length?list.map(function(r){return '<button class="row" data-rid="'+r.id+'"><span><b>'+(S.fav[r.id]?'★ ':'')+esc(r.name)+'</b><small>'+esc(r.rep||'')+'</small></span></button>'}).join(''):'<p class="todo">Aucune recette ici pour l\u2019instant.</p>')+'</div><button class="btn alt" data-act="new">Nouvelle recette</button>';
+ return '<div><div class="eyebrow">'+(q?'Recherche':fav?'Mes recettes':'Catégorie')+'</div><div class="h1">'+(q?'« '+esc(S.q)+' »':fav?'Favoris':CATS[S.cat][0])+'</div></div><div>'+(list.length?list.map(function(r){return '<button class="row" data-rid="'+r.id+'"><span><b>'+(S.fav[r.id]?'★ ':'')+esc(r.name)+'</b><small>'+esc(repLine(r))+'</small></span></button>'}).join(''):'<p class="todo">Aucune recette ici pour l\u2019instant.</p>')+'</div><button class="btn alt" data-act="new">Nouvelle recette</button>';
 }
 function yieldCtl(r){return '<div class="stepper" role="group" aria-label="Rendement"><button data-ys="-1" aria-label="Moins"'+(yv(r)<=1?' disabled':'')+'>−</button><input class="ynum" data-yin type="number" inputmode="numeric" min="1" value="'+yv(r)+'" aria-label="Rendement"><b>'+esc(r.unit)+'</b><button data-ys="1" aria-label="Plus">+</button></div>'}
-function ingList(r,cls){return '<div class="ing'+(cls||'')+'">'+r.groups.map(function(grp,a){return '<h2>'+grp[0]+'</h2><ul>'+grp[1].map(function(l,i){var id=r.id+a+'-'+i;return '<li><button class="box" data-mep="'+id+'" aria-pressed="'+!!S.mep[id]+'" aria-label="'+l[0]+', pesé"></button><span>'+l[0]+'</span><b>'+qty(r,l[1],l[2])+'</b></li>'}).join('')+'</ul>'}).join('')+'</div>'}
-function titre(r){return '<div><div class="eyebrow">'+CATS[r.cat][0]+(S.fav[r.id]?' · ★ favori':'')+'</div><h1 class="h1">'+esc(r.name)+'</h1><div class="rep">'+esc(r.rep||'')+'</div></div>'}
+function ingList(r,cls){return '<div class="ing'+(cls||'')+'">'+r.groups.map(function(grp,a){return '<h2>'+esc(grp[0])+'</h2><ul>'+grp[1].map(function(l,i){var id=r.id+a+'-'+i, fl=l[3]||'';return '<li><button class="box" data-mep="'+id+'" aria-pressed="'+!!S.mep[id]+'" aria-label="'+esc(l[0])+', pesé"></button><span>'+esc(l[0])+(fl.indexOf('b')>=0?' <small class="bt">brut</small>':'')+'</span><b>'+esc(qty(r,l[1],l[2]))+'</b></li>'}).join('')+'</ul>'}).join('')+'</div>'}
+/* Pourcentages : calculés, jamais tapés. La référence vaut 100 % : les lignes marquées d'une étoile, sinon la farine dans « Pains et pâtes ». Seules les lignes en poids comptent. */
+function grams(l){var u=String(l[2]||'').toLowerCase(); return l[1]?(u==='g'?l[1]:u==='kg'?l[1]*1000:u==='mg'?l[1]/1000:0):0}
+function pcts(r){var all=[]; r.groups.forEach(function(g){g[1].forEach(function(l){all.push(l)})});
+ var ref=all.filter(function(l){return (l[3]||'').indexOf('r')>=0}), far=false; if(!ref.length&&r.cat===4){ref=all.filter(function(l){return /^farine/i.test(l[0])}); far=true}
+ var tot=ref.reduce(function(t,l){return t+grams(l)},0); if(!(tot>0))return null;
+ var by={}, ord=[]; all.forEach(function(l){var g=grams(l); if(!g)return; var w=l[0].split(/[ ,]/)[0], k=w.toLowerCase(); if(!by[k]){by[k]={n:w,g:0}; ord.push(k)} by[k].g+=g});
+ return {far:far,rows:ord.map(function(k){return [by[k].n,by[k].g/tot*100]})}}
+function pctBox(r){var p=pcts(r); if(!p)return ''; return '<details class="more"><summary>Pourcentages</summary>'+tb(p.rows.map(function(x){return [esc(x[0]),String(Math.round(x[1]*10)/10).replace('.',',')+' %']}))+'<p class="src">'+(p.far?'La farine vaut 100 %.':'L\u2019ingrédient marqué d\u2019une étoile vaut 100 %.')+' Lignes en poids seulement, regroupées par leur premier mot.</p></details>'}
+function infoOf(r,k){var x=(r.info||[]).filter(function(i){return i[0]===k})[0]; return x?x[1]:''}
+/* Mise en place : une ligne par geste, à cocher, avant la préparation. */
+function mepList(r){var t=infoOf(r,'Mise en place'); if(!t)return ''; return '<div class="ing mp"><h2>Mise en place</h2><ul>'+t.split('\n').filter(function(x){return x.trim()}).map(function(x,i){var id='mp-'+r.id+'-'+i; return '<li><button class="box" data-mep="'+id+'" aria-pressed="'+!!S.mep[id]+'" aria-label="'+esc(x.trim())+', fait"></button><span>'+esc(x.trim())+'</span></li>'}).join('')+'</ul></div>'}
+function procede(r){return r.method?'<div class="info"><b>Procédé en bref</b>'+esc(r.method)+'</div>':''}
+function okAt(s){return (s.ok?'<p class="okl"><b>Prêt quand</b> '+esc(s.ok)+'</p>':'')+(s.at?'<p class="atl"><b>Attention</b> '+esc(s.at)+'</p>':'')}
+function titre(r){return '<div><div class="eyebrow">'+CATS[r.cat][0]+(S.fav[r.id]?' · ★ favori':'')+'</div><h1 class="h1">'+esc(r.name)+'</h1><div class="rep">'+esc(repLine(r))+'</div></div>'}
 function actions(r){return '<div class="acts"><button class="btn alt" data-act="edit">Modifier</button><button class="btn alt" data-act="dup">Dupliquer</button><button class="btn alt" data-act="fav" aria-pressed="'+!!S.fav[r.id]+'">'+(S.fav[r.id]?'★ Favori':'☆ Favori')+'</button></div>'}
-function ingPane(r){return titre(r)+yieldCtl(r)+ingList(r)}
+function ingPane(r){return titre(r)+yieldCtl(r)+ingList(r)+pctBox(r)}
 function prepSize(){var k=posKey(); return k==='op'?4:k==='fl'?2:1}
 function stepRow(r,i,solo){var s=r.steps[i], isC=i===cur(), run=S.tm&&S.tm.rid===rec().id&&S.tm.i===i;
- return '<div class="st'+(solo?' solo':'')+(PG().done[i]?' done':'')+(isC&&!solo?' cur':'')+'"><time>'+(solo?'Étape '+(i+1)+' sur '+r.steps.length+' · ':'')+when(s,i)+'</time><div><b>'+s.t+'</b><p>'+fill(r,s.p)+'</p>'+(isC&&s.m?'<button class="chip" data-act="timer">'+(s.rep?'Série '+Math.min(PG().ser+1,s.rep)+' sur '+s.rep+' · ':'')+'<span data-clock>'+(run?mmss(left()):'lancer '+s.m+' min')+'</span></button>':'')+'</div><button class="ck" data-ck="'+i+'" aria-label="'+s.t+(PG().done[i]?', faite':', à faire')+'"></button></div>'}
+ return '<div class="st'+(solo?' solo':'')+(PG().done[i]?' done':'')+(isC&&!solo?' cur':'')+'"><time>'+(solo?'Étape '+(i+1)+' sur '+r.steps.length+' · ':'')+esc(when(s,i))+'</time><div><b>'+esc(s.t)+'</b>'+(s.p?'<p>'+fill(r,s.p)+'</p>':'')+okAt(s)+(isC&&s.m?'<button class="chip" data-act="timer">'+(s.rep?'Série '+Math.min(PG().ser+1,s.rep)+' sur '+s.rep+' · ':'')+'<span data-clock>'+(run?mmss(left()):'lancer '+s.m+' min')+'</span></button>':'')+'</div><button class="ck" data-ck="'+i+'" aria-label="'+esc(s.t)+(PG().done[i]?', faite':', à faire')+'"></button></div>'}
 function mealCtl(r){return r.steps.some(function(x){return x.b!=null})?'<div class="meal"><label class="eyebrow" for="meal">Préparation · on mange à</label><input class="field" type="time" id="meal" value="'+S.meal+'"></div>':'<div class="eyebrow">Préparation</div>'}
-function noSteps(r){return '<div class="eyebrow">Préparation</div><p style="font-size:18px">'+esc(r.method||'')+'</p><p class="todo">Progression à compléter.</p>'}
+function noSteps(r){return '<div class="eyebrow">Pr\u00e9paration</div>'+(r.method?'<p style="font-size:18px">'+esc(r.method)+'</p>':'')+mepList(r)+'<p class="todo">Progression \u00e0 compl\u00e9ter.</p>'}
 function prepPages(r){
  if(!r.steps.length)return [noSteps(r),infoPane(r)];
  var n=prepSize(), out=[], tot=Math.ceil(r.steps.length/n);
  for(var a=0;a<r.steps.length;a+=n){var rows=''; for(var i=a;i<Math.min(a+n,r.steps.length);i++)rows+=stepRow(r,i,n===1);
-  out.push((a===0?mealCtl(r):'<div class="eyebrow">Préparation, suite</div>')+'<div>'+rows+'</div><div class="folio">Préparation '+(a/n+1)+' / '+tot+'</div>');}
+  out.push((a===0?procede(r)+mepList(r)+mealCtl(r):'<div class="eyebrow">Préparation, suite</div>')+'<div>'+rows+'</div><div class="folio">Préparation '+(a/n+1)+' / '+tot+'</div>');}
  out.push(infoPane(r)); return out;
 }
 /* Ouvert en portrait, à plat : toute la recette sur une feuille. */
 function sheetPane(r){var rows=''; for(var i=0;i<r.steps.length;i++)rows+=stepRow(r,i);
- return titre(r)+yieldCtl(r)+ingList(r,' cols')+(r.steps.length?mealCtl(r)+'<div>'+rows+'</div>':noSteps(r))+infoPane(r)}
+ return titre(r)+yieldCtl(r)+ingList(r,' cols')+pctBox(r)+(r.steps.length?procede(r)+mepList(r)+mealCtl(r)+'<div>'+rows+'</div>':noSteps(r))+infoPane(r)}
 /* Posé comme un ordinateur. En haut : l'étape, à lire. En bas : ce qui se touche. */
 function readPane(r){
- if(!r.steps.length)return '<div class="read"><span class="stepn">'+r.name+'</span><div class="d">'+r.method+'</div></div>';
- var c=cur(); if(c<0)return '<div class="read"><div class="t">'+r.name+' terminée</div></div>';
+ if(!r.steps.length)return '<div class="read"><span class="stepn">'+esc(r.name)+'</span><div class="d">'+esc(r.method||'Progression à compléter.')+'</div></div>';
+ var c=cur(); if(c<0){var dr=infoOf(r,'Dressage'), co=infoOf(r,'Conservation'); /* la recette est finie : c'est le moment du dressage et de la conservation */
+  return '<div class="read"><div class="t">'+esc(r.name)+' terminée</div>'+(dr?'<div class="info"><b>Dressage</b>'+esc(dr)+'</div>':'')+(r.ph&&r.ph.plat?'<button class="phb" data-view="'+esc(r.ph.plat)+'" aria-label="Agrandir la photo du plat">'+phImg(r.ph.plat,'Le plat dressé')+'</button>':'')+(co?'<div class="info"><b>Conservation</b>'+esc(co)+'</div>':'')+'</div>'}
  var s=r.steps[c], run=S.tm&&S.tm.rid===rec().id&&S.tm.i===c, nx=r.steps[c+1];
- return '<div class="read"><span class="stepn">Étape '+(c+1)+' sur '+r.steps.length+' · '+when(s,c)+(s.rep?' · série '+Math.min(PG().ser+1,s.rep)+' sur '+s.rep:'')+'</span><div class="t">'+s.t+'</div><div class="d">'+fill(r,s.p)+'</div>'+(s.m?'<span class="clock" data-clock>'+(run?mmss(left()):s.m+':00')+'</span>':'')+(nx?'<div class="nx">Ensuite : '+nx.t+'</div>':'')+'</div>'}
+ return '<div class="read"><span class="stepn">Étape '+(c+1)+' sur '+r.steps.length+' · '+esc(when(s,c))+(s.rep?' · série '+Math.min(PG().ser+1,s.rep)+' sur '+s.rep:'')+'</span><div class="t">'+esc(s.t)+'</div>'+(s.p?'<div class="d">'+fill(r,s.p)+'</div>':'')+okAt(s)+(s.m?'<span class="clock" data-clock>'+(run?mmss(left()):s.m+':00')+'</span>':'')+(nx?'<div class="nx">Ensuite : '+esc(nx.t)+'</div>':'')+'</div>'}
 function touchPane(r){var c=cur(), s=r.steps[c], run=S.tm&&S.tm.rid===rec().id&&S.tm.i===c, any=Object.keys(PG().done).length>0||PG().ser>0;
- return (r.steps.length?'<div class="tz"><button class="btn" data-act="'+(c<0?'reset':'done')+'">'+(c<0?'Recommencer':'Étape faite')+'</button><button class="btn alt" data-act="timer"'+(s&&s.m?'':' disabled')+'>'+(s&&s.m?(run?'Arrêter':'Lancer '+s.m+' min'):'Sans minuteur')+'</button><button class="btn alt" data-act="undo"'+(any?'':' disabled')+'>Revenir</button></div>':'')+'<div class="rep">'+esc(r.name)+'</div>'+yieldCtl(r)+ingList(r,' cols')+actions(r)}
-function infoPane(r){return '<div class="eyebrow">'+esc(r.name)+' · repères</div><div>'+(r.info||[]).map(function(x){return '<div class="info"><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>'}).join('')+'</div>'+actions(r)}
+ return (r.steps.length?'<div class="tz"><button class="btn" data-act="'+(c<0?'reset':'done')+'">'+(c<0?'Recommencer':'Étape faite')+'</button><button class="btn alt" data-act="timer"'+(s&&s.m?'':' disabled')+'>'+(s&&s.m?(run?'Arrêter':'Lancer '+s.m+' min'):'Sans minuteur')+'</button><button class="btn alt" data-act="undo"'+(any?'':' disabled')+'>Revenir</button></div>':'')+'<div class="rep">'+esc(r.name)+(repLine(r)?' · '+esc(repLine(r)):'')+'</div>'+(c===0?mepList(r):'')+yieldCtl(r)+ingList(r,' cols')+actions(r)}
+function infoPane(r){var closed=posKey()==='fp'||posKey()==='fl', L=(r.info||[]).filter(function(x){return x[0]!=='Mise en place'&&String(x[1]).trim()});
+ return (L.length?'<div class="eyebrow">Notes de la fiche</div><div>'+L.map(function(x){return closed?'<details class="more nt"><summary>'+esc(x[0])+'</summary><p>'+esc(x[1])+'</p></details>':'<div class="info"><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>'}).join('')+'</div>':'')+phBlock(r)+(r.maj?'<p class="src">Modifiée le '+esc(r.maj.split('-').reverse().join('.'))+'</p>':'')+actions(r)}
 function bigPane(r){
  var c=cur(); if(c<0)return '<div class="big"><div class="l"><div class="t">Recette terminée</div></div><div class="r"><button class="btn" data-act="reset">Recommencer</button></div></div>';
  var s=r.steps[c], run=S.tm&&S.tm.rid===rec().id&&S.tm.i===c;
- return '<div class="big"><div class="l"><span class="stepn">Étape '+(c+1)+' sur '+r.steps.length+' · '+when(s,c)+'</span><div class="t">'+s.t+'</div><div class="d">'+fill(r,s.p)+'</div></div><div class="r">'+(s.rep?'<span class="eyebrow">Série '+Math.min(PG().ser+1,s.rep)+' sur '+s.rep+'</span>':'')+(s.m?'<span class="clock" data-clock>'+(run?mmss(left()):s.m+':00')+'</span><button class="btn alt" data-act="timer">'+(run?'Arrêter':'Lancer '+s.m+' min')+'</button>':'')+'<button class="btn" data-act="done">Étape faite</button></div></div>';
+ return '<div class="big"><div class="l"><span class="stepn">Étape '+(c+1)+' sur '+r.steps.length+' · '+esc(when(s,c))+'</span><div class="t">'+esc(s.t)+'</div><div class="d">'+fill(r,s.p)+'</div>'+okAt(s)+'</div><div class="r">'+(s.rep?'<span class="eyebrow">Série '+Math.min(PG().ser+1,s.rep)+' sur '+s.rep+'</span>':'')+(s.m?'<span class="clock" data-clock>'+(run?mmss(left()):s.m+':00')+'</span><button class="btn alt" data-act="timer">'+(run?'Arrêter':'Lancer '+s.m+' min')+'</button>':'')+'<button class="btn" data-act="done">Étape faite</button></div></div>';
 }
 /* ===== Saisie d'une recette. Ingrédients et étapes se tapent en texte, une ligne chacun : c'est le plus rapide pour recopier un carnet. ===== */
-var RUB=['Mise en place','Matériel','Points critiques','Conservation','Dressage','Ma note'];
+var RUB=['Mise en place','Matériel','Points critiques','Conservation','Dressage','Allergènes','Origine','Ma note'], RUBH={'Mise en place':'Un geste par ligne. Ils se cochent avant de commencer.','Conservation':'Le détail : durées, remise en température.','Points critiques':'Ce qui vaut pour toute la recette.','Origine':'Page du carnet, maison, collègue.'};
 var UNITS='kg|g|mg|l|dl|cl|ml|c\\. ?à ?s\\.?|c\\. ?à ?c\\.?|cs|cc|pièces?|pincées?|gousses?|feuilles?|branches?|tranches?|bottes?|brins?';
 function num(n){return String(Math.round(n*100)/100).replace('.',',')}
-function toDraft(r){var d={name:r?r.name:'',cat:r?r.cat:(S.cat>=0?S.cat:1),base:r?r.base:4,unit:r?r.unit:'pers.',rep:r?(r.rep||''):'',method:r?(r.method||''):'',info:{}};
- d.ing=r?r.groups.map(function(g,a){return (a>0||g[0]!=='Ingrédients'?'# '+g[0]+'\n':'')+g[1].map(function(l){return l[1]?num(l[1])+' '+l[2]+' '+l[0]:l[0]+(l[2]?' ('+l[2]+')':'')}).join('\n')}).join('\n'):'';
- d.steps=r?r.steps.map(function(x){return x.t+(x.p?' : '+x.p:'')+(x.m?' ['+x.m+' min'+(x.rep?' x'+x.rep:'')+']':'')+(x.b!=null?' [avant '+x.b+']':'')+(x.w?' [quand '+x.w+']':'')}).join('\n'):'';
+function toDraft(r){var d={name:r?r.name:'',cat:r?r.cat:(S.cat>=0?S.cat:1),base:r?r.base:4,unit:r?r.unit:'pers.',rep:r?(r.rep||''):'',method:r?(r.method||''):'',diff:r?(r.diff||''):'',tact:r?(r.tact||''):'',ttot:r?(r.ttot||''):'',cuis:r?(r.cuis||''):'',cons:r?(r.cons||''):'',xk:'',xv:'',info:{}};
+ d.ing=r?r.groups.map(function(g,a){return (a>0||g[0]!=='Ingrédients'?'# '+g[0]+'\n':'')+g[1].map(function(l){var fl=l[3]||''; return (l[1]?num(l[1])+' '+l[2]+' '+l[0]:l[0]+(l[2]?' ('+l[2]+')':''))+(fl.indexOf('b')>=0?' [brut]':'')+(fl.indexOf('r')>=0?' *':'')}).join('\n')}).join('\n'):'';
+ d.steps=r?r.steps.map(function(x){return x.t+(x.p?' : '+x.p:'')+(x.m?' ['+x.m+' min'+(x.rep?' x'+x.rep:'')+']':'')+(x.b!=null?' [avant '+x.b+']':'')+(x.w?' [quand '+x.w+']':'')+(x.ok?' [prêt : '+x.ok+']':'')+(x.at?' [attention : '+x.at+']':'')}).join('\n'):'';
  (r&&r.info||[]).forEach(function(x){d.info[x[0]]=x[1]}); return d}
 function fromDraft(d,id){var groups=[], g=null, re=new RegExp('^([\\d.,]+)\\s*('+UNITS+')?\\s+(?:de |d[\u2019\'])?(.+)$','i');
  String(d.ing||'').split('\n').forEach(function(l){l=l.trim(); if(!l)return;
   if(l.charAt(0)==='#'){g=[l.replace(/^#\s*/,'')||'Ingrédients',[]]; groups.push(g); return}
   if(!g){g=['Ingrédients',[]]; groups.push(g)}
+  var fl=''; l=l.replace(/\s*\[brut\]/i,function(){fl+='b'; return ''}).trim(); if(/\*$/.test(l)){fl+='r'; l=l.replace(/\s*\*$/,'')} if(!l)return;
   var m=l.match(re), n=m?parseFloat(m[1].replace(',','.')):NaN;
-  if(m&&n>0){var nm=m[3].trim(); g[1].push([nm.charAt(0).toUpperCase()+nm.slice(1),n,(m[2]||'').replace(/^cs$/i,'c. à s.').replace(/^cc$/i,'c. à c.')])}
-  else{var t=l.match(/^(.*?)\s*\(([^)]*)\)\s*$/); g[1].push(t?[t[1],0,t[2]]:[l,0,''])} });
+  if(m&&n>0){var nm=m[3].trim(); g[1].push([nm.charAt(0).toUpperCase()+nm.slice(1),n,(m[2]||'').replace(/^cs$/i,'c. à s.').replace(/^cc$/i,'c. à c.')].concat(fl?[fl]:[]))}
+  else{var t=l.match(/^(.*?)\s*\(([^)]*)\)\s*$/); g[1].push((t?[t[1],0,t[2]]:[l,0,'']).concat(fl?[fl]:[]))} });
  var steps=[]; String(d.steps||'').split('\n').forEach(function(l){l=l.trim(); if(!l)return; var x={};
-  l=l.replace(/\[(\d+)\s*min(?:\s*x\s*(\d+))?\]/i,function(_,m,r){x.m=+m; if(r)x.rep=+r; return ''}).replace(/\[avant\s+(\d+)\]/i,function(_,b){x.b=+b; return ''}).replace(/\[quand\s+([^\]]+)\]/i,function(_,w){x.w=w.trim(); return ''}).trim();
-  var k=l.indexOf(' : '); x.t=k>0?l.slice(0,k).trim():l; x.p=k>0?l.slice(k+3).trim():''; steps.push(x)});
+  l=l.replace(/\[avant\s+(?:(\d+)\s*h\s*(\d+)?|(\d+)(?:\s*min)?)\s*\]/i,function(_,h,hm,b){x.b=h?h*60+(+hm||0):+b; return ''})
+   .replace(/\[\s*(?:(\d+)\s*h\s*(\d+)?(?:\s*min)?|(\d+)\s*min)\s*(?:x\s*(\d+))?\s*\]/i,function(_,h,hm,m,rp){x.m=h?h*60+(+hm||0):+m; if(rp)x.rep=+rp; return ''})
+   .replace(/\[quand\s+([^\]]+)\]/i,function(_,w){x.w=w.trim(); return ''}).replace(/\[pr[êe]t\s*:\s*([^\]]+)\]/i,function(_,v){x.ok=v.trim(); return ''}).replace(/\[attention\s*:\s*([^\]]+)\]/i,function(_,v){x.at=v.trim(); return ''}).replace(/\s+/g,' ').trim();
+  if(!(x.m>0))delete x.m; if(!l&&!x.ok&&!x.at)return;
+  var k=l.indexOf(' : '); x.t=(k>0?l.slice(0,k).trim():l)||'Étape '+(steps.length+1); x.p=k>0?l.slice(k+3).trim():''; steps.push(x)});
+ if(String(d.xk||'').trim()&&String(d.xv||'').trim()){d.info=d.info||{}; d.info[String(d.xk).trim()]=String(d.xv).trim()}
  var info=[]; RUB.concat(Object.keys(d.info||{}).filter(function(k){return RUB.indexOf(k)<0})).forEach(function(k){var v=(d.info||{})[k]; if(v&&String(v).trim())info.push([k,String(v).trim()])});
- return {id:id,name:String(d.name).trim(),cat:+d.cat,base:Math.max(1,parseFloat(String(d.base).replace(',','.'))||1),unit:String(d.unit||'').trim()||'pers.',rep:String(d.rep||'').trim(),groups:groups,steps:steps,method:String(d.method||'').trim(),info:info}}
+ return {id:id,name:String(d.name).trim(),cat:+d.cat,base:Math.max(1,parseFloat(String(d.base).replace(',','.'))||1),unit:String(d.unit||'').trim()||'pers.',rep:String(d.rep||'').trim(),diff:/^[1-5]$/.test(String(d.diff))?+d.diff:'',tact:String(d.tact||'').trim(),ttot:String(d.ttot||'').trim(),cuis:String(d.cuis||'').trim(),cons:String(d.cons||'').trim(),groups:groups,steps:steps,method:String(d.method||'').trim(),info:info,ph:d.ph||{},maj:new Date().toISOString().slice(0,10)}}
 function editPane(){var d=S.draft||(S.draft=toDraft(null)), ex=!!S.eid, F=function(lab,k,ph,ta,hint){var v=k.indexOf('info:')===0?(d.info[k.slice(5)]||''):d[k];
-  return '<label class="fl"><span>'+lab+'</span>'+(ta?'<textarea class="field ta" data-ed="'+k+'" rows="'+ta+'" placeholder="'+esc(ph||'')+'">'+esc(v)+'</textarea>':'<input class="field" data-ed="'+k+'" value="'+esc(v)+'" placeholder="'+esc(ph||'')+'" autocomplete="off">')+(hint?'<small class="src">'+hint+'</small>':'')+'</label>'};
+  return '<label class="fl"><span>'+lab+'</span>'+(ta?'<textarea class="field ta" data-ed="'+esc(k)+'" rows="'+ta+'" placeholder="'+esc(ph||'')+'">'+esc(v)+'</textarea>':'<input class="field" data-ed="'+k+'" value="'+esc(v)+'" placeholder="'+esc(ph||'')+'" autocomplete="off">')+(hint?'<small class="src">'+hint+'</small>':'')+'</label>'};
  return '<div><div class="eyebrow">'+(ex?'Modifier la recette':'Nouvelle recette')+'</div></div>'+F('Nom','name','Nom de la recette')+
  '<div class="f3"><label class="fl"><span>Catégorie</span><select class="field" data-ed="cat">'+CATS.map(function(c,i){return '<option value="'+i+'"'+(i===+d.cat?' selected':'')+'>'+c[0]+'</option>'}).join('')+'</select></label><label class="fl"><span>Pour</span><input class="field" data-ed="base" inputmode="decimal" value="'+esc(d.base)+'"></label><label class="fl"><span>Unité</span><input class="field" data-ed="unit" value="'+esc(d.unit)+'" autocomplete="off"></label></div>'+
- F('Repères, sur une ligne','rep','Difficulté · temps · cuisson')+
- F('Ingrédients, un par ligne','ing','150 g farine\n100 g eau tiède\n# Saumure\n1 c. à s. huile d\u2019olive',7,'La quantité, l\u2019unité, puis le nom. Une ligne qui commence par # ouvre un groupe.')+
- F('Préparation, une étape par ligne','steps','Monter la pâte : mélanger sans pétrir [20 min]',7,'Le titre, deux-points, le détail. [20 min] ajoute un minuteur.')+
- '<details class="more"'+(RUB.some(function(k){return d.info[k]})?' open':'')+'><summary>Autres rubriques, facultatives</summary>'+RUB.map(function(k){return F(k,'info:'+k,'',2)}).join('')+'</details>'+
+ '<div class="f2"><label class="fl"><span>Difficulté</span><select class="field" data-ed="diff"><option value="">non notée</option>'+[1,2,3,4,5].map(function(n){return '<option value="'+n+'"'+(n===+d.diff?' selected':'')+'>'+n+' sur 5</option>'}).join('')+'</select></label>'+F('Cuisson','cuis','four 230 °C, 20 min')+F('Temps total','ttot','3 h 15')+F('Dont temps actif','tact','25 min')+'</div>'+
+ F('Conservation, en bref','cons','2 jours au frais')+
+ (d.rep?F('Ancienne ligne de repères','rep','',0,'Elle ne s\u2019affiche plus dès qu\u2019une des cases ci-dessus est remplie.'):'')+
+ F('Ingrédients, un par ligne','ing','150 g farine\n100 g eau tiède\n# Saumure\n1 c. à s. huile d\u2019olive',7,'La quantité, l\u2019unité, puis le nom. # ouvre un groupe. [brut] en fin de ligne : poids à l\u2019achat. Une étoile en fin de ligne : l\u2019ingrédient qui vaut 100 % pour les pourcentages.')+
+ F('Procédé en bref','method','Une ou deux phrases pour retrouver le processus',2)+
+ F('Préparation, une étape par ligne','steps','Monter la pâte : mélanger sans pétrir [20 min]',7,'Le titre, deux-points, le détail. [20 min] ou [1 h 30] : minuteur. [prêt : …] : quand c\u2019est prêt. [attention : …] : point critique.')+
+ '<details class="more"'+(Object.keys(d.info).some(function(k){return d.info[k]})?' open':'')+'><summary>Autres rubriques, facultatives</summary>'+RUB.concat(Object.keys(d.info).filter(function(k){return RUB.indexOf(k)<0})).map(function(k){return F(k==='Conservation'?'Conservation, détail':esc(k),'info:'+k,'',2,RUBH[k])}).join('')+F('Rubrique libre : son titre','xk','Accompagnement, variante…')+F('Rubrique libre : son texte','xv','',2)+'</details>'+
+ phForm(d)+
  '<div class="acts"><button class="btn" data-act="edsave">Enregistrer</button><button class="btn alt" data-act="edcancel">Annuler</button>'+(ex?'<button class="btn alt danger" data-act="eddel">Supprimer</button>':'')+'</div>'}
-function edOpen(r){S.eid=r?r.id:null; S.draft=toDraft(r); delArm=0; go('edit',0,'in')}
+/* ===== Photos. Deux places par fiche : le plat dressé, la page du carnet d'origine. Elles sont réduites avant d'être gardées sur le téléphone. ===== */
+var PHS=[['plat','Le plat dressé'],['carnet','La page du carnet']], PHU={}, phdb=null;
+function phOpen(){return new Promise(function(ok,ko){ if(phdb)return ok(phdb); try{var q=indexedDB.open('ldc-photos',1); q.onupgradeneeded=function(){q.result.createObjectStore('p')}; q.onsuccess=function(){phdb=q.result; ok(phdb)}; q.onerror=function(){ko(q.error)}}catch(e){ko(e)} })}
+function phTx(mode,fn){return phOpen().then(function(db){return new Promise(function(ok,ko){var t=db.transaction('p',mode), q=fn(t.objectStore('p')); t.oncomplete=function(){ok(q&&q.result)}; t.onerror=t.onabort=function(){ko(t.error)}})})}
+function phGet(id){return phTx('readonly',function(o){return o.get(id)})}
+function phPut(id,blob){return phTx('readwrite',function(o){return o.put(blob,id)})}
+function phDel(id){if(PHU[id]){URL.revokeObjectURL(PHU[id]); delete PHU[id]} return phTx('readwrite',function(o){return o.delete(id)}).catch(function(){})}
+function phKeys(){return phTx('readonly',function(o){return o.getAllKeys()})}
+function phShrink(file){return new Promise(function(ok,ko){var u=URL.createObjectURL(file), im=new Image(); im.onload=function(){var m=1400, k=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(im.naturalWidth*k)); c.height=Math.max(1,Math.round(im.naturalHeight*k)); c.getContext('2d').drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); c.toBlob(function(b){b?ok(b):ko(0)},'image/jpeg',.82)}; im.onerror=function(){URL.revokeObjectURL(u); ko(0)}; im.src=u})}
+function phImg(id,alt,cls){return '<img class="ph'+(cls||'')+'" data-ph="'+esc(id)+'" alt="'+esc(alt)+'"'+(PHU[id]?' src="'+PHU[id]+'"':'')+'>'}
+/* Après chaque affichage, les images demandées sont lues sur le téléphone. */
+function phFill(){[].forEach.call(document.querySelectorAll('img[data-ph]:not([src])'),function(im){var id=im.dataset.ph; if(PHU[id]){im.src=PHU[id]; return} phGet(id).then(function(b){ if(!b){im.alt='Photo introuvable'; return} PHU[id]=PHU[id]||URL.createObjectURL(b); [].forEach.call(document.querySelectorAll('img[data-ph="'+id+'"]'),function(x){x.src=PHU[id]})}).catch(function(){})})}
+function phUsed(){var u={}; R.forEach(function(r){for(var k in (r.ph||{}))u[r.ph[k]]=1}); if(S.draft&&S.draft.ph)for(var k in S.draft.ph)u[S.draft.ph[k]]=1; return u}
+/* Une photo qui n'appartient plus à aucune fiche est retirée. */
+function phClean(){phKeys().then(function(ks){var u=phUsed(); (ks||[]).forEach(function(k){if(!u[k])phDel(k)})}).catch(function(){})}
+function phBlock(r){var L=PHS.filter(function(x){return r.ph&&r.ph[x[0]]}); return L.length?'<div class="eyebrow">Photos</div><div class="phs">'+L.map(function(x){return '<button class="phb" data-view="'+esc(r.ph[x[0]])+'" aria-label="Agrandir : '+x[1]+'">'+phImg(r.ph[x[0]],x[1])+'<small>'+x[1]+'</small></button>'}).join('')+'</div>':''}
+function phForm(d){d.ph=d.ph||{}; return '<div class="fl"><span>Photos, facultatives</span><div class="phs">'+PHS.map(function(x){var id=d.ph[x[0]]; return '<div class="phe">'+(id?phImg(id,x[1]):'<div class="ph0">'+x[1]+'</div>')+'<div class="acts"><label class="btn alt">'+(id?'Changer':'Ajouter')+'<input type="file" accept="image/*" data-phin="'+x[0]+'" hidden></label>'+(id?'<button class="btn alt" data-phrm="'+x[0]+'">Retirer</button>':'')+'</div></div>'}).join('')+'</div></div>'}
+function phAdd(slot,file){ if(!S.draft)return; phShrink(file).then(function(b){var id='p'+Date.now().toString(36)+Math.floor(Math.random()*1e4); return phPut(id,b).then(function(){S.draft.ph=S.draft.ph||{}; S.draft.ph[slot]=id; save(); render(); if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(function(){},function(){})})}).catch(function(){toast('Cette photo n\u2019a pas pu être enregistrée.')})}
+function b64(blob){return new Promise(function(ok){var fr=new FileReader(); fr.onload=function(){ok(fr.result)}; fr.onerror=function(){ok(null)}; fr.readAsDataURL(blob)})}
+function edOpen(r){S.eid=r?r.id:null; S.draft=toDraft(r); S.draft.ph=r&&r.ph?JSON.parse(JSON.stringify(r.ph)):{}; delArm=0; go('edit',0,'in')}
 function edSave(){var d=S.draft; if(!d||!String(d.name).trim()){toast('Il manque le nom de la recette.'); var n=document.querySelector('[data-ed=name]'); if(n)n.focus(); return}
  var id=S.eid||('r'+Date.now().toString(36)), r=fromDraft(d,id), i=R.map(function(x){return x.id}).indexOf(id);
- if(i>=0)R[i]=r; else R.push(r); saveR(); if(S.prog[id])delete S.prog[id]; S.rid=id; S.last=id; S.cat=r.cat; S.q=''; S.draft=null; S.eid=null; go('rec',0,'in'); toast('Recette enregistrée.')}
+ if(i>=0)R[i]=r; else R.push(r); saveR(); if(S.prog[id])delete S.prog[id]; S.rid=id; S.last=id; S.cat=r.cat; S.q=''; S.draft=null; S.eid=null; go('rec',0,'in'); toast('Recette enregistrée.'); phClean()}
 var delArm=0;
 function edDel(){ if(Date.now()-delArm>4000){delArm=Date.now(); toast('Toucher « Supprimer » encore une fois pour effacer cette recette.'); return}
- var id=S.eid; R=R.filter(function(x){return x.id!==id}); if(!R.length)R=JSON.parse(JSON.stringify(SEED)); saveR(); delete S.prog[id]; delete S.fav[id]; if(S.last===id)S.last=null; S.rid=R[0].id; S.draft=null; S.eid=null; go('home',0,'out'); toast('Recette supprimée.')}
-function dup(r){var c=JSON.parse(JSON.stringify(r)); c.id='r'+Date.now().toString(36); c.name=r.name+' (copie)'; R.push(c); saveR(); S.rid=c.id; S.last=c.id; go('rec',0,'in'); toast('Copie créée. Tu peux la modifier.')}
+ var id=S.eid; R=R.filter(function(x){return x.id!==id}); if(!R.length)R=JSON.parse(JSON.stringify(SEED)); saveR(); delete S.prog[id]; delete S.fav[id]; if(S.last===id)S.last=null; S.rid=R[0].id; S.draft=null; S.eid=null; go('home',0,'out'); toast('Recette supprimée.'); phClean()}
+function dup(r){var c=JSON.parse(JSON.stringify(r)); c.id='r'+Date.now().toString(36); c.name=r.name+' (copie)'; c.ph={}; /* chaque fiche a ses propres photos : on recopie celles de l'original */
+ var jobs=Object.keys(r.ph||{}).map(function(k,i){var nid='p'+Date.now().toString(36)+i+'c'; return phGet(r.ph[k]).then(function(b){ if(b)return phPut(nid,b).then(function(){c.ph[k]=nid}) }).catch(function(){})});
+ Promise.all(jobs).then(function(){R.push(c); saveR(); S.rid=c.id; S.last=c.id; go('rec',0,'in'); toast('Copie créée. Tu peux la modifier.')})}
 /* ===== Sauvegarde : un fichier à garder ailleurs que sur le téléphone ===== */
-function exporter(){var txt=JSON.stringify({app:'livre-de-cuisine',format:1,date:new Date().toISOString(),recettes:R,favoris:S.fav},null,1), name='livre-de-cuisine-'+new Date().toISOString().slice(0,10)+'.json';
- try{var f=new File([txt],name,{type:'application/json'}); if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Livre de cuisine'}).then(function(){},function(){}); return}}catch(e){}
- var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); toast('Fichier de sauvegarde créé : '+name)}
+function exporter(){var name='livre-de-cuisine-'+new Date().toISOString().slice(0,10)+'.json', ids=Object.keys(phUsed()), photos={};
+ Promise.all(ids.map(function(id){return phGet(id).then(function(b){return b?b64(b):null}).then(function(u){if(u)photos[id]=u}).catch(function(){})})).then(function(){
+  var txt=JSON.stringify({app:'livre-de-cuisine',format:2,date:new Date().toISOString(),recettes:R,favoris:S.fav,photos:photos},null,1);
+  try{var f=new File([txt],name,{type:'application/json'}); if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Livre de cuisine'}).then(function(){},function(){}); return}}catch(e){}
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); toast('Fichier de sauvegarde créé : '+name)})}
+function b64blob(u){try{var m=String(u).match(/^data:([^;]+);base64,(.*)$/), bin=atob(m[2]), a=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i); return new Blob([a],{type:m[1]})}catch(e){return null}}
 function importer(file){var fr=new FileReader(); fr.onload=function(){try{var d=JSON.parse(fr.result), L=Array.isArray(d)?d:d.recettes; if(!Array.isArray(L))throw 0; var add=0, upd=0;
-   L.forEach(function(r){ if(!r||!r.name||!Array.isArray(r.groups)||!Array.isArray(r.steps))return; r.id=r.id||('r'+Date.now().toString(36)+add); r.cat=CATS[r.cat]?r.cat:1; r.base=r.base||1; r.unit=r.unit||'pers.'; r.info=r.info||[];
+   L.forEach(function(r){ if(!r||!r.name||!Array.isArray(r.groups)||!Array.isArray(r.steps))return; r.id=r.id||('r'+Date.now().toString(36)+add); r.cat=CATS[r.cat]?r.cat:1; r.base=r.base||1; r.unit=r.unit||'pers.'; r.info=r.info||[]; r.ph=(r.ph&&typeof r.ph==='object')?r.ph:{}; migrate(r);
     var i=R.map(function(x){return x.id}).indexOf(r.id); if(i>=0){R[i]=r; upd++} else {R.push(r); add++} });
-   if(!add&&!upd)throw 0; if(d.favoris)for(var k in d.favoris)S.fav[k]=true; saveR(); save(); render(); toast(add+' recette'+(add>1?'s':'')+' ajoutée'+(add>1?'s':'')+', '+upd+' remplacée'+(upd>1?'s':'')+'.');
+   if(!add&&!upd)throw 0; if(d.favoris)for(var k in d.favoris)S.fav[k]=true; if(d.photos)Object.keys(d.photos).forEach(function(id){var bl=b64blob(d.photos[id]); if(bl)phPut(id,bl).then(function(){phFill()}).catch(function(){})}); saveR(); save(); render(); toast(add+' recette'+(add>1?'s':'')+' ajoutée'+(add>1?'s':'')+', '+upd+' remplacée'+(upd>1?'s':'')+'.');
   }catch(e){toast('Ce fichier n\u2019est pas une sauvegarde du livre de cuisine.')}}; fr.readAsText(file)}
 /* Une mise en page par position. one : un volet. two : double page. sheet : une feuille entière. pose : lire en haut, toucher en bas. big : l'étape en grand. */
 function layout(){var k=posKey(); if(S.scr==='edit')return 'sheet'; if(k==='fp')return 'one'; if(k==='op')return 'two'; if(k==='ov')return S.arr.ov==='pose'?'pose':'sheet';
@@ -539,7 +611,7 @@ function render(dir){
  if(S.scr==='edit'){top=''; low=ri('r-prev','prev','Annuler')+ri('r-save','check','Enregistrer',1);}
  else low=(S.scr==='home'?ri('r-add','plus','Nouvelle recette'):'')+ri('r-prev','prev',S.p>0?'Page précédente':'Retour',0,!canBack())+(steps?ri('r-done','check','Étape faite',1,cur()<0):'')+ri('r-menu','menu','Sommaire',!steps);
  $('rail').innerHTML='<div class="g">'+top+'</div><div class="g">'+low+'</div>';
- geometry(); anchor(); wake();
+ geometry(); anchor(); wake(); phFill();
 }
 /* L'île dynamique est au bout de la colonne où se trouve la caméra. Les boutons s'ancrent à l'autre bout. */
 function anchor(){var de=document.documentElement, cs=getComputedStyle(probe), l=parseFloat(cs.paddingLeft)||0, r=parseFloat(cs.paddingRight)||0;
@@ -600,10 +672,14 @@ document.addEventListener('click',function(e){
  else if(ds.ck!=null){var n=+ds.ck; if(PG().done[n])delete PG().done[n]; else PG().done[n]=true; if(S.tm&&S.tm.rid===rec().id&&PG().done[S.tm.i])S.tm=null; PG().ser=0; save(); render();}
  else if(ds.act==='timer')timer();
  else if(ds.act==='reset'){PG().done={}; S.tm=null; PG().ser=0; save(); render();}
+ else if(ds.view){var pi=$('photoi'); pi.removeAttribute('src'); pi.dataset.ph=ds.view; $('photo').hidden=false; phFill(); $('photox').focus();}
+ else if(b.id==='photox'){$('photo').hidden=true;}
+ else if(ds.phrm&&S.draft){delete S.draft.ph[ds.phrm]; save(); render();}
  else if(b.id==='alarmok'){$('alarm').hidden=true; stopRing();}
 });
 document.addEventListener('change',function(e){var t=e.target;
  if(t.id==='meal'&&t.value){S.meal=t.value; save(); render();}
+ else if(t.dataset&&t.dataset.phin&&t.files&&t.files[0]){phAdd(t.dataset.phin,t.files[0]); t.value='';}
  else if(t.id==='imp'&&t.files&&t.files[0]){importer(t.files[0]); t.value='';}
  else if(t.id==='cu'){S.cv.u=t.value; save(); var o=$('cvo'); if(o)o.innerHTML=cvOut();}
  else if(t.dataset&&t.dataset.yin!=null){var v=parseFloat(String(t.value).replace(',','.')); if(v>0){S.y[rec().id]=v; save();} render();} });
@@ -661,7 +737,7 @@ document.addEventListener('focusin',function(e){var t=e.target; if(t.closest&&t.
 /* Le navigateur fait parfois défiler la page entière pour montrer un champ, même si elle ne doit jamais bouger : on la remet en place. */
 function unshift(){[document.scrollingElement,document.body,document.querySelector('.app'),$('view')].forEach(function(e){ if(e&&(e.scrollTop||e.scrollLeft)){e.scrollTop=0; e.scrollLeft=0} }); if(window.scrollY||window.scrollX)window.scrollTo(0,0)}
 addEventListener('scroll',unshift,true);
-render(); later();
+render(); later(); setTimeout(phClean,3000);
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').then(null,function(){})}catch(e){}}
 })();
 </script>

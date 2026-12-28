@@ -1,6 +1,6 @@
 /* Hors ligne : la page et ses fichiers sont gardés sur le téléphone. En ligne, la version la plus récente est prise d'abord.
    Changer le nom du cache à chaque publication. */
-var C='livre-de-cuisine-v9', FILES=['./','index.html','proto/essais.html','proto/index.html','manifest.webmanifest','icons/icon-180.png','icons/icon-192.png','icons/icon-512.png'];
+var C='livre-de-cuisine-v10', FILES=['./','index.html','proto/essais.html','proto/index.html','manifest.webmanifest','icons/icon-180.png','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(FILES)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('livre-de-cuisine-')===0&&k!==C}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){

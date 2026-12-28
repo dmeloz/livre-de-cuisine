@@ -201,6 +201,14 @@ html[data-d=etabli] .signet .eyebrow,html[data-d=etabli] .signet .mu,html[data-d
 .tz{display:grid;grid-template-columns:2fr 1.3fr 1fr;gap:8px}
 .tz .btn{min-height:64px;padding:0 10px;font-size:17px}
 .btn:disabled{opacity:.35}
+.ban{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border-radius:var(--rad);background:var(--soft);padding:0 0 0 12px;overflow:hidden}
+.banl{flex:none;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--acc)}
+.banw{flex:1;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.bant{display:inline-flex;white-space:nowrap;animation:ban 30s linear infinite}
+.bant span{padding:0 14px;font-size:16px;position:relative}
+.bant span::after{content:"";position:absolute;right:-2px;top:50%;width:4px;height:4px;border-radius:50%;background:var(--mu)}
+@keyframes ban{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.bant{animation:none}.banw{overflow-x:auto}}
 /* Pages techniques */
 .cal{display:grid;grid-template-columns:minmax(96px,1.3fr) repeat(6,1fr);gap:3px 2px;align-items:center;font-size:14px}
 .cal .m{font-size:11px;color:var(--mu);text-align:center;font-family:var(--num)}
@@ -295,7 +303,8 @@ function count(c){return R.filter(function(r){return r.cat===c}).length}
 
 /* ===== Pages techniques, tirées du savoir de Sanji ===== */
 var MOIS=['J','F','M','A','M','J','J','A','S','O','N','D'], NOW=new Date().getMonth();
-var SAISON=[['Asperges',[3,4,5]],['Petits pois',[4,5,6]],['Radis, roquette',[3,4,5,6,7,8,9]],['Épinards',[2,3,4,8,9,10]],['Salades pommées',[4,5,6,7,8,9]],['Courgette, concombre',[5,6,7,8]],['Haricot vert',[5,6,7,8]],['Tomate, aubergine',[6,7,8]],['Poivron',[6,7,8,9]],['Maïs',[7,8]],['Courges',[8,9,10,11]],['Choux',[8,9,10,11,0,1,2]],['Poireau',[8,9,10,11,0,1,2,3]],['Mâche',[8,9,10,11,0,1,2,3]],['Panais, céleri-rave',[9,10,11,0,1,2]],['Chou de Bruxelles',[9,10,11,0,1]],['Endives',[9,10,11,0,1,2,3]]];
+/* Pleine saison locale, Suisse et Europe tempérée : base métier Sanji §33, fruits et légumes. Mois de 0 (janvier) à 11. Navets absents : la base ne donne pas leurs mois. */
+var SAISON=[['Abricots',[6,7]],['Agrumes, import',[10,11,0,1,2]],['Ail, récolte',[6]],['Artichauts',[4,5,6,8,9]],['Asperges',[3,4,5]],['Aubergines',[6,7,8]],['Betteraves',[6,7,8,9,10]],['Blettes',[5,6,7,8,9]],['Brocoli',[5,6,7,8,9,10]],['Carottes',[6,7,8,9,10]],['Céleri branche',[6,7,8,9,10]],['Céleri-rave',[9,10,11,0,1,2]],['Cerises',[5,6,7]],['Champignons sauvages',[5,6,7,8,9,10]],['Chou de Bruxelles',[9,10,11,0,1]],['Chou-fleur',[8,9,10,2,3]],['Choux',[8,9,10,11,0,1,2]],['Concombre',[5,6,7,8]],['Courges, potiron',[8,9,10,11]],['Courgettes',[5,6,7,8]],['Endives',[9,10,11,0,1,2,3]],['Épinards',[2,3,4,8,9,10]],['Fenouil',[6,7,8,9,10]],['Fèves',[4,5,6]],['Figues',[7,8]],['Fraises',[4,5,6,7,8]],['Haricots verts',[5,6,7,8]],['Kiwi',[10,11,0,1,2,3,4]],['Mâche',[8,9,10,11,0,1,2,3]],['Maïs en épi',[7,8]],['Melon, pastèque',[6,7,8]],['Oignons, récolte',[6,7,8]],['Panais',[9,10,11,0,1,2]],['Pêches, nectarines',[6,7,8]],['Petits pois',[4,5,6]],['Poireaux',[8,9,10,11,0,1,2,3]],['Poires',[8,9,10,11,0,1]],['Poivrons',[6,7,8,9]],['Pommes',[8,9,10,11,0,1,2]],['Pommes de terre primeurs',[4,5,6]],['Prunes, mirabelles',[7,8]],['Radis',[3,4,5,6,7,8,9]],['Raisin de table',[8,9]],['Roquette',[3,4,5,6,7,8,9]],['Salades pommées, batavia',[4,5,6,7,8,9]],['Tomates de pleine terre',[6,7,8]]].sort(function(a,b){return a[0].localeCompare(b[0],'fr')});
 function cal(from){return '<div class="cal"><span></span>'+[0,1,2,3,4,5].map(function(i){var m=from+i;return '<span class="m'+(m===NOW?' now':'')+'">'+MOIS[m]+'</span>'}).join('')+SAISON.map(function(s){return '<span>'+s[0]+'</span>'+[0,1,2,3,4,5].map(function(i){var m=from+i;return '<i class="'+(s[1].indexOf(m)>=0?'on':'')+(m===NOW?' now':'')+'"></i>'}).join('')}).join('')+'</div>'}
 function deSaison(){return SAISON.filter(function(s){return s[1].indexOf(NOW)>=0}).map(function(s){return s[0]})}
 var CUIS=[['Bœuf rosé',53,'52 à 54 °C'],['Agneau rosé',57,'56 à 58 °C'],['Poisson',57.5,'55 à 60 °C'],['Bœuf à point',62.5,'60 à 65 °C'],['Porc',63.5,'62 à 65 °C'],['Volaille, haché',73.5,'72 à 75 °C']];
@@ -304,7 +313,7 @@ function reg(){var lo=45,hi=80,h=300,y=function(t){return (t-lo)/(hi-lo)*100};
   [['Bœuf rosé',53],['Poisson',57.5],['Porc',63.5],['Volaille',73.5]].map(function(c){return '<span class="mk" style="bottom:'+y(c[1])+'%"><b>'+c[0]+'</b></span>'}).join('')+'<span class="mk" style="bottom:'+y(70)+'%"><b>Seuil de sécurité : 70 °C, 2 min</b></span></div>'}
 var COUPES=[['Brunoise',2,'1 à 2 mm de côté'],['Macédoine',5,'4 à 5 mm de côté'],['Jardinière',5,'4 à 5 mm, long. 3 à 5 cm'],['Paysanne',10,'1 cm de côté, 1 à 2 mm d\u2019épaisseur'],['Mirepoix',15,'1 à 2 cm de côté'],['Julienne',2,'1 à 2 mm, long. 5 à 6 cm']];
 var TECH={
- saisons:{name:'Saisons',sub:'Légumes, Suisse et Europe tempérée',a:function(){return head('Saisons','Janvier à juin')+cal(0)},b:function(){return head('Saisons','Juillet à décembre')+cal(6)+'<p class="src">Source : base Sanji §33. Les fruits manquent encore.</p>'}},
+ saisons:{name:'Saisons',sub:'Fruits et légumes, Suisse et Europe tempérée',a:function(){return head('Saisons','Janvier à juin')+cal(0)},b:function(){return head('Saisons','Juillet à décembre')+cal(6)+'<p class="src">Source : base Sanji §33, pleine saison locale. Navets : mois non précisés dans la base.</p>'}},
  cuissons:{name:'Cuissons',sub:'Températures à cœur',a:function(){return head('Cuissons','Le goût du chef et le seuil de sécurité')+reg()},b:function(){return head('Cuissons','Cibles par produit')+'<table>'+CUIS.map(function(c){return '<tr><td>'+c[0]+'</td><td class="q">'+c[2]+'</td></tr>'}).join('')+'<tr><td>Sécurité, par défaut</td><td class="q">70 °C, 2 min</td></tr></table><p class="src">Source : base Sanji §14, OSAV, guide de branche GVG. Poisson par espèce : à vérifier.</p>'}},
  decoupes:{name:'Découpes',sub:'Tailles de légumes',a:function(){return head('Découpes','Dés')+'<table>'+COUPES.slice(0,3).map(cp).join('')+'</table>'},b:function(){return head('Découpes','Autres tailles')+'<table>'+COUPES.slice(3).map(cp).join('')+'</table><p class="src">Source : référentiel culinaire Sanji. Carrés à l\u2019échelle une fois l\u2019écran calibré.</p>'}}};
 function cp(c){return '<tr><td><span class="sq" style="width:'+Math.max(6,c[1]*3)+'px;height:'+Math.max(6,c[1]*3)+'px"></span>'+c[0]+'</td><td class="q">'+c[2]+'</td></tr>'}
@@ -315,16 +324,18 @@ function signet(){var c=cur(), n=rec('focaccia').steps.length; return '<button c
 function techList(){return Object.keys(TECH).map(function(k){return '<button class="row" data-tid="'+k+'"><span>'+TECH[k].name+'<small>'+TECH[k].sub+'</small></span></button>'}).join('')}
 function search(){return '<input class="field" id="q" type="search" placeholder="Chercher une recette, un ingrédient" value="'+esc(S.q)+'" autocomplete="off" aria-label="Chercher">'}
 function tiles(cls){return '<div class="tiles'+(cls||'')+'">'+CATS.map(function(c,i){return '<button class="tile" style="--c:'+c[1]+'" data-cat="'+i+'"'+(i===S.cat?' aria-current="true"':'')+'>'+c[0]+'<span class="n">'+count(i)+(count(i)>1?' recettes':' recette')+'</span></button>'}).join('')+'</div>'}
-function saison(){return '<div><div class="eyebrow">De saison ce mois-ci</div><div class="chips">'+deSaison().map(function(s){return '<span class="chipx">'+s+'</span>'}).join('')+'</div></div>'}
+/* Une banderole qui défile : une ligne de haut, tous les produits du mois, par ordre alphabétique. La toucher ouvre le calendrier. */
+function saison(){var d=deSaison(), t=d.map(function(x){return '<span>'+x+'</span>'}).join('');
+ return '<button class="ban" data-tid="saisons" aria-label="De saison ce mois-ci : '+d.join(', ')+'. Ouvrir le calendrier."><span class="banl">De saison</span><span class="banw"><span class="bant" style="animation-duration:'+Math.max(18,d.length*3)+'s">'+t+t+'</span></span></button>'}
 function outils(){return '<div><div class="eyebrow">Outils</div>'+techList()+'</div>'}
 function homePane(){
  /* Fermé en portrait, on tient d'une main : la recherche est en bas, sous le pouce. */
  if(posKey()==='fp')return '<div><div class="eyebrow">Mon carnet</div><h1 class="h1">Livre de cuisine</h1></div>'+saison()+outils()+tiles()+signet()+'<div class="lowq">'+search()+'</div>';
- if(posKey()==='fl')return search()+signet()+tiles(' t3')+saison()+outils();
- return search()+signet()+tiles()+saison()+outils();
+ if(posKey()==='fl')return search()+signet()+saison()+tiles(' t3')+outils();
+ return search()+signet()+saison()+tiles()+outils();
 }
 /* Ouvert en portrait, à plat : tout l'accueil sur une feuille, les recettes de la catégorie choisie dessous. */
-function homeSheet(){return search()+signet()+tiles(' t3')+listPane()+'<div class="sheet2">'+saison()+outils()+'</div>'}
+function homeSheet(){return search()+signet()+saison()+tiles(' t3')+listPane()+outils()}
 function listPane(){
  var q=S.q.trim().toLowerCase(), list=q?R.filter(function(r){return (r.name+' '+CATS[r.cat][0]+' '+r.groups.map(function(g){return g[1].map(function(l){return l[0]}).join(' ')}).join(' ')).toLowerCase().indexOf(q)>=0}):R.filter(function(r){return r.cat===S.cat});
  return '<div><div class="eyebrow">'+(q?'Recherche':'Catégorie')+'</div><div class="h1">'+(q?'« '+esc(S.q)+' »':CATS[S.cat][0])+'</div></div><div>'+(list.length?list.map(function(r){return '<button class="row" data-rid="'+r.id+'"><span><b>'+r.name+'</b><small>'+r.rep+'</small></span></button>'}).join(''):'<p class="todo">Aucune recette ici pour l\u2019instant.</p>')+'</div>';

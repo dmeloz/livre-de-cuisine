@@ -35,21 +35,21 @@ Le carnet de recettes de D., en numérique : une base de recettes qui le suit to
 
 Changer de position garde la recette, l'étape et le minuteur.
 
-## Où on en est
+## Où on en est : bêta 1, publiée le 28 décembre 2026
 
-- **Fait :** mesures du Duo, essais de faisabilité, skill de référence (version 0.6.0), maquette Établi dans toutes les positions, contrôles automatiques (parcours, simulation du Duo, textes dans leur case).
-- **Maquette en ligne :** `proto/`, ouverte depuis l'app installée (page de mesure).
+- **L'app est à l'adresse installée.** Elle remplace la page de mesure, qui passe dans « Sauvegarde et réglages », avec les essais.
+- **Dans la bêta 1 :** les cinq mises en page, recettes enregistrées sur le téléphone, saisie (ajouter, modifier, dupliquer, supprimer), rendement libre, étapes à cocher, minuteur, horaire depuis l'heure du repas, recherche sans accents sur le nom, les ingrédients et les étapes, favoris, « reprendre », export et import d'un fichier, hors ligne, trois pages techniques (saisons, cuissons, découpes).
+- **Carnet de départ :** la focaccia de D. et trois fiches d'exemple de la base Sanji, incomplètes exprès.
+- **Contrôles automatiques :** parcours complet dans six cas, textes dans leur case, simulation du Duo.
 
-## Ce qui reste avant l'app complète
+## À revoir après la bêta 1
 
-1. **Avis de D. sur la maquette**, position par position, sur le vrai téléphone.
-2. **Écran de saisie** d'une recette : ajouter, modifier, dupliquer, supprimer.
-3. **Modèle de fiche définitif** : la liste exacte des rubriques, validée sur trois vraies recettes de D.
-4. **Vraies données** : stockage sur le téléphone, export et import d'un fichier de sauvegarde.
-5. **Recherche et favoris.**
-6. **Pages techniques complètes** : conversions, bases, dressage, découpes à taille réelle (demande le calibrage de l'écran), cuissons par espèce de poisson (à vérifier).
-7. **Passage de la maquette à l'app** : l'app devient la page d'accueil de l'adresse installée, hors ligne, avec son icône. La page de mesure et les essais passent dans un menu « Outils ».
-8. **Réglage « affichage normal »**, pour revenir à un affichage sans colonne.
+1. **Avis de D. sur le vrai téléphone**, position par position.
+2. **Modèle de fiche définitif**, validé sur trois vraies recettes de D. La saisie en texte libre (une ligne par ingrédient, une ligne par étape) est un premier choix à confirmer.
+3. **Pages techniques complètes** : conversions, bases, dressage, découpes à taille réelle (demande le calibrage de l'écran), cuissons par espèce de poisson (à vérifier).
+4. **Réglage « affichage normal »**, sans colonne.
+5. **Photos**, absentes de la bêta 1.
+6. **Icône définitive.**
 
 ## Encore à mesurer sur le Duo
 

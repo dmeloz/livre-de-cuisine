@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Reconstruit ce qui dérive du skill iphone-duo-web-structure-by-d.
 Usage, depuis la racine du dépôt : python3 skills/build.py [version du plugin]
-- assets/mesure.html : copie générique de la page de mesure (index.html pour l'instant)
-- assets/essais.html : copie générique de la page d'essais de faisabilité (proto/essais.html)
+- assets/mesure.html : copie générique de la page de mesure (outils/mesure.html)
+- assets/essais.html : copie générique de la page d'essais de faisabilité (outils/essais.html)
 - skills/<nom>.md : copie autonome pour les autres modèles
 - skills/<nom>.skill et skills/<nom>.plugin : paquets à enregistrer sur le compte
 La source de vérité est skills/<nom>/SKILL.md."""
@@ -13,19 +13,18 @@ SK = ROOT / 'skills' / N
 VERSION = sys.argv[1] if len(sys.argv) > 1 else '0.1.0'
 
 # 1. Page de mesure générique
-s = (ROOT / 'index.html').read_text()
+s = (ROOT / 'outils' / 'mesure.html').read_text()
 for a, b in [
     ("<title>Livre de cuisine · Mesures</title>", "<title>Mesures du Duo</title>"),
     ('<meta name="apple-mobile-web-app-title" content="Recettes">', '<meta name="apple-mobile-web-app-title" content="Mesures Duo">'),
     ("pour l'app Livre de cuisine.\">", "pour les apps web.\">"),
-    ('<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icons/icon-180.png">\n<link rel="icon" href="icons/icon-192.png">\n', ''),
+    ('<link rel="apple-touch-icon" href="../icons/icon-180.png">\n<link rel="icon" href="../icons/icon-192.png">\n', ''),
     ('Livre de cuisine · page de mesure <span id="ver">', 'Page de mesure <span id="ver">'),
-    ('href="proto/essais.html"', 'href="essais.html"'),
-    (' <a id="lk-proto" href="proto/" style="display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid currentColor;color:inherit;text-decoration:none">Ouvrir la maquette</a>', ''),
+    (' <a id="lk-proto" href="../" style="display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid currentColor;color:inherit;text-decoration:none">Retour au livre de cuisine</a>', ''),
     ("'ldc-normal'", "'duo-normal'"),
     ("KEY='ldc-mesure-v1'", "KEY='duo-mesure-v1'"),
     ("'LIVRE DE CUISINE · MESURES v'", "'IPHONE DUO · MESURES v'"),
-    ("if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').then(null,function(){})}catch(e){}}\n", ""),
+    ("if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('../sw.js').then(null,function(){})}catch(e){}}\n", ""),
 ]:
     assert a in s, a[:50]
     s = s.replace(a, b)
@@ -34,11 +33,11 @@ assert 'ldc' not in s and 'Livre de cuisine' not in s
 (SK / 'assets' / 'mesure.html').write_text(s)
 
 # 1 bis. Page d'essais de faisabilité générique
-e = (ROOT / 'proto' / 'essais.html').read_text()
+e = (ROOT / 'outils' / 'essais.html').read_text()
 for a, b in [
     ("<title>Livre de cuisine · Essais de faisabilité</title>", "<title>Essais de faisabilité du Duo</title>"),
     ("K='ldc-essais-v1'", "K='duo-essais-v1'"),
-    ('<p><a href="../" style="color:inherit">‹ Retour à la page de mesure</a></p>', '<p><a href="mesure.html" style="color:inherit">‹ Retour à la page de mesure</a></p>'),
+    ('<p><a href="mesure.html" style="color:inherit">‹ Page de mesure</a> · <a href="../" style="color:inherit">Livre de cuisine</a></p>', '<p><a href="mesure.html" style="color:inherit">‹ Page de mesure</a></p>'),
 ]:
     assert a in e, a[:50]
     e = e.replace(a, b)

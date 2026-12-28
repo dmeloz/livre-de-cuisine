@@ -1,15 +1,15 @@
 // Règles de base : aucun texte ne sort de sa case, ne se chevauche, ni n'est coupé. Usage : node tests/texte.js
 const {chromium}=require('playwright');
 const CASES=[['fp',461,678,''],['fl',678,461,''],['fl-etape',678,461,'fl=etape'],['op',951,669,''],['ov',669,869,''],['ov-pose',669,869,'ov=pose']];
-const SCREENS=['scr=home','scr=home&p=1','scr=rec','scr=rec&p=1','scr=rec&p=3','scr=rec&rid=blanquette','scr=rec&rid=poulet&p=1','scr=tech&tid=saisons','scr=tech&tid=cuissons','scr=tech&tid=decoupes','scr=tech&tid=decoupes&p=1'];
+const SCREENS=['scr=home','scr=home&p=1','scr=rec','scr=rec&p=1','scr=rec&p=3','scr=rec&rid=blanquette','scr=rec&rid=poulet&p=1','scr=tech&tid=saisons','scr=tech&tid=cuissons','scr=tech&tid=decoupes','scr=tech&tid=decoupes&p=1','scr=tech&tid=reglages','scr=tech&tid=reglages&p=1','scr=edit','scr=rec&rid=focaccia&p=5'];
 (async()=>{const b=await chromium.launch({args:['--no-proxy-server']}); let bad=0;
 for(const [name,w,h,q] of CASES)for(const sc of SCREENS)for(const y of [2,8]){
  const pg=await b.newPage({viewport:{width:w,height:h}});
- await pg.goto('file://'+process.cwd()+'/proto/index.html?'+sc+'&'+q); await pg.evaluate(y=>{const s=JSON.parse(localStorage.getItem('ldc-proto-v4')||'{}'); s.y={focaccia:y,blanquette:24,poulet:30}; localStorage.setItem('ldc-proto-v4',JSON.stringify(s))},y); await pg.reload(); await pg.waitForTimeout(700);
+ await pg.goto('file://'+process.cwd()+'/index.html?'+sc+'&'+q); await pg.evaluate(y=>{const s=JSON.parse(localStorage.getItem('ldc-app-v1')||'{}'); s.y={focaccia:y,blanquette:24,poulet:30}; localStorage.setItem('ldc-app-v1',JSON.stringify(s))},y); await pg.reload(); await pg.waitForTimeout(700);
  const out=await pg.evaluate(()=>{const R=[], vis=e=>{const r=e.getBoundingClientRect(); return r.width>0&&r.height>0};
   const txt=e=>(e.innerText||'').trim().replace(/\s+/g,' ').slice(0,40);
   // 1. un texte ne dépasse pas la case qui le contient
-  document.querySelectorAll('#view button,#view .card,#view .st,#view li,#view td,#view .info,#view .read,#view .big .l,#view .big .r,#view .stepper b,#view .chipx,#view .folio,#view .h1,#view .rep,#rail button').forEach(e=>{ if(!vis(e)||e.closest('.ban'))return;
+  document.querySelectorAll('#view button,#view .card,#view .st,#view li,#view td,#view .info,#view .fl,#view .acts,#view a,#view .read,#view .big .l,#view .big .r,#view .stepper b,#view .chipx,#view .folio,#view .h1,#view .rep,#rail button').forEach(e=>{ if(!vis(e)||e.closest('.ban'))return;
    if(e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflowX!=='auto')R.push('déborde en largeur : '+txt(e));
    const r=e.getBoundingClientRect(); [...e.querySelectorAll('*')].forEach(c=>{ if(!vis(c)||c.classList.contains('lb')||!txt(c))return; const q=c.getBoundingClientRect(); if(q.right>r.right+1.5||q.left<r.left-1.5)R.push('sort de sa case : '+txt(c)+' dans '+txt(e)); }); });
   // cibles : un bouton ou un champ visible fait au moins 44 points de haut

@@ -23,7 +23,7 @@ let bad=0; const fail=(n,m)=>{bad++; console.log('  ÉCHEC',n,':',m)};
   const pg=await ctx.newPage(); const errs=[];
   pg.on('pageerror',e=>errs.push(String(e))); pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
   const srv=require('http').createServer((q,r)=>{
-   let f=q.url.split('?')[0]; if(f==='/')f='/index.html';
+   let f=q.url.split('?')[0]; if(f==='/')f='/outils/mesure.html';
    const p=path.join(ROOT,f); if(!fs.existsSync(p)){r.writeHead(404);return r.end();}
    let body=fs.readFileSync(p);
    if(f.endsWith('.html')){let s=body.toString(); ['top','right','bottom','left'].forEach((k,i)=>{s=s.split('env(safe-area-inset-'+k+')').join(sa[i]+'px')}); body=s;}
@@ -134,7 +134,7 @@ let bad=0; const fail=(n,m)=>{bad++; console.log('  ÉCHEC',n,':',m)};
  }
  // Continuité : fermé → ouvert → tourné, mêmes données
  const ctx=await b.newContext({viewport:{width:461,height:678},screen:{width:461,height:678},userAgent:UA,hasTouch:true});
- const pg=await ctx.newPage(); await pg.goto('file://'+ROOT+'/index.html'); await pg.waitForTimeout(1500);
+ const pg=await ctx.newPage(); await pg.goto('file://'+ROOT+'/outils/mesure.html'); await pg.waitForTimeout(1500);
  await pg.locator('[data-chk="zoom"][data-v="oui"]').click();
  for(const [w,h] of [[951,587],[669,869],[678,461],[461,678]]){await pg.setViewportSize({width:w,height:h}); await pg.waitForTimeout(3200);}
  const fin=await pg.evaluate(()=>({done:[...document.querySelectorAll('#pos li.done')].length,chk:document.querySelectorAll('[data-chk][aria-pressed=true]').length,duo:__duo.mode,cls:document.documentElement.className,sw:document.documentElement.scrollWidth,iw:innerWidth}));

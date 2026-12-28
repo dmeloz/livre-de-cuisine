@@ -62,6 +62,10 @@ Changer de position garde la recette, l'étape et le minuteur.
 - Photos : le plat dressé et la page du carnet, réduites, gardées sur le téléphone, incluses dans la sauvegarde.
 - En attente de D. : l'écart de la focaccia (repères 3 h 15, horaire 3 h 45).
 
+## Bêta 1.5 (29 décembre 2026)
+
+- Accueil, à la demande de D. : outils repliés sur une ligne à dérouler, choix retenu ; bouton « Saisons » retiré, le bandeau « De saison » ouvre déjà le calendrier. Le reste de l'accueil est validé.
+
 ## À revoir après la bêta 1
 
 1. **Avis de D. sur le vrai téléphone**, position par position.

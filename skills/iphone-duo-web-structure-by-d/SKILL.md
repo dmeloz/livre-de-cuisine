@@ -288,6 +288,16 @@ Posé à plat et ouvert, le téléphone n'est pas à l'horizontale : le bloc pho
 | 5 · Clavier | Ouvert en paysage : il reste 191 points de haut sur 537. Fermé en portrait : 329 visibles sur 569 | Ouvert en paysage, la saisie n'a presque pas de place : ne pas en faire la position de saisie. Ouvert en portrait : pas encore relevé |
 | 6 · Annoncé | Posture absente, écran allumé disponible, vibration absente | Confirme les mesures précédentes |
 
+### Résultats du 28 décembre 2026, depuis l'icône de l'écran d'accueil (essais v3)
+
+| Essai | Relevé | Conclusion |
+|---|---|---|
+| 1 · Capteur | À plat ouvert, paysage : 2° et −2°, et le téléphone ne bascule pas au toucher. Posé comme un ordinateur : 0° et −71°. En main ouvert, portrait : −3° et −53°. En tente : −4° et 53°. En main fermé, portrait : 46° et 2° | Confirme : « à plat » se reconnaît. Entre « posé » (−64° puis −71°) et « en main » (−56° puis −53°), l'écart est de 8 à 18° selon la séance : trop peu pour s'y fier. Bouton |
+| 2 · Page qui suit le doigt | 60 à 64 images par seconde, fluide, deux gestes annulés | Faisable, confirmé installée |
+| 3 · Bord | L'app reste en place. Le geste le plus près du bord a démarré à 41 points | Pas de conflit constaté. Démarre quand même le glissement à l'intérieur de la page |
+| 4 · Coin et bande | Répondent, sans déclencher le geste d'accueil | Un coin de page en bas à droite et une bande basse sont utilisables |
+| 5 · Clavier | Ouvert en portrait : 435 points visibles sur 869, donc le clavier occupe la moitié du bas, sous le pli. Ouvert en paysage : 323 visibles sur 669. Fermé en portrait : 306 visibles | **Ouvert en portrait est la position de saisie** : le formulaire tient dans la moitié du haut, le clavier dans celle du bas, comme un ordinateur. En paysage ouvert, il reste une demi-hauteur : possible, moins confortable |
+
 Le capteur demande une autorisation, donnée par un toucher. La posture annoncée par le navigateur reste absente : la détection passe par le capteur ou par un bouton.
 
 Dans Safari, téléphone fermé en portrait, la fenêtre relevée ce jour-là est de 461 × 709, et non 377 de large comme aux premières mesures : à revérifier.
@@ -296,7 +306,6 @@ Pour ajouter un essai : une section dans `proto/essais.html` du dépôt (questio
 
 ## 14. Encore à confirmer
 
-- Essais 3, 4 et 5 de la section 13 depuis l'icône de l'écran d'accueil, et le clavier téléphone ouvert en portrait.
 - Séparer « posé comme un ordinateur » de « en main » par l'immobilité du téléphone : idée non testée.
 
 - Barre latérale téléphone ouvert, en portrait : réponse des boutons.
@@ -318,3 +327,4 @@ Pour ajouter un essai : une section dans `proto/essais.html` du dépôt (questio
 - 27 décembre 2026, constat de D. : écran à plat, le pli ne se voit pas.
 - 28 décembre 2026 : ajout de la page d'essais de faisabilité (`assets/essais.html`), six essais, résultats à venir. Décisions de D. : pas de barre du bas téléphone ouvert, boutons ancrés au bout de la colonne opposé à l'île dynamique, ouvert en portrait en page unique, tente et fermé en paysage traités comme une même position.
 - 28 décembre 2026, essais v1 dans Safari : « à plat » reconnaissable au capteur, « posé comme un ordinateur » non séparable de « en main » par l'angle, page qui suit le doigt fluide à 60 images par seconde, clavier en paysage ouvert ne laissant que 191 points. Double toucher qui zoomait sur la page d'essais, corrigé.
+- 28 décembre 2026, essais v3 depuis l'icône : coin et bande du bas utilisables, glissement sans conflit, clavier sur la moitié du bas en portrait ouvert (position de saisie), page qui tourne en suivant le doigt validée par D., qui la veut un peu lente avec une ombre.

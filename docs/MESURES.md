@@ -69,3 +69,20 @@ Rapport brut de la page de mesure. La lecture et les règles qui en découlent s
 5 Clavier : 951×537 visible 951×191 · 461×569 visible 461×329 décalé de 140 (champ non actif)
 6 Posture annoncée : absent · écran allumé : disponible · vibration : absente
 ```
+
+## Essais de faisabilité v3, 28 décembre 2026 (app installée)
+
+```
+1 Capteur : granted
+  À plat, ouvert, paysage : 2°, -2° · 951×669
+  Posé comme un ordinateur, portrait : 0°, -71° · 669×869 (écran 669×951)
+  En tente, paysage : -4°, 53° · 678×461
+  En main, ouvert, portrait : -3°, -53° · 669×869
+  En main, fermé, portrait : 46°, 2° · 461×678
+  À plat, bascule au toucher : non
+2 Page qui suit le doigt : 64, 63, 63, 60 · gestes annulés 2 · fluide : oui
+3 Bord : 41→403 | 315→352 | 325→364 | 51→372 | 308→85 sur 461 · resté en place : oui
+4 Coin 1 touche, répond : oui · Bande 3 / 2 / 2, répond : oui
+5 Clavier : 461×469 visible 461×306 décalé de 209 · 951×669 visible 951×323 · 669×869 visible 669×435
+6 Posture annoncée : absent · écran allumé : disponible · vibration : absente
+```

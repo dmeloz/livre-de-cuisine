@@ -9,12 +9,12 @@ for(const d of ['reliure','etabli'])for(const [w,h] of [[461,678],[678,461],[951
  await pg.screenshot({path:`${process.argv[2]}/nav-${d}-${w}.png`});
  await pg.click('[data-nav="rid:focaccia"]'); await pg.waitForTimeout(300);
  if(await pg.evaluate(()=>JSON.parse(localStorage.getItem('ldc-proto-v3')).scr)!=='rec')F(id+' ouvrir recette');
- const two=Math.min(w,h)>=520;
- if(h>480){ const ing0=await pg.locator('.ing').first().isVisible(); await pg.click('#r-next'); await pg.waitForTimeout(300);
+ if(w===669){await pg.click('#r-arr'); await pg.waitForTimeout(200);} const two=Math.min(w,h)>=520;
+ if(h>480){ const ing0=await pg.locator('.ing').first().isVisible(); await pg.locator('.coin:not(.prev)').click(); await pg.waitForTimeout(300);
   const ing1=await pg.locator('.ing').first().isVisible().catch(()=>false);
   if(two&&!(ing0&&ing1))F(id+' les ingrédients ne restent pas'); if(!two&&ing1)F(id+' volet non tourné');
   if(two){const o=await pg.evaluate(()=>{const a=document.querySelector('.ing').getBoundingClientRect(), s=document.querySelector('.st').getBoundingClientRect(); return innerWidth>innerHeight? a.left<s.left : s.top<a.top}); if(!o)F(id+' ordre des volets');}
-  await pg.click('#r-arr'); await pg.waitForTimeout(200); await pg.click('#r-arr'); }
+  if(w!==669){await pg.click('#r-arr'); await pg.waitForTimeout(200); await pg.click('#r-arr');} }
  await pg.click('#r-done'); if(await pg.evaluate(()=>JSON.parse(localStorage.getItem('ldc-proto-v3')).done[0])!==true)F(id+' étape faite');
  const rb=await pg.evaluate(()=>{const bs=[...document.querySelectorAll('#rail button')].map(e=>e.getBoundingClientRect()); return {last:Math.max(...bs.map(r=>r.bottom)), first:Math.min(...bs.map(r=>r.top)), h:innerHeight}});
  if(w!==678&&rb.last<h-120)F(id+' boutons pas ancrés en bas '+JSON.stringify(rb)); if(w===461&&rb.first<170)F(id+' boutons trop hauts '+rb.first);

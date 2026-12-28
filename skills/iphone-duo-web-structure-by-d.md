@@ -208,6 +208,8 @@ document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.lengt
 document.addEventListener('contextmenu',function(e){ if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault(); });
 ```
 
+Sans `touch-action:manipulation` sur `html`, toucher deux fois de suite zoome sur la page : constaté par D. le 28 décembre 2026 sur une page d'essai où la ligne manquait. Mets ce bloc dans chaque page, y compris les pages de test.
+
 Constaté sur le Duo : pincer ne zoome pas, l'appui long n'ouvre ni loupe ni menu, la saisie de texte reste normale.
 
 **Le rebond, lui, n'est pas coupé** par `overscroll-behavior` sur `html` et `body` : la page rebondit en haut et en bas. Parade validée par D. (page v0.3) : la page elle-même ne défile jamais, seule une zone intérieure défile.

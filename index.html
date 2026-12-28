@@ -613,10 +613,10 @@ document.addEventListener('input',function(e){ if(e.target.id==='cv'){S.cv.v=e.t
 document.addEventListener('keydown',function(e){ if(e.target.id==='q'&&e.key==='Enter'){e.target.blur(); if(!isTwo())go('home',1);} });
 /* Glisser pour tourner le volet. Le geste part du contenu, pas du bord de l'écran. */
 var sw=null;
-function swEnd(){ if(sw&&sw.el){var el=sw.el; el.style.transition='transform .22s ease-out,filter .22s'; el.style.transform=''; el.style.filter=''; el.style.boxShadow=''; setTimeout(function(){el.style.transition=''; el.style.animation=''},200);} sw=null; }
+function swEnd(){ if(sw&&sw.el){var el=sw.el; el.style.transition='transform .22s ease-out,filter .22s'; el.style.transform=''; el.style.filter=''; el.style.boxShadow=''; setTimeout(function(){el.style.transition=''; el.style.transformOrigin=''},240);} sw=null; }
 $('view').addEventListener('pointerdown',function(e){ sw=(e.clientX>24&&e.clientX<innerWidth-(/bar-top|normal/.test(document.documentElement.className)?24:90)&&!(e.target.closest&&e.target.closest('input,textarea,select'))&&S.scr!=='edit')?{x:e.clientX,y:e.clientY,on:false,el:null}:null; });
 addEventListener('pointermove',function(e){ if(!sw)return; var dx=e.clientX-sw.x, dy=e.clientY-sw.y;
- if(!sw.on){ if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5)return; sw.on=true; var t=$('view').querySelectorAll('.pane.turn'); sw.el=t[t.length-1]||null; if(sw.el)sw.el.style.animation='none'; }
+ if(!sw.on){ if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5)return; sw.on=true; var t=$('view').querySelectorAll('.pane.turn'); sw.el=t[t.length-1]||null; $('view').classList.remove('go-next','go-prev','go-in','go-out'); }
  if(!sw.el)return; var ok=dx<0?S.p<MAX:canBack(), a=Math.max(-62,Math.min(62,dx/(sw.el.clientWidth||300)*72))*(ok?1:.15);
  sw.el.style.transformOrigin=dx<0?'left center':'right center'; sw.el.style.transform='perspective(1100px) rotateY('+a+'deg)'; sw.el.style.filter='brightness('+(1-Math.abs(a)/62*.3).toFixed(2)+')'; sw.el.style.boxShadow=(a<0?'-':'')+Math.round(Math.abs(a)/62*36)+'px 0 40px rgba(0,0,0,.3)'; });
 addEventListener('pointerup',function(e){ if(!sw)return; var dx=e.clientX-sw.x, on=sw.on; if(on)noClick=Date.now();

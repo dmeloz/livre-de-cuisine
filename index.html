@@ -63,7 +63,7 @@ h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
 
 .app{position:absolute;top:0;left:0;right:0;bottom:var(--kb,0px);--pr:max(72px,env(safe-area-inset-right));
   --pt:max(14px,env(safe-area-inset-top));padding:var(--pt) calc(var(--pr) + 14px) max(12px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
-.view{height:100%;display:flex;flex-direction:column}
+.view{height:100%;display:flex;flex-direction:column;overflow:hidden;overflow:clip}
 .pane{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;overscroll-behavior:contain;flex:1;touch-action:pan-y}
 /* Le mouvement a un sens : entrer dans une fiche monte du bas, en sortir redescend, tourner une page pivote. */
 .view.go-in .pane{animation:rise .28s cubic-bezier(.2,.7,.2,1)}
@@ -615,13 +615,13 @@ document.addEventListener('keydown',function(e){ if(e.target.id==='q'&&e.key==='
 var sw=null;
 function swEnd(){ if(sw&&sw.el){var el=sw.el; el.style.transition='transform .22s ease-out,filter .22s'; el.style.transform=''; el.style.filter=''; el.style.boxShadow=''; setTimeout(function(){el.style.transition=''; el.style.animation=''},200);} sw=null; }
 $('view').addEventListener('pointerdown',function(e){ sw=(e.clientX>24&&e.clientX<innerWidth-(/bar-top|normal/.test(document.documentElement.className)?24:90)&&!(e.target.closest&&e.target.closest('input,textarea,select'))&&S.scr!=='edit')?{x:e.clientX,y:e.clientY,on:false,el:null}:null; });
-$('view').addEventListener('pointermove',function(e){ if(!sw)return; var dx=e.clientX-sw.x, dy=e.clientY-sw.y;
+addEventListener('pointermove',function(e){ if(!sw)return; var dx=e.clientX-sw.x, dy=e.clientY-sw.y;
  if(!sw.on){ if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5)return; sw.on=true; var t=$('view').querySelectorAll('.pane.turn'); sw.el=t[t.length-1]||null; if(sw.el)sw.el.style.animation='none'; }
  if(!sw.el)return; var ok=dx<0?S.p<MAX:canBack(), a=Math.max(-62,Math.min(62,dx/(sw.el.clientWidth||300)*72))*(ok?1:.15);
  sw.el.style.transformOrigin=dx<0?'left center':'right center'; sw.el.style.transform='perspective(1100px) rotateY('+a+'deg)'; sw.el.style.filter='brightness('+(1-Math.abs(a)/62*.3).toFixed(2)+')'; sw.el.style.boxShadow=(a<0?'-':'')+Math.round(Math.abs(a)/62*36)+'px 0 40px rgba(0,0,0,.3)'; });
-$('view').addEventListener('pointerup',function(e){ if(!sw)return; var dx=e.clientX-sw.x, on=sw.on; if(on)noClick=Date.now();
+addEventListener('pointerup',function(e){ if(!sw)return; var dx=e.clientX-sw.x, on=sw.on; if(on)noClick=Date.now();
  if(on&&dx<-70&&S.p<MAX){sw=null; fwd();} else if(on&&dx>70&&canBack()){sw=null; back();} else swEnd(); });
-$('view').addEventListener('pointercancel',swEnd);
+addEventListener('pointercancel',swEnd); addEventListener('blur',swEnd);
 document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});
 
 var ac, ringT;
@@ -657,7 +657,10 @@ document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.lengt
 document.addEventListener('contextmenu',function(e){ if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault(); });
 /* Clavier : la page s'arrête au-dessus de lui, et le champ en cours reste visible. */
 if(window.visualViewport){var vv=visualViewport, kb=function(){var k=Math.max(0,innerHeight-vv.height-vv.offsetTop); document.documentElement.style.setProperty('--kb',(k>80?k:0)+'px')}; vv.addEventListener('resize',kb); vv.addEventListener('scroll',kb);}
-document.addEventListener('focusin',function(e){var t=e.target; if(t.closest&&t.closest('#view')&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))setTimeout(function(){try{t.scrollIntoView({block:'center'})}catch(x){}},320)});
+document.addEventListener('focusin',function(e){var t=e.target; if(t.closest&&t.closest('#view')&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))setTimeout(function(){var pn=t.closest('.pane'); if(!pn)return; var a=t.getBoundingClientRect(), b=pn.getBoundingClientRect(); if(a.top<b.top+8||a.bottom>b.bottom-8)pn.scrollTop+=a.top-b.top-(pn.clientHeight-a.height)/2; unshift();},320)});
+/* Le navigateur fait parfois défiler la page entière pour montrer un champ, même si elle ne doit jamais bouger : on la remet en place. */
+function unshift(){[document.scrollingElement,document.body,document.querySelector('.app'),$('view')].forEach(function(e){ if(e&&(e.scrollTop||e.scrollLeft)){e.scrollTop=0; e.scrollLeft=0} }); if(window.scrollY||window.scrollX)window.scrollTo(0,0)}
+addEventListener('scroll',unshift,true);
 render(); later();
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').then(null,function(){})}catch(e){}}
 })();

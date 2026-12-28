@@ -2,7 +2,7 @@
 // Usage : node tests/cent.js [nombre d'utilisateurs] [gestes par utilisateur] [première graine]
 // Un défaut se rejoue avec sa graine : node tests/cent.js 1 60 <graine>
 const {chromium}=require('playwright');
-const N=+process.argv[2]||100, STEPS=+process.argv[3]||45, SEED0=+process.argv[4]||1, PAR=4;
+const N=+process.argv[2]||100, STEPS=+process.argv[3]||45, SEED0=+process.argv[4]||1, PAR=6;
 const POS=[['fermé portrait',461,678],['fermé paysage',678,461],['ouvert paysage',951,669],['ouvert portrait',669,869]];
 const PROFILS=['cuisine en suivant les étapes','saisit et corrige des recettes','cherche et feuillette','change de position sans arrêt','touche à tout très vite','recalcule les quantités','fouille les outils et les réglages'];
 const MOTS=['farine','œuf','crème brûlée','PÂTE','  ','xyz introuvable','<b>gras</b>','"guillemets"',"l'huile",'🍞','a','sel poivre beurre farine eau levure sucre','%','é','veau  '];
@@ -19,6 +19,8 @@ const CHECK=()=>{const o=[], de=document.documentElement, v=document.getElementB
  const bs=[...rail.querySelectorAll('button')].filter(vis); if(!bs.length)o.push('barre d\u2019outils vide'); if(bs.length>5)o.push('plus de cinq boutons dans la barre');
  bs.forEach(b=>{const r=b.getBoundingClientRect(); if(r.height<43.5||r.width<43.5)o.push('bouton de la barre trop petit : '+b.getAttribute('aria-label')); if(r.right>innerWidth+1||r.bottom>innerHeight+1||r.left<-1||r.top<-1)o.push('bouton de la barre hors de l\u2019écran : '+b.getAttribute('aria-label'))});
  [...v.querySelectorAll('button,input,select,textarea,a')].filter(vis).forEach(e=>{const r=e.getBoundingClientRect(); if(r.height<43.5&&r.bottom>0&&r.top<innerHeight)o.push('cible trop basse ('+Math.round(r.height)+') : '+((e.innerText||e.getAttribute('aria-label')||e.id||e.className)+'').trim().slice(0,30))});
+ const app=document.querySelector('.app'); if(app.scrollTop||app.scrollLeft||v.scrollTop||v.scrollLeft||document.scrollingElement.scrollTop||scrollY||scrollX)o.push('la page entière a glissé de sa place');
+ [...v.querySelectorAll('.pane')].forEach(p=>{const tf=getComputedStyle(p).transform; if(tf&&tf!=='none'&&tf!=='matrix(1, 0, 0, 1, 0, 0)')o.push('une feuille est restée de travers')});
  if(!nav.hidden&&document.getElementById('navbg').hidden)o.push('sommaire ouvert sans son fond');
  [...v.querySelectorAll('.pane')].forEach(p=>{const r=p.getBoundingClientRect(); if(r.right>innerWidth+1)o.push('volet hors de l\u2019écran'); if(r.height<60&&vis(p))o.push('volet écrasé ('+Math.round(r.height)+' de haut)')});
  // les boutons de la barre ne recouvrent pas le contenu
@@ -26,12 +28,14 @@ const CHECK=()=>{const o=[], de=document.documentElement, v=document.getElementB
  let S=null,R=null; try{S=JSON.parse(localStorage.getItem('ldc-app-v1')); R=JSON.parse(localStorage.getItem('ldc-recettes-v1'))}catch(e){o.push('données illisibles')}
  if(S){ if(!['home','rec','tech','edit'].includes(S.scr))o.push('écran inconnu : '+S.scr); if(R){ if(!Array.isArray(R)||!R.length)o.push('carnet vide'); else{ R.forEach(r=>{ if(!r.id||typeof r.name!=='string'||!r.name.trim()||!Array.isArray(r.groups)||!Array.isArray(r.steps)||!(r.base>0)||!(r.cat>=0&&r.cat<=5))o.push('recette mal formée : '+JSON.stringify(r).slice(0,80))}); const ids=R.map(r=>r.id); if(new Set(ids).size!==ids.length)o.push('deux recettes avec le même identifiant'); if(S.scr==='rec'&&!ids.includes(S.rid))o.push('fiche ouverte sur une recette disparue'); } } }
  return {o:[...new Set(o)],scr:S&&S.scr,n:R?R.length:-1}};
-(async()=>{const b=await chromium.launch({args:['--no-proxy-server']}); const found=new Map(); let done=0;
+(async()=>{const b=await chromium.launch({args:['--no-proxy-server']});
+ // Un vrai petit serveur, comme en ligne : ouvrir le fichier directement fait parfois perdre les données au rechargement dans le navigateur de test.
+ const http=require('http'), fs=require('fs'), path=require('path'); const srv=http.createServer((q,r)=>{let f=q.url.split('?')[0]; if(f==='/')f='/index.html'; const p=path.join(process.cwd(),f); if(!fs.existsSync(p)){r.writeHead(404); return r.end()} r.writeHead(200,{'content-type':f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')?'text/javascript':f.endsWith('.png')?'image/png':'application/json'}); r.end(fs.readFileSync(p))}); await new Promise(ok=>srv.listen(0,'127.0.0.1',ok)); const BASE='http://127.0.0.1:'+srv.address().port+'/'; const found=new Map(); let done=0;
  const note=(type,seed,pos,profil,trail)=>{const k=type.replace(/\d+/g,'#').slice(0,90); if(!found.has(k))found.set(k,{n:0,ex:type,seed,pos,profil,trail:trail.slice(-6)}); found.get(k).n++};
  async function user(seed){const r=rng(seed*7919+13), pick=a=>a[Math.floor(r()*a.length)], profil=PROFILS[seed%PROFILS.length]; let pos=POS[Math.floor(r()*POS.length)]; const trail=[];
   const ctx=await b.newContext({viewport:{width:pos[1],height:pos[2]},hasTouch:true,acceptDownloads:true}); const pg=await ctx.newPage(); const errs=[];
   pg.on('pageerror',e=>errs.push(String(e).split('\n')[0])); pg.on('console',m=>{if(m.type()==='error')errs.push('console : '+m.text().slice(0,120))});
-  const q=r()<.15?'?normal=1':''; await pg.goto('file://'+process.cwd()+'/index.html'+q); await pg.waitForTimeout(250);
+  const q=r()<.15?'?normal=1':''; await pg.goto(BASE+q); await pg.waitForTimeout(250);
   const w={clic:5,retour:1,glisse:1,tape:1,position:.4,recharge:.25,menu:.6};
   if(profil.startsWith('cuisine'))Object.assign(w,{clic:7,glisse:2}); if(profil.startsWith('saisit'))Object.assign(w,{tape:5}); if(profil.startsWith('cherche'))Object.assign(w,{tape:2,menu:2,glisse:2});
   if(profil.startsWith('change'))Object.assign(w,{position:3,recharge:1}); if(profil.startsWith('touche'))Object.assign(w,{clic:10}); if(profil.startsWith('recalcule'))Object.assign(w,{tape:3}); if(profil.startsWith('fouille'))Object.assign(w,{menu:3});
@@ -39,7 +43,7 @@ const CHECK=()=>{const o=[], de=document.documentElement, v=document.getElementB
   for(let i=0;i<STEPS;i++){ let x=r()*tot, act=keys[0]; for(const k of keys){ if((x-=w[k])<=0){act=k;break} } let what=act;
    try{
     if(act==='clic'){ const els=await pg.$$('#view button:not([disabled]), #view a.row, #view label.btn, #nav:not([hidden]) button, #rail button:not([disabled]), #alarm:not([hidden]) button, #navbg:not([hidden])'); const vis=[]; for(const e of els){ if(await e.isVisible())vis.push(e) }
-     if(vis.length){const e=pick(vis); what='touche « '+((await e.evaluate(n=>(n.getAttribute('aria-label')||n.innerText||n.id||n.className||'').trim().replace(/\s+/g,' ').slice(0,28))))+' »'; const href=await e.getAttribute('href'); if(href&&href.indexOf('outils/')===0){what+=' (lien non suivi)'} else if(await e.evaluate(n=>n.tagName==='LABEL')){what+=' (choix de fichier non suivi)'} else await e.click({timeout:1500,force:r()<.1}).catch(()=>{}) } }
+     if(vis.length){const e=pick(vis); what='touche « '+((await e.evaluate(n=>(n.getAttribute('aria-label')||n.innerText||n.id||n.className||'').trim().replace(/\s+/g,' ').slice(0,28))))+' »'; const href=await e.getAttribute('href'); if(href){what+=' (lien non suivi)'} else if(await e.evaluate(n=>n.tagName==='LABEL')){what+=' (choix de fichier non suivi)'} else await e.click({timeout:1500,force:r()<.1}).catch(()=>{}) } }
     else if(act==='retour'){ what='retour'; await pg.click('#r-prev',{timeout:800}).catch(()=>{}) }
     else if(act==='menu'){ what='sommaire'; await pg.click('#r-menu',{timeout:800}).catch(()=>{}); await pg.waitForTimeout(120); const cs=await pg.$$('#nav:not([hidden]) button'); if(cs.length&&r()<.8){const c=pick(cs); what+=' → '+(await c.innerText()).replace(/\s+/g,' ').slice(0,24); await c.click({timeout:1500}).catch(()=>{})} }
     else if(act==='glisse'){ const vb=await pg.locator('#view').boundingBox(); if(vb){const y=vb.y+40+r()*(vb.height-80), d=(r()<.5?-1:1)*(40+r()*220), x0=vb.x+vb.width/2-d/2; what='glisse de '+Math.round(d); await pg.mouse.move(x0,y); await pg.mouse.down(); for(let k=1;k<=6;k++)await pg.mouse.move(x0+d*k/6,y+(r()-.5)*10); if(r()<.85)await pg.mouse.up(); else {await pg.mouse.move(x0,y+200); await pg.mouse.up(); what+=' puis part en travers'} } }
@@ -62,7 +66,7 @@ const CHECK=()=>{const o=[], de=document.documentElement, v=document.getElementB
   await ctx.close(); done++; if(done%10===0)console.log(done+' utilisateurs passés, '+found.size+' sortes de défauts');
  }
  const seeds=Array.from({length:N},(_,i)=>SEED0+i); await Promise.all(Array.from({length:PAR},async()=>{ while(seeds.length){const sd=seeds.shift(); try{await user(sd)}catch(e){note('l\u2019outil de test a calé : '+String(e).split('\n')[0].slice(0,110),sd,'','',[]); done++} } }));
- await b.close();
+ await b.close(); srv.close();
  const L=[...found.values()].sort((a,c)=>c.n-a.n);
  console.log('\n'+N+' utilisateurs, '+STEPS+' gestes chacun, soit '+N*STEPS+' gestes.'); if(!L.length){console.log('Aucun défaut trouvé.'); return}
  console.log(L.length+' sortes de défauts :\n'); for(const f of L)console.log('× '+f.n+'  '+f.ex+'\n     utilisateur '+f.seed+' ('+f.profil+', '+f.pos+')\n     derniers gestes : '+f.trail.join(' → ')+'\n');

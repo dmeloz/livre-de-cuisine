@@ -1,14 +1,17 @@
 // Parcours de l'app dans les positions du Duo. Usage : node tests/app.js <dossier de captures>
 const {chromium}=require('playwright'); const fs=require('fs');
 const OUT=process.argv[2]||'.';
-(async()=>{const b=await chromium.launch({args:['--no-proxy-server']}); let bad=0; const F=m=>{bad++;console.log('ÉCHEC',m)};
+(async()=>{const b=await chromium.launch({args:['--no-proxy-server']});
+// Un vrai petit serveur, comme en ligne : ouvrir le fichier directement fait parfois perdre les données au rechargement dans le navigateur de test.
+const http=require('http'), fsx=require('fs'), pathx=require('path'); const srv=http.createServer((q,r)=>{let f=q.url.split('?')[0]; if(f==='/')f='/index.html'; const p=pathx.join(process.cwd(),f); if(!fsx.existsSync(p)){r.writeHead(404); return r.end()} r.writeHead(200,{'content-type':f.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream'}); r.end(fsx.readFileSync(p))}); await new Promise(ok=>srv.listen(0,'127.0.0.1',ok)); const BASE='http://127.0.0.1:'+srv.address().port;
+ let bad=0; const F=m=>{bad++;console.log('ÉCHEC',m)};
 const st=pg=>pg.evaluate(()=>JSON.parse(localStorage.getItem('ldc-app-v1')));
 const R=pg=>pg.evaluate(()=>JSON.parse(localStorage.getItem('ldc-recettes-v1')||'null'));
 const CASES=[['fp',461,678,''],['fl',678,461,''],['fl-etape',678,461,'fl=etape'],['op',951,669,''],['ov-feuille',669,869,''],['ov-pose',669,869,'ov=pose']];
 for(const [name,w,h,q] of CASES){
  console.log('—',name);
  const ctx=await b.newContext({viewport:{width:w,height:h},hasTouch:true,acceptDownloads:true}); const pg=await ctx.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push(String(e)));
- await pg.goto('file://'+process.cwd()+'/index.html?'+q); await pg.waitForTimeout(400);
+ await pg.goto(BASE+'/index.html?'+q); await pg.waitForTimeout(400);
  const lay=()=>pg.evaluate(()=>document.getElementById('view').className);
  if(w===678&&(await pg.locator('#view .pane').count())!==1)F(name+' accueil en deux parties');
  if(await pg.locator('.signet').count())F(name+' « reprendre » sans recette ouverte');
@@ -92,19 +95,19 @@ for(const [name,w,h,q] of CASES){
  // rechargement : tout est gardé
  await pg.reload(); await pg.waitForTimeout(400); if((await R(pg)).length!==6||!(await st(pg)).fav[n.id])F(name+' données perdues au rechargement');
  if(errs.length)F(name+' '+errs.join(';')); await ctx.close();}
-for(const [name,w,h,q] of CASES.filter(c=>c[0]!=='fl-etape')){const pg=await b.newPage({viewport:{width:w,height:h}}); await pg.goto('file://'+process.cwd()+'/index.html?'+q); await pg.waitForTimeout(300); await pg.screenshot({path:`${OUT}/a-${name}-accueil.png`}); await pg.close();}
+for(const [name,w,h,q] of CASES.filter(c=>c[0]!=='fl-etape')){const pg=await b.newPage({viewport:{width:w,height:h}}); await pg.goto(BASE+'/index.html?'+q); await pg.waitForTimeout(300); await pg.screenshot({path:`${OUT}/a-${name}-accueil.png`}); await pg.close();}
 // pages techniques ajoutées : bases, portions, conversions
 {const pg=await b.newPage({viewport:{width:669,height:869}}); const errs=[]; pg.on('pageerror',e=>errs.push(String(e)));
- for(const k of ['bases','portions','conversions']){ await pg.goto('file://'+process.cwd()+'/index.html?scr=home'); await pg.waitForTimeout(300); await pg.locator('.tool[data-tid="'+k+'"]').first().click(); await pg.waitForTimeout(400); if(!(await pg.locator('#view table').count()))F('page '+k); await pg.screenshot({path:`${OUT}/a-tech-${k}.png`}); }
+ for(const k of ['bases','portions','conversions']){ await pg.goto(BASE+'/index.html?scr=home'); await pg.waitForTimeout(300); await pg.locator('.tool[data-tid="'+k+'"]').first().click(); await pg.waitForTimeout(400); if(!(await pg.locator('#view table').count()))F('page '+k); await pg.screenshot({path:`${OUT}/a-tech-${k}.png`}); }
  await pg.fill('#cv','1,5'); await pg.selectOption('#cu','kg'); await pg.waitForTimeout(200); let o=await pg.locator('#cvo').innerText(); if(!o.includes('1500 g')||!o.includes('52,91 oz'))F('conversion de poids : '+o);
  await pg.selectOption('#cu','°C'); await pg.fill('#cv','180'); await pg.waitForTimeout(200); o=await pg.locator('#cvo').innerText(); if(!o.includes('356 °F'))F('conversion de température : '+o);
  if(errs.length)F('pages techniques '+errs.join(';')); await pg.close();}
 // affichage normal : barre en bas, en deux groupes, rien au milieu, contenu au-dessus
 for(const [name,w,h] of [['fp',461,678],['fl',678,461],['op',951,669],['ov',669,869]]){const pg=await b.newPage({viewport:{width:w,height:h}}); const errs=[]; pg.on('pageerror',e=>errs.push(String(e)));
- await pg.goto('file://'+process.cwd()+'/index.html?normal=1&scr=rec'); await pg.waitForTimeout(500);
+ await pg.goto(BASE+'/index.html?normal=1&scr=rec'); await pg.waitForTimeout(500);
  const r=await pg.evaluate(()=>{const rl=document.getElementById('rail').getBoundingClientRect(), bs=[...document.querySelectorAll('#rail button')].map(e=>e.getBoundingClientRect()), ps=[...document.querySelectorAll('#view .pane')].map(e=>e.getBoundingClientRect());
   return {bas:rl.bottom>=innerHeight-1&&rl.top>innerHeight-110, large:rl.width>=innerWidth-1, milieu:bs.some(q=>q.left<innerWidth/2+36&&q.right>innerWidth/2-36), sous:ps.some(q=>q.bottom>rl.top+1), petit:bs.some(q=>q.height<44), deb:document.documentElement.scrollWidth>innerWidth+1}});
  if(!r.bas||!r.large||r.milieu||r.sous||r.petit||r.deb)F('affichage normal '+name+' '+JSON.stringify(r));
  await pg.click('#r-menu'); await pg.waitForTimeout(350); if(await pg.evaluate(()=>{const n=document.getElementById('nav').getBoundingClientRect(), rl=document.getElementById('rail').getBoundingClientRect(); return n.bottom>rl.top+1}))F('affichage normal '+name+' : sommaire sur la barre');
  await pg.screenshot({path:`${OUT}/a-normal-${name}.png`}); if(errs.length)F('affichage normal '+name+' '+errs.join(';')); await pg.close();}
-await b.close(); console.log(bad?bad+' échecs':'Parcours : tout est bon');})();
+await b.close(); srv.close(); console.log(bad?bad+' échecs':'Parcours : tout est bon');})();

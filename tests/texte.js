@@ -2,10 +2,13 @@
 const {chromium}=require('playwright');
 const CASES=[['fp',461,678,''],['fl',678,461,''],['fl-etape',678,461,'fl=etape'],['op',951,669,''],['ov',669,869,''],['ov-pose',669,869,'ov=pose']];
 const SCREENS=['scr=home','scr=home&p=1','scr=rec','scr=rec&p=1','scr=rec&p=3','scr=rec&rid=blanquette','scr=rec&rid=poulet&p=1','scr=tech&tid=saisons','scr=tech&tid=cuissons','scr=tech&tid=decoupes','scr=tech&tid=decoupes&p=1','scr=tech&tid=reglages','scr=tech&tid=reglages&p=1','scr=edit','scr=tech&tid=bases','scr=tech&tid=bases&p=1','scr=tech&tid=portions','scr=tech&tid=portions&p=1','scr=tech&tid=conversions','scr=tech&tid=conversions&p=1','scr=rec&normal=1','scr=home&normal=1','scr=rec&rid=focaccia&p=5'];
-(async()=>{const b=await chromium.launch({args:['--no-proxy-server']}); let bad=0;
+(async()=>{const b=await chromium.launch({args:['--no-proxy-server']});
+// Un vrai petit serveur, comme en ligne : ouvrir le fichier directement fait parfois perdre les données au rechargement dans le navigateur de test.
+const http=require('http'), fsx=require('fs'), pathx=require('path'); const srv=http.createServer((q,r)=>{let f=q.url.split('?')[0]; if(f==='/')f='/index.html'; const p=pathx.join(process.cwd(),f); if(!fsx.existsSync(p)){r.writeHead(404); return r.end()} r.writeHead(200,{'content-type':f.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream'}); r.end(fsx.readFileSync(p))}); await new Promise(ok=>srv.listen(0,'127.0.0.1',ok)); const BASE='http://127.0.0.1:'+srv.address().port;
+ let bad=0;
 for(const [name,w,h,q] of CASES)for(const sc of SCREENS)for(const y of [2,8]){
  const pg=await b.newPage({viewport:{width:w,height:h}});
- await pg.goto('file://'+process.cwd()+'/index.html?'+sc+'&'+q); await pg.evaluate(y=>{const s=JSON.parse(localStorage.getItem('ldc-app-v1')||'{}'); s.y={focaccia:y,blanquette:24,poulet:30}; localStorage.setItem('ldc-app-v1',JSON.stringify(s))},y); await pg.reload(); await pg.addStyleTag({content:'#view *{letter-spacing:.06em!important}'}); await pg.waitForTimeout(700);
+ await pg.goto(BASE+'/index.html?'+sc+'&'+q); await pg.evaluate(y=>{const s=JSON.parse(localStorage.getItem('ldc-app-v1')||'{}'); s.y={focaccia:y,blanquette:24,poulet:30}; localStorage.setItem('ldc-app-v1',JSON.stringify(s))},y); await pg.reload(); await pg.addStyleTag({content:'#view *{letter-spacing:.06em!important}'}); await pg.waitForTimeout(700);
  const out=await pg.evaluate(()=>{const R=[], vis=e=>{const r=e.getBoundingClientRect(); return r.width>0&&r.height>0};
   const txt=e=>(e.innerText||'').trim().replace(/\s+/g,' ').slice(0,40);
   // 1. un texte ne dépasse pas la case qui le contient
@@ -24,4 +27,4 @@ for(const [name,w,h,q] of CASES)for(const sc of SCREENS)for(const y of [2,8]){
   return [...new Set(R)]});
  if(out.length){bad+=out.length; console.log(name,sc,'×'+y,'\n  '+out.slice(0,8).join('\n  '));}
  await pg.close();}
-await b.close(); console.log(bad?bad+' défauts de texte':'Texte : tout tient dans sa case');})();
+await b.close(); srv.close(); console.log(bad?bad+' défauts de texte':'Texte : tout tient dans sa case');})();

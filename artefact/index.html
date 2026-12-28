@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" id="vp" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+/* iPhone Duo plié : la page va sous la colonne de l'heure (skill iphone-duo-sidebar-by-d, repris tel quel). */
+(function(){
+  var DEF='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover', W=0, S0=0, MODE='';
+  function vp(){return document.getElementById('vp')}
+  function de(){return document.documentElement}
+  function reset(){W=0; MODE=''; de().classList.remove('duowide'); vp().setAttribute('content',DEF);}
+  function check(){
+    var sw=Math.min(screen.width,screen.height), iw=innerWidth, ih=innerHeight;
+    if(W){ if(ih<iw||sw!==S0){reset(); setTimeout(check,250);} return; }
+    var ios=/iP(hone|od)/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
+    var sc=(window.visualViewport&&visualViewport.scale)||1, viewW=Math.round(iw*sc), strip=0;
+    if(ios&&ih>iw&&iw-viewW>=50&&iw-viewW<=120){ strip=iw-viewW; W=iw; MODE='shrink'; }
+    else if(ios&&ih>iw&&iw>=460&&iw<=472&&Math.abs(sw-iw)<=2){ strip=84; W=iw; MODE='shrink'; }
+    else if(ih>iw&&iw>=360&&iw<=400&&sw-iw>=50&&sw-iw<=120){ strip=sw-iw; W=sw; MODE='narrow'; }
+    else if(ios&&ih>iw&&iw>=380&&iw<=384){ strip=84; W=iw+84; MODE='narrow'; }
+    if(!W)return;
+    S0=sw;
+    vp().setAttribute('content',MODE==='shrink'
+      ?'width='+W+', initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'
+      :'width='+W+', user-scalable=no, viewport-fit=cover');
+    de().classList.add('duowide'); de().style.setProperty('--strip',strip+'px');
+  }
+  check();
+  addEventListener('load',function(){ if(!W)check(); });
+  addEventListener('resize',function(){clearTimeout(window.__dwT); window.__dwT=setTimeout(check,150);});
+})();
+</script>
+<title>Livre de cuisine · Prototype</title>
+<meta name="claude:search" content="Prototype interactif d'un livre de recettes pour téléphone pliable, en français. On ouvre la fiche d'une focaccia, on change le nombre de personnes, on coche les étapes, on lance un minuteur et on passe d'un style visuel à l'autre : carnet clair, passe sombre ou planche technique. La mise en page change selon que l'écran est étroit, large ou en double page.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recettes proto">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+/* ===== Trois directions, clair et sombre ===== */
+:root{color-scheme:light dark}
+html[data-t=carnet]{--bg:#fbf9f4;--tx:#1f1b16;--mu:#6f665b;--ln:#e4ddd0;--card:#fff;--acc:#b5122b;--acc-tx:#fff;--soft:#f3ece0;--fh:ui-serif,"New York","Iowan Old Style",Georgia,serif;--rad:16px;--hw:600;--num:ui-serif,"New York",Georgia,serif;--up:none}
+html[data-t=passe]{--bg:#0b0c0d;--tx:#f4f2ec;--mu:#a09b90;--ln:#2a2b2c;--card:#17181a;--acc:#ffb020;--acc-tx:#1a1200;--soft:#1d1e20;--fh:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--rad:10px;--hw:800;--num:ui-monospace,"SF Mono",Menlo,monospace;--up:uppercase}
+html[data-t=planche]{--bg:#fff;--tx:#10151a;--mu:#55606b;--ln:#10151a;--card:#fff;--acc:#0b57d0;--acc-tx:#fff;--soft:#eef3fb;--fh:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--rad:2px;--hw:650;--num:ui-monospace,"SF Mono",Menlo,monospace;--up:none}
+@media (prefers-color-scheme:dark){
+ html[data-t=carnet]{--bg:#1a1613;--tx:#f3ece2;--mu:#b3a898;--ln:#3a322a;--card:#231e19;--acc:#ff8088;--acc-tx:#2a0006;--soft:#2a231d}
+ html[data-t=passe]{--bg:#000;--card:#131416}
+ html[data-t=planche]{--bg:#0d1014;--tx:#e9eef3;--mu:#98a4b0;--ln:#e9eef3;--card:#0d1014;--acc:#8ab4ff;--acc-tx:#001a44;--soft:#16202d}
+}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;overflow:hidden;touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{margin:0;position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;background:var(--bg);color:var(--tx);font:17px/1.35 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text;font:inherit;color:inherit}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-align:inherit}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:13px;font-weight:600;color:var(--mu);letter-spacing:.04em;text-transform:uppercase}
+.h1{font-family:var(--fh);font-weight:var(--hw);font-size:30px;line-height:1.05;letter-spacing:-.02em;text-transform:var(--up)}
+html[data-t=planche] .h1{font-size:25px;letter-spacing:0;border-bottom:1.5px solid var(--ln);padding-bottom:8px}
+.mu{color:var(--mu)}
+
+/* ===== Cadre : zone de contenu et colonne d'actions ===== */
+.app{position:absolute;top:0;left:0;right:0;bottom:0;--pr:max(72px,env(safe-area-inset-right));
+  padding:max(16px,env(safe-area-inset-top)) calc(var(--pr) + 16px) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.view{height:100%;display:flex;flex-direction:column;gap:12px}
+.pane{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.rail{position:fixed;top:0;right:0;bottom:0;z-index:20;width:max(72px,env(safe-area-inset-right));
+  padding:max(16px,env(safe-area-inset-top)) clamp(0px,calc(env(safe-area-inset-right) - 72px),12px) max(16px,env(safe-area-inset-bottom)) 0;
+  display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+.rail .g{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.ri{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center}
+.ri .ic{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .12s,background-color .12s}
+.ri:active .ic{transform:scale(.94);background:var(--soft)}
+.ri.pr .ic{background:var(--acc);color:var(--acc-tx)}
+.ri svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ri .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ri:disabled{opacity:.3}
+html[data-t=planche] .ri .ic{border-radius:2px;border:1.5px solid var(--ln)}
+html[data-t=planche] .ri.pr .ic{border-color:var(--acc)}
+.rail .sp{height:8px}
+
+/* Fermé, portrait : colonne de l'heure. 230 points laissés à l'heure, la caméra et l'île dynamique agrandie (à mesurer). */
+@media (max-width:599.98px) and (orientation:portrait){
+  .app{--pr:env(safe-area-inset-right)}
+  html.duowide .app{--pr:var(--strip,84px)}
+  .rail{width:calc(48px + env(safe-area-inset-right));padding-right:env(safe-area-inset-right)}
+  html.duowide .rail{width:var(--strip,84px);padding:var(--rail-top,230px) 12px calc(10px + env(safe-area-inset-bottom)) 0}
+}
+/* Fermé, paysage : colonne du côté de la caméra. */
+@media (orientation:landscape) and (max-height:480px){
+  .app{--pr:max(56px,env(safe-area-inset-right));padding-left:max(20px,env(safe-area-inset-left))}
+  .rail{width:max(56px,env(safe-area-inset-right));padding:max(10px,env(safe-area-inset-top)) 12px max(var(--rail-top,90px),calc(8px + env(safe-area-inset-bottom))) 0}
+  html.rail-left .rail{left:0;right:auto;width:max(56px,env(safe-area-inset-left));padding:var(--rail-top,90px) 0 calc(8px + env(safe-area-inset-bottom)) 12px}
+  html.rail-left .app{padding-left:calc(max(56px,env(safe-area-inset-left)) + 16px);padding-right:max(20px,env(safe-area-inset-right))}
+  .ri{min-height:50px}.rail .g{gap:2px}
+}
+/* Ouvert, paysage : l'heure est dans la colonne de droite. */
+@media (min-width:800px) and (orientation:landscape){
+  .app{padding-left:max(28px,env(safe-area-inset-left))}
+  html.clock-side .rail{padding-top:var(--rail-top,230px)}
+}
+
+/* ===== Composants ===== */
+.card{background:var(--card);border:1px solid var(--ln);border-radius:var(--rad);padding:14px}
+html[data-t=planche] .card{border-width:1.5px}
+.signet{display:flex;gap:12px;align-items:center;width:100%;min-height:76px}
+html[data-t=carnet] .signet{border-left:6px solid var(--acc)}
+html[data-t=passe] .signet{background:var(--acc);color:var(--acc-tx);border-color:var(--acc)}
+html[data-t=passe] .signet .eyebrow,html[data-t=passe] .signet .mu,html[data-t=passe] .signet .tm{color:var(--acc-tx)}
+.signet b{display:block;font-size:19px;line-height:1.15}
+.signet small{font-size:14px}
+.signet .tm{margin-left:auto;font-family:var(--num);font-weight:700;font-size:28px;color:var(--acc);font-variant-numeric:tabular-nums}
+.cat{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;border-top:1px solid var(--ln);font-weight:600;font-size:18px;text-transform:var(--up)}
+.cat .dot{width:12px;height:36px;border-radius:3px;flex:none;background:var(--c)}
+html[data-t=passe] .cat .dot{width:4px}
+html[data-t=planche] .cat .dot{width:22px;height:22px;border-radius:0;background:none;border:1.5px solid var(--ln)}
+.cat .n{margin-left:auto;font-family:var(--num);color:var(--mu);font-weight:500}
+.cat[aria-current=true]{color:var(--acc)}
+.rec{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;border-top:1px solid var(--ln)}
+.rec b{font-size:19px;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--up)}
+.rec small{display:block;color:var(--mu);font-size:14px}
+.rec .star{margin-left:auto;color:var(--acc);font-size:20px}
+.empty{color:var(--mu);font-size:15px;border:1.5px dashed var(--ln);border-radius:var(--rad);padding:14px}
+.facts{display:grid;grid-template-columns:1fr 1fr}
+.facts>div{border-top:1px solid var(--ln);padding:9px 8px 9px 0}
+.facts small{display:block;font-size:13px;color:var(--mu)}
+.facts b{font-family:var(--num);font-size:20px;font-weight:700;line-height:1.2}
+.dots{display:flex;gap:5px;padding:5px 0}.dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--acc)}.dots .on{background:var(--acc)}
+.seg{display:flex;gap:6px}
+.seg button{min-width:52px;height:52px;border-radius:26px;border:1.5px solid var(--ln);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--num)}
+.seg [aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-tx)}
+html[data-t=planche] .seg button,html[data-t=passe] .seg button{border-radius:var(--rad)}
+.plan svg{display:block;width:200px;height:auto}
+.plan text{font:600 11px var(--num);fill:currentColor}
+.ing h2{margin:0 0 2px;font-size:13px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.ing ul{margin-bottom:10px}
+.ing li{display:flex;gap:8px;align-items:baseline;border-top:1px solid var(--ln);padding:8px 0}
+.ing li b{margin-left:auto;font-family:var(--num);font-weight:700;white-space:nowrap}
+.ing li i{font-style:normal;font-family:var(--num);color:var(--mu);font-size:13px;width:46px;text-align:right;flex:none}
+html[data-t=carnet] .ing li i{display:none}
+.st{display:grid;grid-template-columns:54px 1fr 44px;gap:8px;align-items:start;width:100%;border-top:1px solid var(--ln);padding:8px 0}
+.st time{font-family:var(--num);font-weight:700;color:var(--acc);font-size:15px;padding-top:2px}
+.st b{display:block;font-size:17px;line-height:1.2}
+.st small{display:block;color:var(--mu);font-size:14px;line-height:1.3;margin-top:2px}
+.st .ck{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.st .ck::before{content:"";width:24px;height:24px;border-radius:50%;border:1.5px solid var(--mu)}
+html[data-t=planche] .st .ck::before{border-radius:0}
+.st.done b{text-decoration:line-through;color:var(--mu)}
+.st.done .ck::before{background:var(--mu)}
+.st.cur{background:var(--soft);padding:10px;border-radius:var(--rad);border-top-color:transparent}
+.chip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:44px;padding:0 14px;border-radius:22px;background:var(--acc);color:var(--acc-tx);font:700 16px var(--num)}
+html[data-t=planche] .chip,html[data-t=passe] .chip{border-radius:var(--rad)}
+.meal{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.meal input{height:44px;border:1.5px solid var(--ln);border-radius:var(--rad);background:var(--card);padding:0 10px;font-family:var(--num);font-weight:700}
+.pager{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:auto;padding-top:6px}
+.pager i{width:26px;height:5px;border-radius:3px;background:var(--ln)}.pager .on{background:var(--acc)}
+.pager span{font-size:13px;color:var(--mu);margin-left:8px}
+/* Étape en grand */
+.big{display:grid;grid-template-columns:1fr auto;gap:18px;height:100%}
+.big .l{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.big .stepn{font-family:var(--num);font-weight:700;color:var(--acc);font-size:18px}
+.big .t{font-family:var(--fh);font-weight:var(--hw);font-size:36px;line-height:1.02;letter-spacing:-.02em;text-transform:var(--up)}
+.big .d{font-size:19px;line-height:1.3;color:var(--mu)}
+.big .r{width:224px;border-radius:var(--rad);background:var(--card);border:1px solid var(--ln);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px}
+html[data-t=passe] .big .r{background:var(--acc);color:var(--acc-tx);border-color:var(--acc)}
+.big .clock{font-family:var(--num);font-weight:800;font-size:60px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.big .sub{font-size:15px;font-weight:600}
+.bigbtn{min-height:56px;padding:0 22px;border-radius:28px;background:var(--tx);color:var(--bg);font-weight:700;display:flex;align-items:center;justify-content:center}
+html[data-t=passe] .bigbtn{background:var(--acc-tx);color:var(--acc);border-radius:var(--rad)}
+html[data-t=planche] .bigbtn{border-radius:var(--rad);background:var(--acc);color:var(--acc-tx)}
+
+/* ===== Mises en page par position ===== */
+#paneBig{display:none}
+/* Fermé, portrait : une page à la fois */
+@media (max-width:599.98px) and (orientation:portrait){
+  [data-screen=fiche] .pane[data-page]{display:none;flex:1}
+  [data-screen=fiche][data-pg="0"] .pane[data-page="0"],[data-screen=fiche][data-pg="1"] .pane[data-page="1"],[data-screen=fiche][data-pg="2"] .pane[data-page="2"]{display:flex}
+  #homeR{display:none}
+}
+/* Fermé, paysage : l'étape en grand */
+@media (orientation:landscape) and (max-height:480px){
+  .view .left,.view .right,.view .pane,.view .pager{display:none!important}
+  #paneBig{display:block;height:100%}
+}
+/* Ouvert, paysage : double page, centrée sur le pli */
+@media (min-width:800px) and (orientation:landscape){
+  .view{display:grid;grid-template-columns:calc(50vw - 36px - max(28px,env(safe-area-inset-left))) minmax(0,1fr);column-gap:72px;grid-template-rows:minmax(0,1fr)}
+  .left,.right{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .pager{display:none}
+  [data-screen=fiche] .pane[data-page="0"] .facts,[data-screen=fiche] .pane[data-page="0"] .plan{display:none}
+}
+/* Ouvert, portrait : haut et bas, de part et d'autre du pli */
+@media (min-width:600px) and (orientation:portrait){
+  .view{display:block;position:relative}
+  .left{position:absolute;top:0;left:0;right:0;height:calc(var(--foldy,394px) - 36px - max(16px,env(safe-area-inset-top)));display:flex;flex-direction:column;gap:10px;overflow-y:auto;overscroll-behavior:contain}
+  .right{position:absolute;left:0;right:0;bottom:0;top:calc(var(--foldy,394px) + 36px - max(16px,env(safe-area-inset-top)));display:flex;flex-direction:column;gap:10px;overflow-y:auto;overscroll-behavior:contain}
+  .pager{display:none}
+  [data-screen=fiche] .pane[data-page="0"] .facts,[data-screen=fiche] .pane[data-page="0"] .plan{display:none}
+  [data-screen=fiche] .left .ing{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+}
+@media (max-width:599.98px) and (orientation:portrait){.left,.right{display:contents}}
+@media (min-width:600px) and (min-height:481px){.left .pane,.right .pane{overflow:visible;flex:none}}
+
+/* Alarme plein écran */
+#alarm{position:fixed;inset:0;z-index:80;background:var(--acc);color:var(--acc-tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px max(24px,env(safe-area-inset-right)) 24px 24px;text-align:center}
+#alarm b{font-family:var(--fh);font-size:34px;line-height:1.1;max-width:calc(50vw - 60px)}
+#alarm button{min-height:64px;padding:0 30px;border-radius:32px;background:var(--acc-tx);color:var(--acc);font-weight:800;font-size:19px}
+@media (max-width:799.98px),(orientation:portrait){#alarm b{max-width:none}}
+@media (min-width:600px) and (orientation:portrait){#alarm{justify-content:flex-start;padding-top:60px}}
+@media (min-width:800px) and (orientation:landscape){#alarm{align-items:flex-start;padding-left:60px;text-align:left}}
+.toast{position:fixed;z-index:60;top:calc(12px + env(safe-area-inset-top));left:16px;max-width:300px;padding:12px 16px;border-radius:14px;background:var(--tx);color:var(--bg);font-weight:600;font-size:15px;opacity:0;transform:translateY(-8px);transition:opacity .18s,transform .18s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app"><div class="view" id="view"></div></main>
+<nav class="rail" id="rail" aria-label="Actions"></nav>
+<div id="alarm" hidden role="alertdialog" aria-label="Minuteur terminé"><b id="alarmt"></b><button id="alarmok">Arrêter</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+'use strict';
+var KEY='ldc-proto-v1', $=function(i){return document.getElementById(i)};
+var S={t:'carnet',screen:'home',n:2,pg:0,meal:'19:00',done:{},tm:null,ser:0};
+try{var d=JSON.parse(localStorage.getItem(KEY)); if(d)for(var k in S)if(d[k]!=null)S[k]=d[k];}catch(e){}
+var q=new URLSearchParams(location.search); if(q.get('ecran'))S.screen=q.get('ecran'); if(q.get('t'))S.t=q.get('t'); if(q.get('pg'))S.pg=+q.get('pg');
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var TH=[['carnet','Carnet'],['passe','Passe'],['planche','Planche technique']];
+var CATS=[['Entrées','#c2571a',0],['Plats','#b5122b',0],['Accompagnements','#5d7a2a',0],['Desserts','#a04a86',0],['Pains et pâtes','#b0811a',1],['Sauces et fonds','#2f6f8f',0]];
+var I={home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',prev:'<path d="M14.5 5l-7 7 7 7"/>',next:'<path d="M9.5 5l7 7-7 7"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',style:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 12h8.5"/>',book:'<path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/>'};
+function ri(id,k,label,pr,dis){return '<button class="ri'+(pr?' pr':'')+'" id="'+id+'" aria-label="'+label+'"'+(dis?' disabled':'')+'><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24">'+I[k]+'</svg></span><span class="lb">'+label+'</span></button>'}
+
+/* Données de la fiche focaccia, reprises telles quelles (base : 2 personnes). */
+function f(x){return String(Math.round(x*10)/10).replace('.',',')}
+function g(x){return f(x*S.n/2)+'\u00a0g'}
+function cs(x){return f(x*S.n/2)+'\u00a0c.\u00a0à\u00a0s.'}
+var PL={2:'20 × 30 cm',4:'30 × 40 cm',6:'30 × 40 + 20 × 30',8:'2 × 30 × 40 cm'};
+function ings(){return [['Poolish, la veille',[['Farine',g(100),'40 %'],['Eau',g(100),'40 %'],['Levure sèche',g(.5),'0,2 %']]],
+ ['Pâte, le jour même',[['Farine',g(150),'60 %'],['Eau tiède',g(100),'40 %'],['Levure sèche',g(1.5),'0,6 %'],['Sel fin',g(5),'2 %'],['Huile d\u2019olive',cs(1),'']]],
+ ['Plaque et saumure',[['Huile, plaque',cs(1),''],['Huile, saumure',cs(1),''],['Eau, saumure',cs(1),''],['Sel fin, saumure','1 pincée',''],['Fleur de sel, romarin','à vue','']]]]}
+function steps(){return [
+ {t:'Mélanger la poolish',p:g(100)+' de farine, '+g(100)+' d\u2019eau, '+g(.5)+' de levure. Couvrir.',w:'La veille'},
+ {t:'Laisser démarrer, puis frigo',p:'Une heure à température ambiante, puis au froid toute la nuit.',w:'+ 1 h',m:60},
+ {t:'Monter la pâte',p:'Poolish, '+g(150)+' de farine, '+g(100)+' d\u2019eau tiède, '+g(1.5)+' de levure. Mélanger sans pétrir, laisser reposer.',b:225,m:20},
+ {t:'Ajouter le sel et l\u2019huile',p:g(5)+' de sel, '+cs(1)+' d\u2019huile. Incorporer jusqu\u2019à ce que la pâte reprenne.',b:195},
+ {t:'Trois séries de rabats',p:'Étirer, replier, tourner. Couvrir et attendre 30 minutes après chaque série.',b:190,m:30,rep:3},
+ {t:'Étaler sur la plaque huilée',p:'Du bout des doigts, sans chasser le gaz. Si la pâte se rétracte, attendre 10 minutes. Laisser pousser.',b:100,m:60},
+ {t:'Préchauffer le four',p:'230 °C, chaleur voûte et sole.',b:60},
+ {t:'Trouer et verser la saumure',p:'Doigts huilés, bien au fond. Émulsionner '+cs(1)+' d\u2019eau, '+cs(1)+' d\u2019huile et le sel, verser dans les trous. Fleur de sel, romarin.',b:35},
+ {t:'Cuire',p:'Jusqu\u2019à ce que le dessous soit bien doré.',b:30,m:20},
+ {t:'Débarrasser sur grille',p:'Dix minutes, pour garder le dessous croustillant.',b:10,m:10}]}
+function clock(b){var p=(S.meal||'19:00').split(':'),x=((+p[0]*60+ +p[1]-b)%1440+1440)%1440;return String(x/60|0).padStart(2,'0')+':'+String(x%60).padStart(2,'0')}
+function curStep(){var st=steps();for(var i=0;i<st.length;i++)if(!S.done[i])return i;return -1}
+function left(){return S.tm?Math.ceil((S.tm.end-Date.now())/1000):0}
+function mmss(r){r=Math.max(0,r);return (r/60|0)+':'+String(r%60).padStart(2,'0')}
+
+function homeHTML(){
+ var c=curStep(), st=steps();
+ var sig='<button class="card signet" data-go="fiche"><span><span class="eyebrow">Reprendre</span><b>Focaccia ligure</b><small class="mu">'+(c<0?'Recette terminée':'Étape '+(c+1)+' sur '+st.length+' · '+st[c].t)+'</small></span><span class="tm" id="sigtm">'+(S.tm?mmss(left()):'')+'</span></button>';
+ var cats=CATS.map(function(x,i){return '<button class="cat" style="--c:'+x[1]+'" data-cat="'+i+'"'+(i===4?' aria-current="true"':'')+'><span class="dot"></span>'+x[0]+'<span class="n">'+x[2]+'</span></button>'}).join('');
+ var rec='<button class="rec" data-go="fiche"><span><b>Focaccia ligure</b><small>Sur poolish, hydratation 80 % · 3 h 15 et une nuit</small></span><span class="star">★</span></button>';
+ return '<div class="left"><div><div class="eyebrow">'+new Date().toLocaleDateString('fr-CH',{weekday:'long',day:'numeric',month:'long'})+'</div><h1 class="h1">Livre de cuisine</h1></div>'+sig+'<div>'+cats+'</div></div>'+
+  '<div class="right" id="homeR"><div><div class="eyebrow">Onglet 5</div><div class="h1">Pains et pâtes</div></div>'+rec+'<p class="empty">Une seule recette pour l\u2019instant. Les autres catégories sont vides.</p></div>'+bigHTML(true);
+}
+function bigHTML(home){
+ var c=curStep(), st=steps(); if(c<0)return '<div id="paneBig"><div class="big"><div class="l"><div class="t">Focaccia terminée</div><div class="d">Bon appétit.</div></div><div class="r"><button class="bigbtn" data-act="reset">Recommencer</button></div></div></div>';
+ var s=st[c], run=S.tm&&S.tm.i===c;
+ return '<div id="paneBig"><div class="big"><div class="l"><span class="stepn">'+(home?'Focaccia ligure · ':'')+'Étape '+(c+1)+' sur '+st.length+' · '+(s.w||clock(s.b))+'</span><div class="t">'+s.t+'</div><div class="d">'+s.p+'</div></div>'+
+  '<div class="r">'+(s.rep?'<span class="sub">Série '+Math.min(S.ser+1,s.rep)+' sur '+s.rep+'</span>':'')+(s.m?'<span class="clock" data-clock>'+(run?mmss(left()):s.m+':00')+'</span><button class="bigbtn" data-act="timer">'+(run?'Arrêter':'Lancer '+s.m+' min')+'</button>':'')+'<button class="bigbtn" data-act="done">Étape faite</button></div></div></div>';
+}
+function ficheHTML(){
+ var st=steps(), c=curStep();
+ var head='<div><div class="eyebrow">Pains et pâtes</div><h1 class="h1">Focaccia ligure</h1><div class="mu">Sur poolish, hydratation 80 %</div></div>';
+ var seg='<div><div class="eyebrow" style="margin-bottom:6px">Personnes</div><div class="seg" role="group" aria-label="Personnes">'+[2,4,6,8].map(function(n){return '<button data-n="'+n+'" aria-pressed="'+(n===S.n)+'">'+n+'</button>'}).join('')+'</div></div>';
+ var facts='<div class="facts"><div><small>Difficulté</small><div class="dots" role="img" aria-label="2 sur 5"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div><div><small>Plaque</small><b>'+PL[S.n]+'</b></div><div><small>Le jour même</small><b>3 h 15</b></div><div><small>Cuisson, four</small><b>20 min · 230 °C</b></div></div>';
+ var plan='<div class="plan"><svg viewBox="0 0 210 150" role="img" aria-label="Plaque '+PL[S.n]+'"><rect x="24" y="14" width="162" height="108" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M24 136h162M24 131v10M186 131v10M10 14v108M5 14h10M5 122h10" stroke="currentColor" stroke-width="1" fill="none"/><text x="105" y="62" text-anchor="middle">'+f(250*S.n/2)+' g de farine</text><text x="105" y="78" text-anchor="middle">hydratation 80 %</text><text x="105" y="148" text-anchor="middle">'+PL[S.n]+'</text></svg></div>';
+ var ing='<div class="ing">'+ings().map(function(grp){return '<div><h2>'+grp[0]+'</h2><ul>'+grp[1].map(function(l){return '<li><span>'+l[0]+'</span><b>'+l[1]+'</b><i>'+l[2]+'</i></li>'}).join('')+'</ul></div>'}).join('')+'</div>';
+ var list=st.map(function(s,i){var cur=i===c, run=S.tm&&S.tm.i===i;
+  return '<div class="st'+(S.done[i]?' done':'')+(cur?' cur':'')+'"><time>'+(s.w||clock(s.b))+'</time><div><b>'+s.t+'</b><small>'+s.p+'</small>'+(cur&&s.m?'<button class="chip" data-act="timer">'+(s.rep?'Série '+Math.min(S.ser+1,s.rep)+' sur '+s.rep+' · ':'')+'<span data-clock>'+(run?mmss(left()):'lancer '+s.m+' min')+'</span></button>':'')+'</div><button class="ck" data-ck="'+i+'" aria-label="'+s.t+(S.done[i]?', faite':', à faire')+'"></button></div>'}).join('');
+ var pager='<div class="pager" aria-hidden="true">'+[0,1,2].map(function(i){return '<i class="'+(i===S.pg?'on':'')+'"></i>'}).join('')+'<span>'+['Fiche','Ingrédients','Préparation'][S.pg]+' · '+(S.pg+1)+' sur 3</span></div>';
+ return '<div class="left"><div class="pane" data-page="0">'+head+seg+facts+plan+'</div><div class="pane" data-page="1">'+ing+'</div></div>'+
+  '<div class="right"><div class="pane" data-page="2"><div class="meal"><label class="eyebrow" for="meal">On mange à</label><input type="time" id="meal" value="'+S.meal+'"></div><div>'+list+'</div></div></div>'+pager+bigHTML(false);
+}
+function railHTML(){
+ var c=curStep();
+ if(S.screen==='home')return '<div class="g">'+ri('r-home','home','Accueil')+'<span class="sp"></span>'+ri('r-open','book','Ouvrir la focaccia',1)+'</div><div class="g">'+ri('r-style','style','Changer de style')+'</div>';
+ return '<div class="g">'+ri('r-home','home','Accueil')+'<span class="sp"></span>'+ri('r-prev','prev','Page précédente',0,S.pg===0)+ri('r-done','check','Étape faite',1,c<0)+ri('r-next','next','Page suivante',0,S.pg===2)+'</div><div class="g">'+ri('r-style','style','Changer de style')+'</div>';
+}
+var keepScroll={};
+function render(){
+ document.documentElement.dataset.t=S.t;
+ var v=$('view'); [].forEach.call(v.querySelectorAll('.pane,.left,.right'),function(p,i){keepScroll[i]=p.scrollTop});
+ v.dataset.screen=S.screen; v.dataset.pg=S.pg;
+ v.innerHTML=S.screen==='home'?homeHTML():ficheHTML();
+ [].forEach.call(v.querySelectorAll('.pane,.left,.right'),function(p,i){if(keepScroll[i])p.scrollTop=keepScroll[i]});
+ $('rail').innerHTML=railHTML(); geometry(); wake();
+}
+var tt; function toast(m){var t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show')},2200);}
+
+/* ===== Actions ===== */
+function stepDone(){var c=curStep(), st=steps(); if(c<0)return; var s=st[c];
+ if(s.rep&&S.ser<s.rep-1){S.ser++; S.tm=null; toast('Série '+S.ser+' faite. Série '+(S.ser+1)+' sur '+s.rep+'.');}
+ else{S.done[c]=true; S.ser=0; if(S.tm&&S.tm.i===c)S.tm=null;}
+ save(); render();}
+function timer(){var c=curStep(), s=steps()[c]; if(c<0||!s.m)return; unlock();
+ if(S.tm&&S.tm.i===c)S.tm=null; else S.tm={i:c,end:Date.now()+s.m*60000,t:s.t};
+ save(); render();}
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('button'); if(!b)return; var ds=b.dataset;
+ if(b.id==='r-home'){S.screen='home'; save(); render();}
+ else if(b.id==='r-open'||ds.go){S.screen='fiche'; save(); render();}
+ else if(b.id==='r-prev'){S.pg=Math.max(0,S.pg-1); save(); render();}
+ else if(b.id==='r-next'){S.pg=Math.min(2,S.pg+1); save(); render();}
+ else if(b.id==='r-done'||ds.act==='done')stepDone();
+ else if(b.id==='r-style'){var i=(TH.map(function(x){return x[0]}).indexOf(S.t)+1)%TH.length; S.t=TH[i][0]; save(); render(); toast('Style : '+TH[i][1]);}
+ else if(ds.n){S.n=+ds.n; save(); render();}
+ else if(ds.ck!=null){var i2=+ds.ck; if(S.done[i2])delete S.done[i2]; else S.done[i2]=true; if(S.tm&&S.done[S.tm.i])S.tm=null; S.ser=0; save(); render();}
+ else if(ds.act==='timer')timer();
+ else if(ds.act==='reset'){S.done={}; S.tm=null; S.ser=0; save(); render();}
+ else if(ds.cat!=null)toast(CATS[+ds.cat][2]?'Pains et pâtes : 1 recette.':CATS[+ds.cat][0]+' : aucune recette pour l\u2019instant.');
+ else if(b.id==='alarmok'){$('alarm').hidden=true; stopRing();}
+});
+document.addEventListener('change',function(e){ if(e.target.id==='meal'&&e.target.value){S.meal=e.target.value; save(); render();} });
+/* Glisser pour tourner la page, téléphone fermé en portrait. Le geste part du contenu, pas du bord de l'écran. */
+var sw=null;
+$('view').addEventListener('pointerdown',function(e){ if(e.clientX>24&&e.clientX<innerWidth-90)sw={x:e.clientX,y:e.clientY,t:Date.now()}; else sw=null; });
+$('view').addEventListener('pointerup',function(e){ if(!sw)return; var dx=e.clientX-sw.x, dy=e.clientY-sw.y, dt=Date.now()-sw.t; sw=null;
+ if(S.screen==='fiche'&&innerWidth<600&&innerHeight>innerWidth&&Math.abs(dx)>70&&Math.abs(dy)<45&&dt<700){S.pg=Math.max(0,Math.min(2,S.pg+(dx<0?1:-1))); save(); render();} });
+
+/* ===== Minuteur : heure de fin enregistrée, sonnerie qui passe en mode silencieux, alarme plein écran ===== */
+var ac, ringT;
+function unlock(){try{ if(navigator.audioSession)navigator.audioSession.type='playback'; var AC=window.AudioContext||window.webkitAudioContext; ac=ac||new AC(); ac.resume(); }catch(e){}}
+function beep(){try{for(var i=0;i<3;i++){var o=ac.createOscillator(),v=ac.createGain();o.frequency.value=880;v.gain.value=.25;o.connect(v);v.connect(ac.destination);o.start(ac.currentTime+i*.35);o.stop(ac.currentTime+i*.35+.2);}}catch(e){}}
+function stopRing(){clearInterval(ringT); ringT=null;}
+function tick(){
+ if(!S.tm)return; var r=left();
+ [].forEach.call(document.querySelectorAll('[data-clock]'),function(el){el.textContent=mmss(r)});
+ var sg=$('sigtm'); if(sg)sg.textContent=mmss(r);
+ if(r<=0){var t=S.tm.t; S.tm=null; save(); render(); $('alarmt').textContent='Minuteur terminé : '+t; $('alarm').hidden=false; $('alarmok').focus(); beep(); stopRing(); ringT=setInterval(beep,2500);}
+}
+setInterval(tick,500);
+/* Écran allumé pendant une recette */
+var lock=null;
+function wake(){ if(!('wakeLock' in navigator))return; var want=S.screen==='fiche'||!!S.tm;
+ if(want&&!lock&&!document.hidden)navigator.wakeLock.request('screen').then(function(l){lock=l; l.addEventListener('release',function(){lock=null})},function(){});
+ else if(!want&&lock)lock.release(); }
+document.addEventListener('visibilitychange',function(){ if(!document.hidden){wake(); tick(); later();} });
+
+/* ===== Géométrie du Duo : côté de la colonne, heure dans la colonne, place du pli ===== */
+var probe=document.createElement('div');
+probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)';
+document.body.appendChild(probe);
+function geometry(){
+ var cs=getComputedStyle(probe), l=parseFloat(cs.paddingLeft)||0, r=parseFloat(cs.paddingRight)||0, de=document.documentElement, oh=window.outerHeight||innerHeight;
+ de.classList.toggle('rail-left', innerWidth>innerHeight&&innerHeight<=480&&l>r+10);
+ de.classList.toggle('clock-side', Math.min(innerWidth,innerHeight)>=520&&innerWidth>innerHeight&&r>=50&&oh-innerHeight<40);
+ var d=oh-innerHeight; de.style.setProperty('--foldy',(d>0&&d<200?innerHeight-oh/2:innerHeight/2)+'px');
+}
+function later(){[60,300,700,1300,2500].forEach(function(t){setTimeout(geometry,t)})}
+addEventListener('resize',later); addEventListener('orientationchange',later);
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
+document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.length>1)e.preventDefault(); },{passive:false});
+document.addEventListener('contextmenu',function(e){ if(!(e.target.closest&&e.target.closest('input')))e.preventDefault(); });
+render(); later();
+})();
+</script>
+</body>
+</html>

@@ -31,7 +31,7 @@
   addEventListener('resize',function(){clearTimeout(window.__dwT); window.__dwT=setTimeout(check,150);});
 })();
 </script>
-<title>Livre de cuisine · Trois directions</title>
+<title>Livre de cuisine · Deux directions</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Recettes proto">
@@ -39,14 +39,10 @@
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
 <style>
 :root{color-scheme:light dark}
-html[data-m=livre]{--bg:#fbf9f4;--tx:#1f1b16;--mu:#6f665b;--ln:#e4ddd0;--card:#fff;--acc:#b5122b;--acc-tx:#fff;--soft:#f3ece0;--fh:ui-serif,"New York","Iowan Old Style",Georgia,serif;--rad:16px;--hw:600;--num:ui-serif,"New York",Georgia,serif;--up:none}
-html[data-m=passe]{--bg:#0b0c0d;--tx:#f4f2ec;--mu:#a09b90;--ln:#2a2b2c;--card:#17181a;--acc:#ffb020;--acc-tx:#1a1200;--soft:#1d1e20;--fh:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--rad:10px;--hw:800;--num:ui-monospace,"SF Mono",Menlo,monospace;--up:uppercase}
-html[data-m=fiche]{--bg:#fff;--tx:#10151a;--mu:#55606b;--ln:#c9d0d7;--card:#fff;--acc:#0b57d0;--acc-tx:#fff;--soft:#eef3fb;--fh:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--rad:4px;--hw:650;--num:ui-monospace,"SF Mono",Menlo,monospace;--up:none}
-@media (prefers-color-scheme:dark){
- html[data-m=livre]{--bg:#1a1613;--tx:#f3ece2;--mu:#b3a898;--ln:#3a322a;--card:#231e19;--acc:#ff8088;--acc-tx:#2a0006;--soft:#2a231d}
- html[data-m=passe]{--bg:#000;--card:#131416}
- html[data-m=fiche]{--bg:#0d1014;--tx:#e9eef3;--mu:#98a4b0;--ln:#39424c;--card:#0d1014;--acc:#8ab4ff;--acc-tx:#001a44;--soft:#16202d}
-}
+html[data-d=reliure]{--bg:#fbf9f4;--tx:#1f1b16;--mu:#6f665b;--ln:#e4ddd0;--card:#fff;--acc:#a3122a;--acc-tx:#fff;--soft:#f3ece0;--fh:ui-serif,"New York","Iowan Old Style",Georgia,serif;--rad:14px;--hw:600;--num:ui-serif,"New York",Georgia,serif;--up:none}
+html[data-d=etabli]{--bg:#0c0d0e;--tx:#f4f2ec;--mu:#a5a096;--ln:#2b2c2e;--card:#17181a;--acc:#ffb020;--acc-tx:#1a1200;--soft:#1e1f22;--fh:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--rad:10px;--hw:750;--num:ui-monospace,"SF Mono",Menlo,monospace;--up:none}
+@media (prefers-color-scheme:dark){html[data-d=reliure]{--bg:#1a1613;--tx:#f3ece2;--mu:#b3a898;--ln:#3a322a;--card:#231e19;--acc:#ff8088;--acc-tx:#2a0006;--soft:#2a231d}}
+@media (prefers-color-scheme:light){html[data-d=etabli]{--bg:#f4f5f6;--tx:#111417;--mu:#59616a;--ln:#d5d9dd;--card:#fff;--acc:#b45f00;--acc-tx:#fff;--soft:#e9ecef}}
 *{box-sizing:border-box;min-width:0}
 html{height:100%;overflow:hidden;touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body{margin:0;position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;background:var(--bg);color:var(--tx);font:17px/1.35 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -56,297 +52,310 @@ h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .eyebrow{font-size:13px;font-weight:600;color:var(--mu);letter-spacing:.04em;text-transform:uppercase}
-.h1{font-family:var(--fh);font-weight:var(--hw);font-size:28px;line-height:1.05;letter-spacing:-.02em;text-transform:var(--up)}
-.h2{font-family:var(--fh);font-weight:var(--hw);font-size:20px;line-height:1.1;text-transform:var(--up)}
-.mu{color:var(--mu)}.num{font-family:var(--num);font-variant-numeric:tabular-nums}
-.todo{color:var(--mu);font-size:15px;border:1.5px dashed var(--ln);border-radius:var(--rad);padding:10px 12px}
-.src{font-size:13px;color:var(--mu)}
+.h1{font-family:var(--fh);font-weight:var(--hw);font-size:27px;line-height:1.06;letter-spacing:-.02em}
+.rep{font-size:14px;color:var(--mu);font-family:var(--num)}
+.mu{color:var(--mu)}.src{font-size:13px;color:var(--mu)}
+.todo{color:var(--mu);font-size:15px}
 
 .app{position:absolute;top:0;left:0;right:0;bottom:0;--pr:max(72px,env(safe-area-inset-right));
-  padding:max(16px,env(safe-area-inset-top)) calc(var(--pr) + 16px) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
-.view{height:100%}
-.left,.right{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  padding:max(14px,env(safe-area-inset-top)) calc(var(--pr) + 14px) max(12px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.view{height:100%;display:flex;flex-direction:column}
+.pane{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;overscroll-behavior:contain;flex:1}
+html[data-d=reliure] .view.go-next .pane{animation:inR .22s ease-out}
+html[data-d=reliure] .view.go-prev .pane{animation:inL .22s ease-out}
+html[data-d=etabli] .view.go-next .pane,html[data-d=etabli] .view.go-prev .pane{animation:fade .16s ease-out}
+@keyframes inR{from{transform:translateX(28px);opacity:.3}}@keyframes inL{from{transform:translateX(-28px);opacity:.3}}@keyframes fade{from{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.view .pane{animation:none!important}*{transition:none!important}}
+.folio{font-size:12px;color:var(--mu);text-align:center;margin-top:auto;padding-top:4px;font-family:var(--num)}
+
 .rail{position:fixed;top:0;right:0;bottom:0;z-index:20;width:max(72px,env(safe-area-inset-right));
   padding:max(16px,env(safe-area-inset-top)) clamp(0px,calc(env(safe-area-inset-right) - 72px),12px) max(16px,env(safe-area-inset-bottom)) 0;
   display:flex;flex-direction:column;justify-content:space-between;align-items:center}
-.rail .g{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
-.ri{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center}
-.ri .ic{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .12s,background-color .12s}
+.rail .g{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%}
+.ri{width:100%;min-height:50px;display:flex;align-items:center;justify-content:center}
+.ri .ic{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .12s,background-color .12s}
 .ri:active .ic{transform:scale(.94);background:var(--soft)}
 .ri.pr .ic{background:var(--acc);color:var(--acc-tx)}
-.ri svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ri svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ri .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.ri:disabled{opacity:.3}
-.rail .sp{height:6px}
-
-/* Fermé, portrait */
+.ri:disabled{opacity:.28}
 @media (max-width:599.98px) and (orientation:portrait){
   .app{--pr:env(safe-area-inset-right)}
   html.duowide .app{--pr:var(--strip,84px)}
   .rail{width:calc(48px + env(safe-area-inset-right));padding-right:env(safe-area-inset-right)}
   html.duowide .rail{width:var(--strip,84px);padding:var(--rail-top,230px) 12px calc(10px + env(safe-area-inset-bottom)) 0}
-  .view{display:flex;flex-direction:column;gap:12px;overflow-y:auto;overscroll-behavior:contain}
-  .left,.right{overflow:visible;flex:none}
-  [data-mode=livre] .right{display:none}
-  [data-mode=livre] .left{flex:1}
 }
-/* Fermé, paysage : l'étape en grand, dans les trois directions */
-#paneBig{display:none}
 @media (orientation:landscape) and (max-height:480px){
   .app{--pr:max(56px,env(safe-area-inset-right));padding-left:max(20px,env(safe-area-inset-left))}
-  .rail{width:max(56px,env(safe-area-inset-right));padding:max(10px,env(safe-area-inset-top)) 12px max(var(--rail-top,90px),calc(8px + env(safe-area-inset-bottom))) 0}
+  .rail{width:max(56px,env(safe-area-inset-right));padding:max(8px,env(safe-area-inset-top)) 12px max(var(--rail-top,90px),calc(8px + env(safe-area-inset-bottom))) 0}
   html.rail-left .rail{left:0;right:auto;width:max(56px,env(safe-area-inset-left));padding:var(--rail-top,90px) 0 calc(8px + env(safe-area-inset-bottom)) 12px}
   html.rail-left .app{padding-left:calc(max(56px,env(safe-area-inset-left)) + 16px);padding-right:max(20px,env(safe-area-inset-right))}
-  .ri{min-height:48px}.rail .g{gap:0}
-  .view .left,.view .right{display:none}
-  #paneBig{display:block;height:100%}
+  .ri{min-height:46px}.ri .ic{width:44px;height:44px}
 }
-/* Ouvert, paysage : double page centrée sur le pli */
+/* Ouvert, paysage : deux volets, le pli entre les deux */
 @media (min-width:800px) and (orientation:landscape){
   .app{padding-left:max(28px,env(safe-area-inset-left))}
   html.clock-side .rail{padding-top:var(--rail-top,230px)}
   .view{display:grid;grid-template-columns:calc(50vw - 36px - max(28px,env(safe-area-inset-left))) minmax(0,1fr);column-gap:72px;grid-template-rows:minmax(0,1fr)}
 }
-/* Ouvert, portrait : haut et bas, de part et d'autre du pli */
+/* Ouvert, portrait : deux volets l'un au-dessus de l'autre, le pli entre les deux */
 @media (min-width:600px) and (orientation:portrait){
-  .view{position:relative}
-  .left{position:absolute;top:0;left:0;right:0;height:calc(var(--foldy,394px) - 36px - max(16px,env(safe-area-inset-top)))}
-  .right{position:absolute;left:0;right:0;bottom:0;top:calc(var(--foldy,394px) + 36px - max(16px,env(safe-area-inset-top)))}
+  .view{display:block;position:relative}
+  .pane:nth-child(1){position:absolute;top:0;left:0;right:0;height:calc(var(--foldy,394px) - 36px - max(14px,env(safe-area-inset-top)))}
+  .pane:nth-child(2){position:absolute;left:0;right:0;bottom:0;top:calc(var(--foldy,394px) + 36px - max(14px,env(safe-area-inset-top)))}
 }
 
-/* Composants */
-.card{background:var(--card);border:1px solid var(--ln);border-radius:var(--rad);padding:14px}
-.row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;border-top:1px solid var(--ln);font-weight:600;text-transform:var(--up)}
-.row .dot{width:12px;height:34px;border-radius:3px;flex:none;background:var(--c)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:var(--rad);padding:12px 14px}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;border-top:1px solid var(--ln);font-weight:600}
+.row .dot{width:10px;height:32px;border-radius:3px;flex:none;background:var(--c)}
 .row .n{margin-left:auto;font-family:var(--num);color:var(--mu);font-weight:500}
-.row small{display:block;font-weight:400;color:var(--mu);font-size:14px;text-transform:none}
-.signet{display:flex;gap:12px;align-items:center;width:100%;min-height:72px;border-left:6px solid var(--acc)}
-.signet b{display:block;font-size:19px;line-height:1.15}.signet small{font-size:14px}
-.tm{margin-left:auto;font-family:var(--num);font-weight:700;font-size:26px;color:var(--acc);font-variant-numeric:tabular-nums}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{min-width:52px;height:52px;padding:0 10px;border-radius:var(--rad);border:1.5px solid var(--ln);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--num)}
-html[data-m=livre] .seg button{border-radius:26px}
+.row small{display:block;font-weight:400;color:var(--mu);font-size:14px}
+.row[aria-current=true]{color:var(--acc)}
+.row b{font-family:var(--fh);font-weight:var(--hw);font-size:18px}
+.signet{display:flex;gap:12px;align-items:center;width:100%;min-height:68px}
+html[data-d=reliure] .signet{border-left:6px solid var(--acc)}
+html[data-d=etabli] .signet{background:var(--acc);color:var(--acc-tx);border-color:var(--acc)}
+html[data-d=etabli] .signet .eyebrow,html[data-d=etabli] .signet .mu,html[data-d=etabli] .signet .tm{color:var(--acc-tx)}
+.signet b{display:block;font-size:18px;line-height:1.15}.signet small{font-size:14px}
+.tm{margin-left:auto;font-family:var(--num);font-weight:700;font-size:24px;color:var(--acc);font-variant-numeric:tabular-nums}
+.field{height:50px;border:1.5px solid var(--ln);border-radius:var(--rad);background:var(--card);padding:0 14px;width:100%}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{min-height:64px;border-radius:var(--rad);border:1px solid var(--ln);background:var(--card);padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;font-weight:650;border-left:5px solid var(--c)}
+.tile .n{font-family:var(--num);color:var(--mu);font-weight:500;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chipx{font-size:14px;padding:6px 10px;border-radius:99px;background:var(--soft)}
+/* Fiche : les ingrédients et leurs quantités dominent */
+.yield{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{display:flex;gap:6px}
+.seg button{min-width:48px;height:48px;padding:0 8px;border-radius:24px;border:1.5px solid var(--ln);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--num)}
 .seg [aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-tx)}
-.facts{display:grid;grid-template-columns:1fr 1fr}
-.facts>div{border-top:1px solid var(--ln);padding:8px 8px 8px 0}
-.facts small{display:block;font-size:13px;color:var(--mu)}
-.facts b{font-family:var(--num);font-size:19px;font-weight:700;line-height:1.2}
-.ing h2{margin:0 0 2px;font-size:13px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-.ing ul{margin-bottom:10px}
-.ing li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--ln);padding:6px 0;min-height:44px}
-.ing li b{margin-left:auto;font-family:var(--num);font-weight:700;white-space:nowrap}
-.ing li i{font-style:normal;font-family:var(--num);color:var(--mu);font-size:13px;width:48px;text-align:right;flex:none}
-.box{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;margin:-6px 0 -6px -8px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:52px;height:52px;border-radius:var(--rad);border:1.5px solid var(--ln);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:600}
+.stepper b{min-width:92px;text-align:center;font-family:var(--num);font-size:19px}
+.ing h2{margin:6px 0 0;font-size:13px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.ing li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--ln);min-height:46px;font-size:18px}
+.ing li b{margin-left:auto;font-family:var(--num);font-weight:700;font-size:20px;white-space:nowrap}
+.box{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;margin-left:-10px}
 .box::before{content:"";width:22px;height:22px;border-radius:6px;border:1.5px solid var(--mu)}
 .box[aria-pressed=true]::before{background:var(--acc);border-color:var(--acc)}
-.st{display:grid;grid-template-columns:54px 1fr 44px;gap:8px;align-items:start;width:100%;border-top:1px solid var(--ln);padding:8px 0}
-.st time{font-family:var(--num);font-weight:700;color:var(--acc);font-size:15px;padding-top:2px}
-.st b{display:block;font-size:17px;line-height:1.2}
-.st small{display:block;color:var(--mu);font-size:14px;line-height:1.3;margin-top:2px}
-.st .ctl{display:block;font-size:13px;font-family:var(--num);margin-top:4px}
+.st{display:grid;grid-template-columns:52px 1fr 44px;gap:8px;align-items:start;width:100%;border-top:1px solid var(--ln);padding:8px 0}
+.st time{font-family:var(--num);font-weight:700;color:var(--acc);font-size:15px;padding-top:3px}
+.st b{display:block;font-size:18px;line-height:1.2}
+.st p{font-size:16px;line-height:1.35;margin-top:2px}
+.st .ctl{display:block;font-size:13px;color:var(--mu);font-family:var(--num);margin-top:3px}
 .st .ck{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
 .st .ck::before{content:"";width:24px;height:24px;border-radius:50%;border:1.5px solid var(--mu)}
-.st.done b{text-decoration:line-through;color:var(--mu)}.st.done .ck::before{background:var(--mu)}
+.st.done b,.st.done p{color:var(--mu)}.st.done b{text-decoration:line-through}.st.done .ck::before{background:var(--mu)}
 .st.cur{background:var(--soft);padding:10px;border-radius:var(--rad);border-top-color:transparent}
 .chip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:44px;padding:0 14px;border-radius:var(--rad);background:var(--acc);color:var(--acc-tx);font:700 16px var(--num)}
-.btn{min-height:56px;padding:0 20px;border-radius:var(--rad);background:var(--tx);color:var(--bg);font-weight:700;display:inline-flex;align-items:center;justify-content:center;text-align:center}
-html[data-m=livre] .btn{border-radius:28px}
-.btn.alt{background:none;color:var(--tx);border:1.5px solid var(--ln)}
-.btn.acc{background:var(--acc);color:var(--acc-tx)}
 .meal{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.field{height:48px;border:1.5px solid var(--ln);border-radius:var(--rad);background:var(--card);padding:0 12px;width:100%}
-.meal .field{width:auto;font-family:var(--num);font-weight:700}
-.pager{font-size:13px;color:var(--mu);text-align:center;margin-top:auto;padding-top:6px}
-/* Passe : une étape en grand */
-.now{display:flex;flex-direction:column;gap:10px}
-.now .stepn{font-family:var(--num);font-weight:700;color:var(--acc);font-size:17px}
-.now .t{font-family:var(--fh);font-weight:var(--hw);font-size:34px;line-height:1.02;letter-spacing:-.01em;text-transform:var(--up)}
-.now .d{font-size:19px;line-height:1.3}
-.clock{font-family:var(--num);font-weight:800;font-size:64px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-.acts{display:flex;gap:8px;flex-wrap:wrap}
-.big{display:grid;grid-template-columns:1fr auto;gap:18px;height:100%}
-.big .l{display:flex;flex-direction:column;gap:8px;justify-content:center}
-.big .r{width:224px;border-radius:var(--rad);background:var(--card);border:1px solid var(--ln);display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;padding:12px;text-align:center}
-.big .clock{font-size:56px}
-/* Fiche technique : tableau */
-table{border-collapse:collapse;width:100%;font-size:15px}
-th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);text-align:left;font-weight:600;padding:6px 6px 6px 0;border-bottom:1.5px solid var(--tx)}
-td{padding:7px 6px 7px 0;border-bottom:1px solid var(--ln);vertical-align:top}
-td.q,th.q{text-align:right;font-family:var(--num);font-weight:700;white-space:nowrap}
-td.p,th.p{text-align:right;font-family:var(--num);color:var(--mu);white-space:nowrap}
-tr.grp td{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);font-weight:600;padding-top:12px;border-bottom-color:var(--tx)}
-td.k{font-family:var(--num);color:var(--acc);font-weight:700;white-space:nowrap}
-.note{border-top:1px solid var(--ln);padding:8px 0;font-size:15px}
-.note small{display:block;color:var(--mu);font-size:12px}
-/* Feuille de note rapide, alarme, message */
-#sheet{position:fixed;z-index:70;left:0;top:0;bottom:0;width:min(420px,calc(50vw - 36px));background:var(--bg);border-right:1.5px solid var(--ln);padding:max(18px,env(safe-area-inset-top)) 18px 18px max(18px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:10px}
-@media (max-width:799.98px){#sheet{width:auto;right:calc(var(--pr2,84px) + 0px);border-right:0}}
-@media (min-width:600px) and (orientation:portrait){#sheet{width:auto;right:72px;bottom:auto;height:calc(var(--foldy,394px) - 36px);border-bottom:1.5px solid var(--ln)}}
-#sheet textarea{flex:1;min-height:90px;border:1.5px solid var(--ln);border-radius:var(--rad);background:var(--card);padding:12px;resize:none}
-#alarm{position:fixed;inset:0;z-index:80;background:var(--acc);color:var(--acc-tx);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:18px;padding:60px 100px 24px 40px}
-#alarm b{font-family:var(--fh);font-size:32px;line-height:1.1;max-width:min(380px,100%)}
+.meal .field{width:auto;height:44px;font-family:var(--num);font-weight:700}
+.info{border-top:1px solid var(--ln);padding:8px 0}
+.info b{display:block;font-size:13px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.btn{min-height:54px;padding:0 20px;border-radius:var(--rad);background:var(--acc);color:var(--acc-tx);font-weight:700;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.btn.alt{background:none;color:var(--tx);border:1.5px solid var(--ln)}
+/* Fermé, paysage : un seul bloc en grand */
+.big{display:grid;grid-template-columns:1fr auto;gap:18px;flex:1;min-height:0}
+.big .l{display:flex;flex-direction:column;gap:8px;justify-content:center;min-height:0;overflow:hidden}
+.big .stepn{font-family:var(--num);font-weight:700;color:var(--acc);font-size:17px}
+.big .t{font-family:var(--fh);font-weight:var(--hw);font-size:34px;line-height:1.03}
+.big .d{font-size:19px;line-height:1.3;color:var(--mu)}
+.big .r{width:220px;border-radius:var(--rad);background:var(--card);border:1px solid var(--ln);display:flex;flex-direction:column;justify-content:center;gap:8px;padding:12px;text-align:center}
+.clock{font-family:var(--num);font-weight:800;font-size:54px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.bigi{columns:2;column-gap:28px}.bigi li{break-inside:avoid}
+/* Pages techniques */
+.cal{display:grid;grid-template-columns:minmax(96px,1.3fr) repeat(6,1fr);gap:3px 2px;align-items:center;font-size:14px}
+.cal .m{font-size:11px;color:var(--mu);text-align:center;font-family:var(--num)}
+.cal .m.now{color:var(--acc);font-weight:700}
+.cal i{height:16px;border-radius:3px;background:var(--soft)}
+.cal i.on{background:var(--mu)}.cal i.on.now{background:var(--acc)}
+.reg{position:relative;height:300px;margin:6px 0 6px 44px;border-left:3px solid var(--tx)}
+.reg .tk{position:absolute;left:-44px;width:40px;text-align:right;font:600 12px var(--num);color:var(--mu);transform:translateY(50%)}
+.reg .mk{position:absolute;left:8px;right:0;display:flex;align-items:center;gap:8px;font-size:14px;transform:translateY(50%)}
+.reg .mk::before{content:"";width:14px;height:0;border-top:2px solid var(--acc);flex:none}
+.reg .mk b{font-family:var(--num)}
+.reg .safe{position:absolute;left:-3px;width:3px;background:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+td{padding:9px 6px 9px 0;border-top:1px solid var(--ln);vertical-align:top}
+td.q{text-align:right;font-family:var(--num);font-weight:700;white-space:nowrap}
+.sq{display:inline-block;border:1.5px solid var(--tx);vertical-align:middle;margin-right:8px}
+#alarm{position:fixed;inset:0;z-index:80;background:var(--acc);color:var(--acc-tx);display:flex;flex-direction:column;align-items:flex-start;gap:18px;padding:56px 100px 24px 36px}
+#alarm b{font-family:var(--fh);font-size:30px;line-height:1.1;max-width:min(360px,100%)}
 #alarm button{min-height:64px;padding:0 30px;border-radius:32px;background:var(--acc-tx);color:var(--acc);font-weight:800;font-size:19px}
 .toast{position:fixed;z-index:60;top:calc(12px + env(safe-area-inset-top));left:16px;max-width:300px;padding:12px 16px;border-radius:14px;background:var(--tx);color:var(--bg);font-weight:600;font-size:15px;opacity:0;transform:translateY(-8px);transition:opacity .18s,transform .18s;pointer-events:none}
 .toast.show{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main class="app"><div class="view" id="view"></div></main>
 <nav class="rail" id="rail" aria-label="Actions"></nav>
-<div id="sheet" hidden role="dialog" aria-label="Note rapide"><div class="h2">Note rapide</div><p class="mu" style="font-size:15px">Comme dans le carnet : une idée, une quantité, une correction.</p><textarea id="notetxt" placeholder="Écris ici"></textarea><div class="acts"><button class="btn acc" id="notesave">Garder</button><button class="btn alt" id="notecancel">Annuler</button></div></div>
 <div id="alarm" hidden role="alertdialog" aria-label="Minuteur terminé"><b id="alarmt"></b><button id="alarmok">Arrêter</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 (function(){
 'use strict';
-var KEY='ldc-proto-v2', $=function(i){return document.getElementById(i)};
-var S={m:'livre',screen:'home',base:2,unit:'pers',pg:0,meal:'19:00',done:{},mep:{},tm:null,ser:0,notes:[],q:''};
-try{var d=JSON.parse(localStorage.getItem(KEY)); if(d)for(var k in S)if(d[k]!=null)S[k]=d[k];}catch(e){}
-var qs=new URLSearchParams(location.search); if(qs.get('ecran'))S.screen=qs.get('ecran'); if(qs.get('m'))S.m=qs.get('m'); if(qs.get('pg'))S.pg=+qs.get('pg');
+var KEY='ldc-proto-v3', $=function(i){return document.getElementById(i)};
+var S={d:'reliure',scr:'home',p:0,cat:4,rid:'focaccia',tid:'saisons',y:{},meal:'19:00',done:{},mep:{},tm:null,ser:0,q:'',arr:{}};
+try{var sv=JSON.parse(localStorage.getItem(KEY)); if(sv)for(var kk in S)if(sv[kk]!=null)S[kk]=sv[kk];}catch(e){}
+var qs=new URLSearchParams(location.search); ['d','scr','rid','tid'].forEach(function(k){if(qs.get(k))S[k]=qs.get(k)}); if(qs.get('p'))S.p=+qs.get('p');
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-var MODES=[['livre','Le Livre'],['passe','Le Passe'],['fiche','La Fiche technique']];
-var CATS=[['Entrées','#c2571a',0],['Plats','#b5122b',0],['Accompagnements','#5d7a2a',0],['Desserts','#a04a86',0],['Pains et pâtes','#b0811a',1],['Sauces et fonds','#2f6f8f',0]];
-var I={home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',prev:'<path d="M14.5 5l-7 7 7 7"/>',next:'<path d="M9.5 5l7 7-7 7"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',mode:'<rect x="4" y="5" width="7" height="14" rx="1.5"/><rect x="13" y="5" width="7" height="14" rx="1.5"/>',book:'<path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>'};
+var DIRS=[['reliure','Reliure'],['etabli','Établi']];
+var CATS=[['Entrées','#c2571a'],['Plats','#a3122a'],['Accompagnements','#5d7a2a'],['Desserts','#a04a86'],['Pains et pâtes','#b0811a'],['Sauces et fonds','#2f6f8f']];
+var I={home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',prev:'<path d="M14.5 5l-7 7 7 7"/>',next:'<path d="M9.5 5l7 7-7 7"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',arr:'<rect x="4" y="5" width="7" height="14" rx="1.5"/><rect x="13" y="5" width="7" height="14" rx="1.5"/><path d="M9 3l-2 2 2 2M15 17l2 2-2 2"/>',dir:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>'};
 function ri(id,k,label,pr,dis){return '<button class="ri'+(pr?' pr':'')+'" id="'+id+'" aria-label="'+label+'"'+(dis?' disabled':'')+'><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24">'+I[k]+'</svg></span><span class="lb">'+label+'</span></button>'}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
-/* ===== Données : la fiche focaccia, telle quelle (base 2 personnes, 250 g de farine). ===== */
-function k(){return S.unit==='pers'?S.base/2:S.base/250}
+/* ===== Recettes. La focaccia vient de la fiche d'origine. Les trois autres sont des fiches types de la base métier de Sanji (§34), incomplètes exprès. ===== */
+var R=[
+ {id:'focaccia',name:'Focaccia ligure',cat:4,sub:'Sur poolish, hydratation 80 %',base:2,unit:'pers.',opts:[2,4,6,8],rep:'2 sur 5 · 3 h 15 et une nuit · four 230 °C, 20 min',
+  groups:[['Poolish, la veille',[['Farine',100,'g'],['Eau',100,'g'],['Levure sèche',.5,'g']]],['Pâte, le jour même',[['Farine',150,'g'],['Eau tiède',100,'g'],['Levure sèche',1.5,'g'],['Sel fin',5,'g'],['Huile d\u2019olive',1,'c. à s.']]],['Plaque et saumure',[['Huile, plaque',1,'c. à s.'],['Huile, saumure',1,'c. à s.'],['Eau, saumure',1,'c. à s.'],['Sel fin, saumure',0,'1 pincée'],['Fleur de sel, romarin',0,'à vue']]]],
+  steps:[{t:'Mélanger la poolish',p:'{100 g} de farine, {100 g} d\u2019eau, {0.5 g} de levure. Couvrir.',w:'Veille'},
+   {t:'Laisser démarrer, puis frigo',p:'Une heure à température ambiante, puis au froid toute la nuit.',w:'+ 1 h',m:60},
+   {t:'Monter la pâte',p:'Poolish, {150 g} de farine, {100 g} d\u2019eau tiède, {1.5 g} de levure. Mélanger sans pétrir, laisser reposer.',b:225,m:20},
+   {t:'Ajouter le sel et l\u2019huile',p:'{5 g} de sel, {1 cs} d\u2019huile. Incorporer jusqu\u2019à ce que la pâte reprenne.',b:195},
+   {t:'Trois séries de rabats',p:'Étirer, replier, tourner. Couvrir et attendre 30 minutes après chaque série.',b:190,m:30,rep:3},
+   {t:'Étaler sur la plaque huilée',p:'Du bout des doigts, sans chasser le gaz. Si la pâte se rétracte, attendre 10 minutes. Laisser pousser.',b:100,m:60},
+   {t:'Préchauffer le four',p:'230 °C, chaleur voûte et sole.',b:60},
+   {t:'Trouer et verser la saumure',p:'Doigts huilés, bien au fond. Émulsionner {1 cs} d\u2019eau, {1 cs} d\u2019huile et le sel, verser dans les trous. Fleur de sel, romarin.',b:35},
+   {t:'Cuire',p:'Jusqu\u2019à ce que le dessous soit bien doré.',b:30,m:20},
+   {t:'Débarrasser sur grille',p:'Dix minutes, pour garder le dessous croustillant.',b:10,m:10}],
+  info:[['Matériel','Plaque 20 × 30 cm pour 2 personnes, grille.'],['Points d\u2019attention','Mélanger sans pétrir. Étaler sans chasser le gaz. Trouer bien au fond.'],['Conservation','2 à 4 jours à température ambiante, 60 à 90 jours au congélateur. Jamais au frigo : le pain rassit. (Base Sanji, pain.)'],['Dressage','À compléter.'],['Ma note','À compléter.']]},
+ {id:'blanquette',name:'Blanquette de veau à l\u2019ancienne',cat:1,sub:'Fiche type de la base Sanji',base:8,unit:'portions',opts:[4,8,16,24],rep:'8 portions · braisé, cuisson longue à couvert',
+  groups:[['Poids bruts',[['Épaule de veau',1600,'g'],['Carottes, oignon, poireau',600,'g'],['Crème entière',300,'g'],['Farine',40,'g'],['Jaune d\u2019œuf',2,'pièces']]]],steps:[],
+  method:'Braisé, cuisson longue à couvert, jamais d\u2019ébullition forte.',
+  info:[['Rendement','Perte de cuisson du veau braisé : 30 à 40 % sur le veau paré. (Base Sanji §11.2)'],['Allergènes','Lait, œufs, gluten. (Base Sanji §34)']]},
+ {id:'cabillaud',name:'Cabillaud vapeur, beurre blanc',cat:1,sub:'Fiche type de la base Sanji',base:6,unit:'portions',opts:[2,6,12,18],rep:'6 portions · vapeur · 55 à 60 °C à cœur',
+  groups:[['Poids bruts',[['Filet de cabillaud',1000,'g'],['Beurre',150,'g'],['Vin blanc, échalote, vinaigre',0,'pour mémoire']]]],steps:[],
+  method:'Cuisson vapeur, température à cœur cible 55 à 60 °C.',
+  info:[['Rendement','Perte de cuisson à la vapeur : 10 à 15 %. (Base Sanji §11.2)'],['Allergènes','Poissons, lait. (Base Sanji §34)']]},
+ {id:'poulet',name:'Poulet fermier rôti',cat:1,sub:'Fiche type de la base Sanji',base:10,unit:'portions',opts:[5,10,20,30],rep:'10 portions · four · 75 °C à cœur',
+  groups:[['Poids bruts',[['Poulet fermier entier',3200,'g'],['Pommes de terre grenaille',1500,'g'],['Beurre',80,'g'],['Ail, thym, romarin',0,'pour mémoire']]]],steps:[],
+  method:'Rôtir au four traditionnel, température à cœur cible 75 °C.',
+  info:[['Rendement','Perte de cuisson d\u2019une volaille rôtie entière : 25 à 30 %. (Base Sanji §11.2)'],['Allergènes','Lait (beurre). (Base Sanji §34)']]}];
+function rec(id){for(var i=0;i<R.length;i++)if(R[i].id===(id||S.rid))return R[i];return R[0]}
+function yv(r){return S.y[r.id]||r.base}
 function f(x){return String(Math.round(x*10)/10).replace('.',',')}
-function g(x){return f(x*k())+'\u00a0g'}
-function cs(x){return f(x*k())+'\u00a0c.\u00a0à\u00a0s.'}
-function ings(){return [['Poolish, la veille',[['Farine',g(100),'40 %'],['Eau',g(100),'40 %'],['Levure sèche',g(.5),'0,2 %']]],
- ['Pâte, le jour même',[['Farine',g(150),'60 %'],['Eau tiède',g(100),'40 %'],['Levure sèche',g(1.5),'0,6 %'],['Sel fin',g(5),'2 %'],['Huile d\u2019olive',cs(1),'']]],
- ['Plaque et saumure',[['Huile, plaque',cs(1),''],['Huile, saumure',cs(1),''],['Eau, saumure',cs(1),''],['Sel fin, saumure','1 pincée',''],['Fleur de sel, romarin','à vue','']]]]}
-function steps(){return [
- {t:'Mélanger la poolish',p:g(100)+' de farine, '+g(100)+' d\u2019eau, '+g(.5)+' de levure. Couvrir.',w:'La veille'},
- {t:'Laisser démarrer, puis frigo',p:'Une heure à température ambiante, puis au froid toute la nuit.',w:'+ 1 h',m:60,c:'1 h, puis froid'},
- {t:'Monter la pâte',p:'Poolish, '+g(150)+' de farine, '+g(100)+' d\u2019eau tiède, '+g(1.5)+' de levure. Mélanger sans pétrir, laisser reposer.',b:225,m:20,c:'repos 20 min'},
- {t:'Ajouter le sel et l\u2019huile',p:g(5)+' de sel, '+cs(1)+' d\u2019huile. Incorporer jusqu\u2019à ce que la pâte reprenne.',b:195,c:'la pâte reprend'},
- {t:'Trois séries de rabats',p:'Étirer, replier, tourner. Couvrir et attendre 30 minutes après chaque série.',b:190,m:30,rep:3,c:'3 × 30 min'},
- {t:'Étaler sur la plaque huilée',p:'Du bout des doigts, sans chasser le gaz. Si la pâte se rétracte, attendre 10 minutes. Laisser pousser.',b:100,m:60,c:'pousse 60 min'},
- {t:'Préchauffer le four',p:'230 °C, chaleur voûte et sole.',b:60,c:'230 °C'},
- {t:'Trouer et verser la saumure',p:'Doigts huilés, bien au fond. Émulsionner '+cs(1)+' d\u2019eau, '+cs(1)+' d\u2019huile et le sel, verser dans les trous. Fleur de sel, romarin.',b:35,c:'trous jusqu\u2019au fond'},
- {t:'Cuire',p:'Jusqu\u2019à ce que le dessous soit bien doré.',b:30,m:20,c:'230 °C · 20 min · dessous doré'},
- {t:'Débarrasser sur grille',p:'Dix minutes, pour garder le dessous croustillant.',b:10,m:10,c:'10 min sur grille'}]}
+function qty(r,n,u){ if(!n)return u; var v=n*yv(r)/r.base; if(u==='g'&&v>=1000)return f(v/1000)+'\u00a0kg'; return f(v)+'\u00a0'+u; }
+function fill(r,t){return t.replace(/\{([\d.]+) (g|cs)\}/g,function(_,n,u){return qty(r,+n,u==='cs'?'c.\u00a0à\u00a0s.':'g')})}
 function clock(b){var p=(S.meal||'19:00').split(':'),x=((+p[0]*60+ +p[1]-b)%1440+1440)%1440;return String(x/60|0).padStart(2,'0')+':'+String(x%60).padStart(2,'0')}
-function cur(){var st=steps();for(var i=0;i<st.length;i++)if(!S.done[i])return i;return -1}
+function cur(){var st=rec('focaccia').steps;for(var i=0;i<st.length;i++)if(!S.done[i])return i;return -1}
 function left(){return S.tm?Math.ceil((S.tm.end-Date.now())/1000):0}
 function mmss(r){r=Math.max(0,r);return (r/60|0)+':'+String(r%60).padStart(2,'0')}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function yieldTxt(){return S.unit==='pers'?S.base+' personnes':f(S.base)+' g de farine'}
-function plaque(){if(S.unit!=='pers')return 'à adapter';return {2:'20 × 30 cm',4:'30 × 40 cm',6:'30 × 40 + 20 × 30',8:'2 × 30 × 40 cm'}[S.base]||'à adapter'}
+function count(c){return R.filter(function(r){return r.cat===c}).length}
 
-/* ===== Blocs communs ===== */
-function yieldCtl(){
- var a='<div class="seg" role="group" aria-label="Unité du rendement"><button data-unit="pers" aria-pressed="'+(S.unit==='pers')+'">Maison</button><button data-unit="farine" aria-pressed="'+(S.unit!=='pers')+'">Travail</button></div>';
- var b=S.unit==='pers'?[2,4,6,8]:[250,500,1000,2000];
- return '<div><div class="eyebrow" style="margin-bottom:6px">Rendement · '+(S.unit==='pers'?'personnes':'grammes de farine')+'</div><div style="display:flex;flex-direction:column;gap:6px">'+a+'<div class="seg" role="group" aria-label="Quantité">'+b.map(function(n){return '<button data-base="'+n+'" aria-pressed="'+(n===S.base)+'">'+n+'</button>'}).join('')+'</div></div></div>';
+/* ===== Pages techniques, tirées du savoir de Sanji ===== */
+var MOIS=['J','F','M','A','M','J','J','A','S','O','N','D'], NOW=new Date().getMonth();
+var SAISON=[['Asperges',[3,4,5]],['Petits pois',[4,5,6]],['Radis, roquette',[3,4,5,6,7,8,9]],['Épinards',[2,3,4,8,9,10]],['Salades pommées',[4,5,6,7,8,9]],['Courgette, concombre',[5,6,7,8]],['Haricot vert',[5,6,7,8]],['Tomate, aubergine',[6,7,8]],['Poivron',[6,7,8,9]],['Maïs',[7,8]],['Courges',[8,9,10,11]],['Choux',[8,9,10,11,0,1,2]],['Poireau',[8,9,10,11,0,1,2,3]],['Mâche',[8,9,10,11,0,1,2,3]],['Panais, céleri-rave',[9,10,11,0,1,2]],['Chou de Bruxelles',[9,10,11,0,1]],['Endives',[9,10,11,0,1,2,3]]];
+function cal(from){return '<div class="cal"><span></span>'+[0,1,2,3,4,5].map(function(i){var m=from+i;return '<span class="m'+(m===NOW?' now':'')+'">'+MOIS[m]+'</span>'}).join('')+SAISON.map(function(s){return '<span>'+s[0]+'</span>'+[0,1,2,3,4,5].map(function(i){var m=from+i;return '<i class="'+(s[1].indexOf(m)>=0?'on':'')+(m===NOW?' now':'')+'"></i>'}).join('')}).join('')+'</div>'}
+function deSaison(){return SAISON.filter(function(s){return s[1].indexOf(NOW)>=0}).map(function(s){return s[0]})}
+var CUIS=[['Bœuf rosé',53,'52 à 54 °C'],['Agneau rosé',57,'56 à 58 °C'],['Poisson',57.5,'55 à 60 °C'],['Bœuf à point',62.5,'60 à 65 °C'],['Porc',63.5,'62 à 65 °C'],['Volaille, haché',73.5,'72 à 75 °C']];
+function reg(){var lo=45,hi=80,h=300,y=function(t){return (t-lo)/(hi-lo)*100};
+ return '<div class="reg">'+[45,50,55,60,65,70,75,80].map(function(t){return '<span class="tk" style="bottom:'+y(t)+'%">'+t+' °C</span>'}).join('')+'<span class="safe" style="bottom:'+y(70)+'%;top:0"></span>'+
+  [['Bœuf rosé',53],['Poisson',57.5],['Porc',63.5],['Volaille',73.5]].map(function(c){return '<span class="mk" style="bottom:'+y(c[1])+'%"><b>'+c[0]+'</b></span>'}).join('')+'<span class="mk" style="bottom:'+y(70)+'%"><b>Seuil de sécurité : 70 °C, 2 min</b></span></div>'}
+var COUPES=[['Brunoise',2,'1 à 2 mm de côté'],['Macédoine',5,'4 à 5 mm de côté'],['Jardinière',5,'4 à 5 mm, long. 3 à 5 cm'],['Paysanne',10,'1 cm de côté, 1 à 2 mm d\u2019épaisseur'],['Mirepoix',15,'1 à 2 cm de côté'],['Julienne',2,'1 à 2 mm, long. 5 à 6 cm']];
+var TECH={
+ saisons:{name:'Saisons',sub:'Légumes, Suisse et Europe tempérée',a:function(){return head('Saisons','Janvier à juin')+cal(0)},b:function(){return head('Saisons','Juillet à décembre')+cal(6)+'<p class="src">Source : base Sanji §33. Les fruits manquent encore.</p>'}},
+ cuissons:{name:'Cuissons',sub:'Températures à cœur',a:function(){return head('Cuissons','Le goût du chef et le seuil de sécurité')+reg()},b:function(){return head('Cuissons','Cibles par produit')+'<table>'+CUIS.map(function(c){return '<tr><td>'+c[0]+'</td><td class="q">'+c[2]+'</td></tr>'}).join('')+'<tr><td>Sécurité, par défaut</td><td class="q">70 °C, 2 min</td></tr></table><p class="src">Source : base Sanji §14, OSAV, guide de branche GVG. Poisson par espèce : à vérifier.</p>'}},
+ decoupes:{name:'Découpes',sub:'Tailles de légumes',a:function(){return head('Découpes','Dés')+'<table>'+COUPES.slice(0,3).map(cp).join('')+'</table>'},b:function(){return head('Découpes','Autres tailles')+'<table>'+COUPES.slice(3).map(cp).join('')+'</table><p class="src">Source : référentiel culinaire Sanji. Carrés à l\u2019échelle une fois l\u2019écran calibré.</p>'}}};
+function cp(c){return '<tr><td><span class="sq" style="width:'+Math.max(6,c[1]*3)+'px;height:'+Math.max(6,c[1]*3)+'px"></span>'+c[0]+'</td><td class="q">'+c[2]+'</td></tr>'}
+function head(t,s){return '<div><div class="eyebrow">Page technique</div><div class="h1">'+t+'</div><div class="rep">'+s+'</div></div>'}
+
+/* ===== Volets ===== */
+function signet(){var c=cur(), n=rec('focaccia').steps.length; return '<button class="card signet" data-rid="focaccia"><span><span class="eyebrow">Reprendre</span><b>Focaccia ligure</b><small class="mu">'+(c<0?'Terminée':'Étape '+(c+1)+' sur '+n)+'</small></span><span class="tm" id="sigtm">'+(S.tm?mmss(left()):'')+'</span></button>'}
+function techList(){return Object.keys(TECH).map(function(k){return '<button class="row" data-tid="'+k+'"><span>'+TECH[k].name+'<small>'+TECH[k].sub+'</small></span></button>'}).join('')}
+function search(){return '<input class="field" id="q" type="search" placeholder="Chercher une recette, un ingrédient" value="'+esc(S.q)+'" autocomplete="off" aria-label="Chercher">'}
+function homePane(){
+ if(S.d==='reliure')return '<div><div class="eyebrow">Mon carnet</div><h1 class="h1">Livre de cuisine</h1></div>'+signet()+'<div>'+CATS.map(function(c,i){return '<button class="row" style="--c:'+c[1]+'" data-cat="'+i+'"'+(i===S.cat?' aria-current="true"':'')+'><span class="dot"></span>'+c[0]+'<span class="n">'+count(i)+'</span></button>'}).join('')+'</div><div><div class="eyebrow">Annexes</div>'+techList()+'</div>'+search();
+ return search()+signet()+'<div class="tiles">'+CATS.map(function(c,i){return '<button class="tile" style="--c:'+c[1]+'" data-cat="'+i+'">'+c[0]+'<span class="n">'+count(i)+(count(i)>1?' recettes':' recette')+'</span></button>'}).join('')+'</div><div><div class="eyebrow">De saison ce mois-ci</div><div class="chips">'+deSaison().map(function(s){return '<span class="chipx">'+s+'</span>'}).join('')+'</div></div><div><div class="eyebrow">Outils</div>'+techList()+'</div>';
 }
-function facts(){return '<div class="facts"><div><small>Difficulté</small><b>2 sur 5</b></div><div><small>Plaque</small><b>'+plaque()+'</b></div><div><small>Le jour même</small><b>3 h 15</b></div><div><small>Cuisson, four</small><b>20 min · 230 °C</b></div><div><small>Temps actif</small><b class="mu">à compléter</b></div><div><small>Hydratation</small><b>80 %</b></div></div>'}
-function mep(pct){return '<div class="ing">'+ings().map(function(grp,a){return '<div><h2>'+grp[0]+'</h2><ul>'+grp[1].map(function(l,i){var id=a+'-'+i;return '<li><button class="box" data-mep="'+id+'" aria-pressed="'+!!S.mep[id]+'" aria-label="'+l[0]+' pesé"></button><span>'+l[0]+'</span><b>'+l[1]+'</b>'+(pct?'<i>'+l[2]+'</i>':'')+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>'}
-function stepList(from,n){var st=steps(), c=cur();
- return st.slice(from||0,n?(from||0)+n:undefined).map(function(s,j){var i=(from||0)+j, isC=i===c, run=S.tm&&S.tm.i===i;
-  return '<div class="st'+(S.done[i]?' done':'')+(isC?' cur':'')+'"><time>'+(s.w||clock(s.b))+'</time><div><b>'+s.t+'</b><small>'+s.p+'</small>'+(s.c?'<span class="ctl">Contrôle : '+s.c+'</span>':'')+(isC&&s.m?'<button class="chip" data-act="timer">'+(s.rep?'Série '+Math.min(S.ser+1,s.rep)+' sur '+s.rep+' · ':'')+'<span data-clock>'+(run?mmss(left()):'lancer '+s.m+' min')+'</span></button>':'')+'</div><button class="ck" data-ck="'+i+'" aria-label="'+s.t+(S.done[i]?', faite':', à faire')+'"></button></div>'}).join('')}
-function meal(){return '<div class="meal"><label class="eyebrow" for="meal">On mange à</label><input class="field" type="time" id="meal" value="'+S.meal+'"></div>'}
-var finish='<div><div class="eyebrow">Point critique</div><p class="todo">À compléter : ce qui fait rater la recette.</p></div><div><div class="eyebrow">Conservation et remise en température</div><p class="todo">À compléter.</p></div><div><div class="eyebrow">Dressage</div><p class="todo">À compléter : schéma de présentation.</p></div>';
-function notes(){return '<div><div class="eyebrow">Notes du carnet</div>'+(S.notes.length?S.notes.slice().reverse().map(function(n){return '<div class="note">'+esc(n.t)+'<small>'+n.d+'</small></div>'}).join(''):'<p class="todo">Aucune note. Le crayon de la colonne en ajoute une.</p>')+'</div>'}
-var CUISSONS=[['Sécurité, par défaut','70 °C à cœur, 2 min'],['Volaille, haché','72 à 75 °C'],['Porc','62 à 65 °C'],['Agneau rosé','56 à 58 °C'],['Bœuf rosé','52 à 54 °C'],['Bœuf à point','60 à 65 °C'],['Poisson','55 à 60 °C']];
-var COUPES=[['Julienne','1 à 2 mm, longueur 5 à 6 cm'],['Brunoise','1 à 2 mm de côté'],['Macédoine','4 à 5 mm de côté'],['Jardinière','4 à 5 mm, longueur 3 à 5 cm'],['Paysanne','1 cm de côté, 1 à 2 mm d\u2019épaisseur'],['Mirepoix','1 à 2 cm de côté']];
-function ref(title,rows,src){return '<div><div class="eyebrow">Référence</div><div class="h1">'+title+'</div></div><table><tbody>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td class="q">'+r[1]+'</td></tr>'}).join('')+'</tbody></table><p class="src">Source : '+src+'. Valeurs reprises de la base métier de Sanji, à recouper avant d\u2019en faire la référence du Livre.</p>'}
-var REFS=[['Cuissons : températures à cœur',CUISSONS,'base Sanji §14, OSAV, guide de branche GVG'],['Découpes de légumes',COUPES,'référentiel culinaire Sanji, fiche légumes']];
-function title(){return '<div><div class="eyebrow">Pains et pâtes</div><h1 class="h1">Focaccia ligure</h1><div class="mu">Sur poolish, hydratation 80 %</div></div>'}
-function bigHTML(){
- var c=cur(), st=steps(); if(c<0)return '<div id="paneBig"><div class="big"><div class="l now"><div class="t">Focaccia terminée</div></div><div class="r"><button class="btn" data-act="reset">Recommencer</button></div></div></div>';
- var s=st[c], run=S.tm&&S.tm.i===c;
- return '<div id="paneBig"><div class="big"><div class="l now"><span class="stepn">Étape '+(c+1)+' sur '+st.length+' · '+(s.w||clock(s.b))+'</span><div class="t">'+s.t+'</div><div class="d mu">'+s.p+'</div></div><div class="r">'+(s.rep?'<span class="eyebrow">Série '+Math.min(S.ser+1,s.rep)+' sur '+s.rep+'</span>':'')+(s.m?'<span class="clock" data-clock>'+(run?mmss(left()):s.m+':00')+'</span><button class="btn alt" data-act="timer">'+(run?'Arrêter':'Lancer '+s.m+' min')+'</button>':'')+'<button class="btn acc" data-act="done">Étape faite</button></div></div></div>';
+function listPane(){
+ var q=S.q.trim().toLowerCase(), list=q?R.filter(function(r){return (r.name+' '+CATS[r.cat][0]+' '+r.groups.map(function(g){return g[1].map(function(l){return l[0]}).join(' ')}).join(' ')).toLowerCase().indexOf(q)>=0}):R.filter(function(r){return r.cat===S.cat});
+ return '<div><div class="eyebrow">'+(q?'Recherche':'Onglet '+(S.cat+1))+'</div><div class="h1">'+(q?'« '+esc(S.q)+' »':CATS[S.cat][0])+'</div></div><div>'+(list.length?list.map(function(r){return '<button class="row" data-rid="'+r.id+'"><span><b>'+r.name+'</b><small>'+r.rep+'</small></span></button>'}).join(''):'<p class="todo">Aucune recette ici pour l\u2019instant.</p>')+'</div>';
 }
-
-/* ===== A · Le Livre : on feuillette des pages fixes ===== */
-function livrePages(){var st=steps();
- return [title()+yieldCtl()+facts(),
-  '<div><div class="eyebrow">Focaccia ligure</div><div class="h2">Mise en place</div></div>'+mep(false),
-  '<div><div class="eyebrow">Focaccia ligure</div><div class="h2">Progression, la veille et le montage</div></div>'+meal()+'<div>'+stepList(0,5)+'</div>',
-  '<div><div class="eyebrow">Focaccia ligure</div><div class="h2">Progression, plaque et cuisson</div></div><div>'+stepList(5)+'</div>',
-  '<div><div class="eyebrow">Focaccia ligure</div><div class="h2">Finition et notes</div></div>'+finish+notes(),
-  ref.apply(null,REFS[0]), ref.apply(null,REFS[1])];}
-function livreFiche(){var P=livrePages(), wide=innerWidth>=600, a=Math.min(S.pg,P.length-1);
- if(wide)a=a-(a%2);
- return '<div class="left">'+P[a]+'<div class="pager">Page '+(a+1)+' sur '+P.length+'</div></div><div class="right">'+(P[a+1]||'<p class="todo">Fin du livre.</p>')+(P[a+1]?'<div class="pager">Page '+(a+2)+' sur '+P.length+'</div>':'')+'</div>'}
-function livreHome(){var c=cur(), st=steps();
- return '<div class="left"><div><div class="eyebrow">Mon carnet</div><h1 class="h1">Livre de cuisine</h1></div><button class="card signet" data-go="fiche"><span><span class="eyebrow">Signet</span><b>Focaccia ligure</b><small class="mu">'+(c<0?'Terminée':'Étape '+(c+1)+' sur '+st.length)+'</small></span><span class="tm" id="sigtm">'+(S.tm?mmss(left()):'')+'</span></button><div>'+CATS.map(function(x,i){return '<button class="row" style="--c:'+x[1]+'" data-cat="'+i+'"><span class="dot"></span>'+x[0]+'<span class="n">'+x[2]+'</span></button>'}).join('')+'</div></div>'+
- '<div class="right"><div><div class="eyebrow">Onglet 5</div><div class="h2">Pains et pâtes</div></div><button class="row" data-go="fiche"><span>Focaccia ligure<small>3 h 15 et une nuit</small></span></button><div><div class="eyebrow" style="margin-top:8px">Références, en fin de livre</div><button class="row" data-ref="5"><span>Cuissons<small>Températures à cœur</small></span></button><button class="row" data-ref="6"><span>Découpes<small>Tailles de légumes</small></span></button></div>'+notes()+'</div>'}
-
-/* ===== B · Le Passe : on suit le temps, une étape à la fois ===== */
-function nowBlock(){var c=cur(), st=steps(); if(c<0)return '<div class="now"><div class="t">Tout est fait</div><button class="btn alt" data-act="reset">Recommencer</button></div>';
- var s=st[c], run=S.tm&&S.tm.i===c;
- return '<div class="now"><span class="stepn">Focaccia · étape '+(c+1)+' sur '+st.length+' · '+(s.w||clock(s.b))+'</span><div class="t">'+s.t+'</div><div class="d">'+s.p+'</div>'+(s.c?'<div class="num mu">Contrôle : '+s.c+'</div>':'')+(s.m?'<div class="clock" data-clock>'+(run?mmss(left()):s.m+':00')+'</div>':'')+(s.rep?'<div class="eyebrow">Série '+Math.min(S.ser+1,s.rep)+' sur '+s.rep+'</div>':'')+
- '<div class="acts">'+(s.m?'<button class="btn alt" data-act="timer">'+(run?'Arrêter':'Lancer '+s.m+' min')+'</button>':'')+'<button class="btn acc" data-act="done">Étape faite</button></div></div>'}
-function passeNext(){var c=cur(), st=steps(); if(c<0)return '';
- return '<div><div class="eyebrow">Ensuite</div>'+st.map(function(s,i){return i>c&&i<=c+4?'<div class="row" style="text-transform:none"><span class="num" style="color:var(--acc);width:54px;flex:none">'+(s.w||clock(s.b))+'</span><span>'+s.t+'</span></div>':''}).join('')+'</div>'}
-function passeHome(){return '<div class="left"><div class="eyebrow">Maintenant</div>'+nowBlock()+'</div><div class="right">'+meal()+passeNext()+'<button class="btn alt" data-go="fiche">Ouvrir la recette</button>'+notes()+'</div>'}
-function passeFiche(){var n=0,t=0; ings().forEach(function(grp,a){grp[1].forEach(function(l,i){t++; if(S.mep[a+'-'+i])n++})});
- return '<div class="left">'+nowBlock()+'<div><div class="eyebrow">Point critique</div><p class="todo">À compléter.</p></div></div><div class="right"><div><div class="eyebrow">Mise en place · '+n+' sur '+t+' pesés</div></div>'+yieldCtl()+mep(false)+'</div>'}
-
-/* ===== C · La Fiche technique : une planche, un tableau ===== */
-function ficheFiche(){var st=steps();
- var tb='<table><thead><tr><th>Ingrédient</th><th class="q">Quantité</th><th class="p">%</th></tr></thead><tbody>'+ings().map(function(grp){return '<tr class="grp"><td colspan="3">'+grp[0]+'</td></tr>'+grp[1].map(function(l){return '<tr><td>'+l[0]+'</td><td class="q">'+l[1]+'</td><td class="p">'+l[2]+'</td></tr>'}).join('')}).join('')+'</tbody></table>';
- var gs='<table><thead><tr><th>Heure</th><th>Geste</th><th>Contrôle</th></tr></thead><tbody>'+st.map(function(s,i){return '<tr'+(S.done[i]?' style="opacity:.45"':'')+'><td class="k">'+(s.w||clock(s.b))+'</td><td><b>'+s.t+'</b><br><span class="mu" style="font-size:14px">'+s.p+'</span></td><td class="num" style="font-size:13px">'+(s.c||'')+'</td></tr>'}).join('')+'</tbody></table>';
- return '<div class="left">'+title()+'<div class="facts"><div><small>Rendement</small><b>'+yieldTxt()+'</b></div><div><small>Farine totale</small><b>'+f(250*k())+' g</b></div><div><small>Plaque</small><b>'+plaque()+'</b></div><div><small>Cuisson</small><b>20 min · 230 °C</b></div></div>'+yieldCtl()+tb+'<p class="src">Pourcentages : farine totale = 100 %.</p></div><div class="right">'+meal()+gs+finish+'</div>'}
-function ficheHome(){var q=(S.q||'').toLowerCase(), hit=!q||'focaccia ligure pains et pâtes poolish'.indexOf(q)>=0;
- return '<div class="left"><div><div class="eyebrow">Index</div><h1 class="h1">Fiches techniques</h1></div><input class="field" id="q" type="search" placeholder="Chercher une recette, un ingrédient" value="'+esc(S.q||'')+'" autocomplete="off"><table><thead><tr><th>Recette</th><th>Catégorie</th><th class="q">Temps</th></tr></thead><tbody>'+(hit?'<tr><td><button data-go="fiche" style="min-height:44px;font-weight:700;color:var(--acc)">Focaccia ligure</button></td><td>Pains et pâtes</td><td class="q">3 h 15</td></tr>':'<tr><td colspan="3" class="mu">Aucune fiche ne correspond.</td></tr>')+'</tbody></table></div>'+
- '<div class="right"><div><div class="eyebrow">Planches de référence</div><button class="row" data-ref="0" style="text-transform:none"><span>Cuissons<small>Températures à cœur</small></span></button><button class="row" data-ref="1" style="text-transform:none"><span>Découpes<small>Tailles de légumes</small></span></button></div>'+notes()+'</div>'}
-function refScreen(){var i=S.refi||0; return '<div class="left">'+ref.apply(null,REFS[i])+'</div><div class="right">'+ref.apply(null,REFS[1-i])+'</div>'}
-
-function railHTML(){var c=cur(), nav='';
- if(S.m==='livre'&&S.screen==='fiche')nav=ri('r-prev','prev','Page précédente',0,S.pg<=0)+ri('r-next','next','Page suivante',0,S.pg>=6);
- var main=S.screen==='home'&&S.m!=='passe'?ri('r-open','book','Ouvrir la focaccia',1):ri('r-done','check','Étape faite',1,c<0);
- return '<div class="g">'+ri('r-home','home','Accueil')+'<span class="sp"></span>'+nav+main+ri('r-note','pen','Note rapide')+'</div><div class="g">'+ri('r-mode','mode','Changer de direction')+'</div>';}
-function render(){
- document.documentElement.dataset.m=S.m;
- var v=$('view'), sc={}; [].forEach.call(v.querySelectorAll('.left,.right'),function(p,i){sc[i]=p.scrollTop}); var vs=v.scrollTop, same=v.dataset.key===S.m+S.screen+S.pg;
- var h=S.screen==='ref'?refScreen():S.m==='livre'?(S.screen==='home'?livreHome():livreFiche()):S.m==='passe'?(S.screen==='home'?passeHome():passeFiche()):(S.screen==='home'?ficheHome():ficheFiche());
- v.dataset.mode=S.m; v.dataset.key=S.m+S.screen+S.pg; v.innerHTML=h+bigHTML();
- if(same){[].forEach.call(v.querySelectorAll('.left,.right'),function(p,i){if(sc[i])p.scrollTop=sc[i]}); v.scrollTop=vs;}
- $('rail').innerHTML=railHTML(); geometry(); wake();
+function yieldCtl(r){
+ if(S.d==='etabli'){var i=r.opts.indexOf(yv(r)); return '<div class="stepper" role="group" aria-label="Rendement"><button data-ys="-1" aria-label="Moins"'+(i<=0?' disabled':'')+'>−</button><b>'+yv(r)+' '+r.unit+'</b><button data-ys="1" aria-label="Plus"'+(i>=r.opts.length-1?' disabled':'')+'>+</button></div>';}
+ return '<div class="yield"><div class="seg" role="group" aria-label="Rendement">'+r.opts.map(function(n){return '<button data-y="'+n+'" aria-pressed="'+(n===yv(r))+'">'+n+'</button>'}).join('')+'</div><span class="rep">'+r.unit+'</span></div>';
 }
-var tt; function toast(m){var t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show')},2400);}
-function stepDone(){var c=cur(), s=steps()[c]; if(c<0)return;
+function ingList(r){return '<div class="ing">'+r.groups.map(function(grp,a){return '<h2>'+grp[0]+'</h2><ul>'+grp[1].map(function(l,i){var id=r.id+a+'-'+i;return '<li>'+(S.d==='etabli'?'<button class="box" data-mep="'+id+'" aria-pressed="'+!!S.mep[id]+'" aria-label="'+l[0]+', pesé"></button>':'')+'<span>'+l[0]+'</span><b>'+qty(r,l[1],l[2])+'</b></li>'}).join('')+'</ul>'}).join('')+'</div>'}
+function ingPane(r){return '<div><div class="eyebrow">'+CATS[r.cat][0]+'</div><h1 class="h1">'+r.name+'</h1><div class="rep">'+r.rep+'</div></div>'+yieldCtl(r)+ingList(r)}
+function prepPane(r){
+ if(!r.steps.length)return '<div class="eyebrow">Préparation</div><p style="font-size:18px">'+r.method+'</p><p class="todo">Progression détaillée à compléter. Fiche d\u2019exemple, tirée de la base Sanji.</p>';
+ var c=cur();
+ return '<div class="meal"><label class="eyebrow" for="meal">Préparation · on mange à</label><input class="field" type="time" id="meal" value="'+S.meal+'"></div><div>'+r.steps.map(function(s,i){var isC=i===c, run=S.tm&&S.tm.i===i;
+  return '<div class="st'+(S.done[i]?' done':'')+(isC?' cur':'')+'"><time>'+(s.w||clock(s.b))+'</time><div><b>'+s.t+'</b><p>'+fill(r,s.p)+'</p>'+(isC&&s.m?'<button class="chip" data-act="timer">'+(s.rep?'Série '+Math.min(S.ser+1,s.rep)+' sur '+s.rep+' · ':'')+'<span data-clock>'+(run?mmss(left()):'lancer '+s.m+' min')+'</span></button>':'')+'</div><button class="ck" data-ck="'+i+'" aria-label="'+s.t+(S.done[i]?', faite':', à faire')+'"></button></div>'}).join('')+'</div>';
+}
+function infoPane(r){return '<div class="eyebrow">'+r.name+' · repères</div><div>'+r.info.map(function(x){return '<div class="info"><b>'+x[0]+'</b>'+x[1]+'</div>'}).join('')+'</div>'}
+function bigPane(r){
+ var mode=arr('fl')||'etape';
+ if(mode==='ingredients'||!r.steps.length)return '<div class="rep">'+r.name+' · '+yv(r)+' '+r.unit+'</div><div class="bigi">'+ingList(r)+'</div>';
+ var c=cur(); if(c<0)return '<div class="big"><div class="l"><div class="t">Focaccia terminée</div></div><div class="r"><button class="btn" data-act="reset">Recommencer</button></div></div>';
+ var s=r.steps[c], run=S.tm&&S.tm.i===c;
+ return '<div class="big"><div class="l"><span class="stepn">Étape '+(c+1)+' sur '+r.steps.length+' · '+(s.w||clock(s.b))+'</span><div class="t">'+s.t+'</div><div class="d">'+fill(r,s.p)+'</div></div><div class="r">'+(s.rep?'<span class="eyebrow">Série '+Math.min(S.ser+1,s.rep)+' sur '+s.rep+'</span>':'')+(s.m?'<span class="clock" data-clock>'+(run?mmss(left()):s.m+':00')+'</span><button class="btn alt" data-act="timer">'+(run?'Arrêter':'Lancer '+s.m+' min')+'</button>':'')+'<button class="btn" data-act="done">Étape faite</button></div></div>';
+}
+function posKey(){var w=innerWidth,h=innerHeight; return Math.min(w,h)<520?(h>w?'fp':'fl'):(w>h?'op':'ov')}
+function arr(k){return S.arr[k||posKey()]}
+function panes(){
+ if(S.scr==='rec'){var r=rec(); return [ingPane(r),prepPane(r),infoPane(r)];}
+ if(S.scr==='tech'){var t=TECH[S.tid]||TECH.saisons; return [t.a(),t.b()];}
+ return [homePane(),listPane()];
+}
+function render(dir){
+ document.documentElement.dataset.d=S.d;
+ var pk=posKey(), P=panes(), two=pk==='op'||pk==='ov', v=$('view'), html, sc=[];
+ S.p=Math.max(0,Math.min(S.p,P.length-(two?2:1)));
+ [].forEach.call(v.children,function(p){sc.push(p.scrollTop)}); var same=v.dataset.key===S.scr+S.p+S.rid+S.tid+pk;
+ if(pk==='fl'&&S.scr==='rec')html='<div class="pane">'+bigPane(rec())+'</div>';
+ else if(two){var a=P[S.p], b=P[S.p+1]||''; if(arr()==='inverse'&&S.scr==='rec'){var x=a;a=b;b=x;} html='<div class="pane">'+a+'</div><div class="pane">'+b+'</div>';}
+ else html='<div class="pane">'+P[S.p]+(S.d==='reliure'?'<div class="folio">'+(S.p+1)+' / '+P.length+'</div>':'')+'</div>';
+ v.dataset.key=S.scr+S.p+S.rid+S.tid+pk; v.className='view'+(dir?' go-'+dir:''); v.innerHTML=html;
+ if(same)[].forEach.call(v.children,function(p,i){if(sc[i])p.scrollTop=sc[i]});
+ var c=cur(), n=P.length-(two?2:1), back=S.scr!=='home'||S.p>0;
+ $('rail').innerHTML='<div class="g">'+ri('r-home','home','Accueil')+ri('r-prev','prev',S.p>0?'Volet précédent':'Retour',0,!back)+ri('r-next','next','Volet suivant',0,S.p>=n)+(S.scr==='rec'&&rec().steps.length?ri('r-done','check','Étape faite',1,c<0):'')+'</div><div class="g">'+ri('r-arr','arr','Changer la disposition')+ri('r-dir','dir','Changer de direction')+'</div>';
+ geometry(); wake();
+}
+var tt; function toast(m){var t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show')},2600);}
+function go(scr,p,dir){S.scr=scr; S.p=p||0; save(); render(dir||'next');}
+function back(){ if(S.p>0){S.p--; save(); render('prev');} else if(S.scr==='rec'){go('home',1,'prev');} else if(S.scr==='tech'){go('home',0,'prev');} }
+function fwd(){S.p++; save(); render('next');}
+function stepDone(){var r=rec('focaccia'), c=cur(), s=r.steps[c]; if(c<0)return;
  if(s.rep&&S.ser<s.rep-1){S.ser++; S.tm=null; toast('Série '+S.ser+' faite. Série '+(S.ser+1)+' sur '+s.rep+'.');}
  else{S.done[c]=true; S.ser=0; if(S.tm&&S.tm.i===c)S.tm=null;}
  save(); render();}
-function timer(){var c=cur(), s=steps()[c]; if(c<0||!s.m)return; unlock();
+function timer(){var c=cur(), s=rec('focaccia').steps[c]; if(c<0||!s.m)return; unlock();
  if(S.tm&&S.tm.i===c)S.tm=null; else S.tm={i:c,end:Date.now()+s.m*60000,t:s.t}; save(); render();}
+function arrange(){var k=posKey(), msg;
+ if(k==='fl'){S.arr.fl=arr('fl')==='ingredients'?'etape':'ingredients'; msg='Fermé en paysage : '+(S.arr.fl==='etape'?'l\u2019étape en cours':'les ingrédients')+' en grand.';}
+ else if(k==='op'||k==='ov'){S.arr[k]=arr(k)==='inverse'?'normal':'inverse'; msg=(k==='op'?'Ouvert en paysage':'Ouvert en portrait')+' : '+(S.arr[k]==='inverse'?'préparation '+(k==='op'?'à gauche':'en haut')+', ingrédients '+(k==='op'?'à droite':'en bas'):'ingrédients '+(k==='op'?'à gauche':'en haut')+', préparation '+(k==='op'?'à droite':'en bas'))+'.';}
+ else msg='Téléphone fermé : un volet à la fois. Rien à réagencer ici.';
+ save(); render(); toast(msg);}
 document.addEventListener('click',function(e){
- var b=e.target.closest&&e.target.closest('button'); if(!b)return; var ds=b.dataset, step=innerWidth>=600?2:1;
- if(b.id==='r-home'){S.screen='home'; save(); render();}
- else if(b.id==='r-open'||ds.go){S.screen='fiche'; S.pg=0; save(); render();}
- else if(b.id==='r-prev'){S.pg=Math.max(0,S.pg-step); save(); render();}
- else if(b.id==='r-next'){S.pg=Math.min(6,S.pg+step); save(); render();}
+ var b=e.target.closest&&e.target.closest('button'); if(!b)return; var ds=b.dataset, r=rec();
+ if(b.id==='r-home')go('home',0,'prev');
+ else if(b.id==='r-prev')back();
+ else if(b.id==='r-next')fwd();
  else if(b.id==='r-done'||ds.act==='done')stepDone();
- else if(b.id==='r-mode'){var i=(MODES.map(function(x){return x[0]}).indexOf(S.m)+1)%MODES.length; S.m=MODES[i][0]; if(S.screen==='ref')S.screen='home'; save(); render(); toast('Direction : '+MODES[i][1]);}
- else if(b.id==='r-note'){$('sheet').hidden=false; $('notetxt').value=''; $('notetxt').focus();}
- else if(b.id==='notecancel'){$('sheet').hidden=true;}
- else if(b.id==='notesave'){var t=$('notetxt').value.trim(); if(t){S.notes.push({t:t,d:new Date().toLocaleString('fr-CH',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}); save();} $('sheet').hidden=true; render(); if(t)toast('Note gardée.');}
- else if(ds.unit){S.unit=ds.unit; S.base=ds.unit==='pers'?2:250; save(); render();}
- else if(ds.base){S.base=+ds.base; save(); render();}
+ else if(b.id==='r-arr')arrange();
+ else if(b.id==='r-dir'){var i=(DIRS.map(function(x){return x[0]}).indexOf(S.d)+1)%DIRS.length; S.d=DIRS[i][0]; save(); render(); toast('Direction : '+DIRS[i][1]);}
+ else if(ds.cat!=null){S.cat=+ds.cat; S.q=''; go('home',posKey()==='fp'||posKey()==='fl'?1:0);}
+ else if(ds.rid){S.rid=ds.rid; go('rec',0);}
+ else if(ds.tid){S.tid=ds.tid; go('tech',0);}
+ else if(ds.y){S.y[r.id]=+ds.y; save(); render();}
+ else if(ds.ys){var j=r.opts.indexOf(yv(r))+ +ds.ys; if(r.opts[j]){S.y[r.id]=r.opts[j]; save(); render();}}
  else if(ds.mep){if(S.mep[ds.mep])delete S.mep[ds.mep]; else S.mep[ds.mep]=true; save(); render();}
- else if(ds.ck!=null){var j=+ds.ck; if(S.done[j])delete S.done[j]; else S.done[j]=true; if(S.tm&&S.done[S.tm.i])S.tm=null; S.ser=0; save(); render();}
+ else if(ds.ck!=null){var n=+ds.ck; if(S.done[n])delete S.done[n]; else S.done[n]=true; if(S.tm&&S.done[S.tm.i])S.tm=null; S.ser=0; save(); render();}
  else if(ds.act==='timer')timer();
- else if(ds.act==='reset'){S.done={}; S.mep={}; S.tm=null; S.ser=0; save(); render();}
- else if(ds.ref!=null){if(S.m==='livre'){S.screen='fiche'; S.pg=+ds.ref;} else {S.screen='ref'; S.refi=+ds.ref;} save(); render();}
- else if(ds.cat!=null)toast(CATS[+ds.cat][2]?'Pains et pâtes : 1 recette.':CATS[+ds.cat][0]+' : aucune recette pour l\u2019instant.');
+ else if(ds.act==='reset'){S.done={}; S.tm=null; S.ser=0; save(); render();}
  else if(b.id==='alarmok'){$('alarm').hidden=true; stopRing();}
 });
 document.addEventListener('change',function(e){ if(e.target.id==='meal'&&e.target.value){S.meal=e.target.value; save(); render();} });
-document.addEventListener('input',function(e){ if(e.target.id==='q'){S.q=e.target.value; save(); var p=e.target.selectionStart; render(); var n=$('q'); if(n){n.focus(); try{n.setSelectionRange(p,p)}catch(x){}}} });
-/* Le Livre : glisser pour tourner la page. Le geste part du contenu, pas du bord de l'écran. */
+document.addEventListener('input',function(e){ if(e.target.id==='q'){S.q=e.target.value; save(); var two=posKey()==='op'||posKey()==='ov'; if(two){var p=e.target.selectionStart; render(); var n=$('q'); if(n){n.focus(); try{n.setSelectionRange(p,p)}catch(x){}}}} });
+document.addEventListener('keydown',function(e){ if(e.target.id==='q'&&e.key==='Enter'){e.target.blur(); if(posKey()==='fp'||posKey()==='fl')go('home',1);} });
+/* Glisser pour tourner le volet. Le geste part du contenu, pas du bord de l'écran. */
 var sw=null;
-$('view').addEventListener('pointerdown',function(e){ sw=(e.clientX>24&&e.clientX<innerWidth-90)?{x:e.clientX,y:e.clientY,t:Date.now()}:null; });
+$('view').addEventListener('pointerdown',function(e){ sw=(e.clientX>24&&e.clientX<innerWidth-90&&!(e.target.closest&&e.target.closest('input')))?{x:e.clientX,y:e.clientY,t:Date.now()}:null; });
 $('view').addEventListener('pointerup',function(e){ if(!sw)return; var dx=e.clientX-sw.x, dy=e.clientY-sw.y, dt=Date.now()-sw.t; sw=null;
- if(S.m==='livre'&&S.screen==='fiche'&&Math.abs(dx)>70&&Math.abs(dy)<45&&dt<700){var st=innerWidth>=600?2:1; S.pg=Math.max(0,Math.min(6,S.pg+(dx<0?st:-st))); save(); render();} });
+ if(Math.abs(dx)>70&&Math.abs(dy)<45&&dt<700){ if(dx<0){var pk=posKey(), n=panes().length-(pk==='op'||pk==='ov'?2:1); if(S.p<n)fwd();} else back(); } });
 
-/* Minuteur : heure de fin enregistrée, sonnerie qui passe en mode silencieux, alarme plein écran */
 var ac, ringT;
 function unlock(){try{ if(navigator.audioSession)navigator.audioSession.type='playback'; var AC=window.AudioContext||window.webkitAudioContext; ac=ac||new AC(); ac.resume(); }catch(e){}}
 function beep(){try{for(var i=0;i<3;i++){var o=ac.createOscillator(),v=ac.createGain();o.frequency.value=880;v.gain.value=.25;o.connect(v);v.connect(ac.destination);o.start(ac.currentTime+i*.35);o.stop(ac.currentTime+i*.35+.2);}}catch(e){}}
@@ -356,7 +365,7 @@ function tick(){ if(!S.tm)return; var r=left();
  if(r<=0){var t=S.tm.t; S.tm=null; save(); render(); $('alarmt').textContent='Minuteur terminé : '+t; $('alarm').hidden=false; $('alarmok').focus(); beep(); stopRing(); ringT=setInterval(beep,2500);} }
 setInterval(tick,500);
 var lock=null;
-function wake(){ if(!('wakeLock' in navigator))return; var want=S.screen==='fiche'||!!S.tm||S.m==='passe';
+function wake(){ if(!('wakeLock' in navigator))return; var want=S.scr==='rec'||!!S.tm;
  if(want&&!lock&&!document.hidden)navigator.wakeLock.request('screen').then(function(l){lock=l; l.addEventListener('release',function(){lock=null})},function(){});
  else if(!want&&lock)lock.release(); }
 document.addEventListener('visibilitychange',function(){ if(!document.hidden){wake(); tick(); later();} });
@@ -372,7 +381,7 @@ function geometry(){
  var d=oh-innerHeight; de.style.setProperty('--foldy',(d>0&&d<200?innerHeight-oh/2:innerHeight/2)+'px');
 }
 function later(){[60,300,700,1300,2500].forEach(function(t){setTimeout(geometry,t)})}
-var lastW=innerWidth; addEventListener('resize',function(){later(); if(Math.abs(innerWidth-lastW)>40){lastW=innerWidth; render();}}); addEventListener('orientationchange',later);
+var lastK=''; addEventListener('resize',function(){later(); var k=posKey(); if(k!==lastK){lastK=k; render();}}); addEventListener('orientationchange',later);
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
 document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.length>1)e.preventDefault(); },{passive:false});
 document.addEventListener('contextmenu',function(e){ if(!(e.target.closest&&e.target.closest('input')))e.preventDefault(); });

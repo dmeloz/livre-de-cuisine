@@ -30,15 +30,16 @@ Mesures relevées sur le vrai téléphone le 27 décembre 2026, app posée sur l
 | Pli | Ligne où l'écran ouvert se plie. Non détectable en web, placé par calcul | paysage : mesuré ; portrait : calculé, à vérifier | 5 |
 | Marge du pli | Bande laissée vide de part et d'autre du pli | 16 points mesurés en paysage ; valeur de travail 72 points | 5 |
 | Double page | Ouvert en paysage : deux pages séparées par la marge du pli | défini | 5 |
-| Haut et bas | Ouvert en portrait : deux zones séparées par un pli horizontal | à définir | 5 |
-| Page seule | Fermé en portrait : une page à la fois dans la zone libre | à définir | 7 |
-| Vue de loin | Fermé en paysage : une information en très grand | à définir | 7 |
-| Barre latérale | Boutons d'action dans une colonne sur le côté, dans toutes les positions | fermé : validé ; ouvert : défini, à tester | 6 |
+| Feuille | Ouvert en portrait, à plat : tout le contenu sur une page, comme un grand iPhone | défini, validé par D. | 7 |
+| Haut et bas | Ouvert en portrait, posé comme un ordinateur : on lit en haut, on touche en bas. Se choisit par un bouton | défini | 5 |
+| Page seule | Fermé en portrait : un volet à la fois dans la zone libre, ce qui se touche en bas | défini | 7 |
+| Petite double page | Fermé en paysage ou en tente : deux volets sans pli dans une fiche, un seul à l'accueil. L'information en très grand est un réglage | défini, validé par D. | 7 |
+| Barre d'outils (toolbar) | Boutons d'action, sur la même ligne que l'île dynamique, à l'autre bout | constaté par D. dans les quatre positions | 6 |
 | Barre du bas en deux groupes | Abandonnée téléphone ouvert (choix de D.). Ne sert plus qu'en affichage normal | défini | 6 |
 | Message | Texte bref qui confirme une action | défini | 6 |
-| Affichage normal | Réglage qui coupe la barre latérale et l'élargissement de la page | défini | 6 |
+| Affichage normal | Réglage qui coupe la barre d'outils du Duo et l'élargissement de la page | défini | 6 |
 | Continuité | Ouvrir, fermer ou tourner ne perd rien | règle posée, détail à définir | 7 |
-| Gestes de page, onglets | Tourner une page en glissant, onglets sur le bord | à définir | 7 |
+| Gestes de page | La page suit le doigt et tourne. Un coin relevé en bas fait la même chose | essayé sur le Duo, validé par D. | 13 |
 
 ## 2. Positions, fenêtre, zones
 
@@ -89,7 +90,7 @@ Les zones réservées arrivent parfois en retard après une rotation ou une ouve
 
 **Bandeau du haut.** 82 points en haut de l'écran que la page ne reçoit pas. En portrait ouvert il est toujours là : fenêtre de 869 points pour un écran de 951. Ailleurs il apparaît par moments (section 2). Il se calcule : `outerHeight - innerHeight`. Relevé avec `apple-mobile-web-app-status-bar-style` à `default`. Ces 82 points valent pour la barre d'état `default`. Avec `black-translucent`, la fenêtre passe dessous : les tailles de fenêtre du tableau de la section 2 sont alors à remesurer téléphone ouvert.
 
-**Barre latérale sous la caméra** (fermé). À 461 points de large, les boutons sont alignés sous la caméra et répondent au toucher : constaté par D.
+**Barre d'outils sous la caméra** (fermé). À 461 points de large, les boutons sont alignés sous la caméra et répondent au toucher : constaté par D.
 
 ## 5. Pli, double page, haut et bas
 
@@ -114,36 +115,43 @@ Avec la fenêtre mesurée : page de gauche 412 points de large, page de droite 4
 
 ## 6. Barres, message, affichage normal
 
-**Barre latérale.** Les actions vont dans une colonne sur le côté dans toutes les positions. Il n'y a pas de barre du bas, téléphone ouvert compris : choix de D. du 27 décembre 2026, parce que c'est la logique du Duo et que la hauteur est comptée en paysage (une barre du bas y prenait 106 points sur 587).
+**Barre d'outils (toolbar).** Les boutons d'action. Il n'y a pas de barre du bas, téléphone ouvert compris : choix de D. du 27 décembre 2026. Sa place suit une seule règle, détaillée plus bas : **sur la même ligne que l'île dynamique, à l'autre bout**.
 
-- **Fermé** : dans la colonne de l'heure, sous la caméra. Tout est dans le skill `iphone-duo-sidebar-by-d`, dont le script s'adapte à 461 points (il accepte 460 à 472). À 461 points, les boutons sont alignés sous la caméra et répondent au toucher : constaté par D.
-- **Ouvert, paysage** : dans les 84 points réservés à droite, où le téléphone met l'heure et la batterie. Les boutons répondent au toucher, mais placés à 164 points du haut (valeur du téléphone fermé) ils touchent encore l'heure, la batterie ou l'île dynamique : constaté par D. (page v0.4). La bonne valeur est à relever avec le réglage « Colonne des boutons » de la page v0.5. Quand le bandeau du haut est affiché, l'heure n'est plus dans la colonne et les boutons remontent.
-- **Île dynamique** : pendant une activité en direct (un appel, par exemple), elle s'allonge dans la colonne et recouvre le premier bouton placé à 164 points : constaté par D. Une page web ne peut pas le savoir. Il faut donc laisser en permanence la place de l'île agrandie avant le premier bouton. Longueur à mesurer avec le réglage « Colonne des boutons » de la page de mesure.
-- **Ouvert, portrait** : colonne de 72 points à droite. Rien n'y est réservé par le téléphone. Un groupe en haut, un groupe en bas, rien à la hauteur du pli.
-- La double page devient inégale en paysage ouvert : page de gauche 412 points, page de droite 340 points.
+| Position | Île dynamique | Barre d'outils | Statut |
+|---|---|---|---|
+| Fermé, portrait | Debout, en haut de la colonne de l'heure | Debout dans la colonne, boutons en bas | constaté par D. |
+| Fermé, paysage ou en tente | Debout dans la colonne, du côté de la caméra | Debout dans la colonne, boutons à l'opposé de la caméra | constaté par D. |
+| Ouvert, paysage | Debout, en haut de la colonne de droite (84 points) | Debout dans cette colonne, boutons en bas à droite | constaté par D. |
+| Ouvert, portrait | Couchée, en haut à droite | Couchée en haut, depuis la gauche, à la hauteur de l'île | constaté par D., avec `black-translucent` |
+
+- Fermé : le placement dans la colonne de l'heure vient du skill `iphone-duo-sidebar-by-d`, dont le script s'adapte à 461 points (il accepte 460 à 472).
+- Cinq boutons au plus, cibles de 44 points, une seule action en couleur.
+- L'ancienne idée (une colonne à droite dans toutes les positions, premier bouton à 164 points du haut) est abandonnée : en portrait ouvert elle mettait la barre loin de l'île, et à 164 points les boutons touchaient l'heure et l'île en paysage ouvert.
+- Après une rotation, le téléphone met ses zones à jour avec du retard : la barre peut rester une seconde au mauvais endroit, puis se replace. Revérifie plusieurs fois (60, 300, 700, 1300, 2500 millisecondes).
 
 ```css
-@media (min-width:600px) and (min-height:481px){            /* téléphone ouvert */
-  body.rm .rail{display:flex;position:fixed;top:0;right:0;bottom:0;box-sizing:border-box;
-    width:max(72px,env(safe-area-inset-right));
-    padding:max(16px,env(safe-area-inset-top)) clamp(0px,calc(env(safe-area-inset-right) - 72px),12px) max(16px,env(safe-area-inset-bottom)) 0;
-    flex-direction:column;justify-content:space-between;align-items:center;background:transparent}
-  html.clock-side body.rm .rail{padding-top:164px}          /* l'heure est dans la colonne */
-  body.rm .app{padding-right:calc(max(72px,env(safe-area-inset-right)) + 16px)}
-}
+/* Par défaut : barre debout dans la colonne, boutons au bout opposé à l'île. */
+.rail{position:fixed;top:0;right:0;bottom:0;width:max(72px,env(safe-area-inset-right));display:flex;flex-direction:column;justify-content:flex-end;gap:10px;align-items:center;
+  padding:max(16px,env(safe-area-inset-top)) clamp(0px,calc(env(safe-area-inset-right) - 72px),12px) max(16px,env(safe-area-inset-bottom)) 0}
+/* Île couchée en haut à droite : barre couchée en haut, depuis la gauche, à la hauteur de l'île. */
+html.bar-top .rail{top:0;left:0;right:auto;bottom:auto;width:auto;height:max(60px,env(safe-area-inset-top));
+  padding:max(0px,calc(env(safe-area-inset-top) - 68px)) 0 0 max(12px,env(safe-area-inset-left));
+  flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:8px}
+html.bar-top .rail .g{flex-direction:row-reverse;width:auto}
+html.bar-top .app{padding-top:calc(max(60px,env(safe-area-inset-top)) + 4px);padding-right:max(18px,env(safe-area-inset-right))}
 ```
 
 ```js
-/* L'heure est dans la colonne de droite si la fenêtre est aussi haute que l'écran. */
-var open=Math.min(innerWidth,innerHeight)>=520, right=/* env(safe-area-inset-right) lu sur un élément témoin */0;
-document.documentElement.classList.toggle('clock-side', open&&innerWidth>innerHeight&&right>=50&&outerHeight-innerHeight<40);
+/* l et r : env(safe-area-inset-left) et -right, lus sur un élément témoin. */
+var open=Math.min(innerWidth,innerHeight)>=520, side=open&&innerWidth>innerHeight&&r>=50;   /* ouvert en paysage : l'île est dans la colonne de droite */
+document.documentElement.classList.toggle('bar-top', open&&!side);                          /* ouvert en portrait : barre couchée en haut */
 ```
 
 **Barre du bas en deux groupes.** Abandonnée téléphone ouvert. Elle ne reste que pour l'affichage normal : un groupe par page, séparés par la marge du pli.
 
 **Message.** En haut de la fenêtre, loin des barres. Fermé : dans la zone libre, jamais sous la colonne de l'heure. Ouvert en paysage : sur la page de gauche seulement, jamais à cheval sur le pli. Il disparaît seul et ne recouvre aucun bouton d'action.
 
-**Affichage normal.** Un réglage qui coupe la barre latérale et l'élargissement de la page, pour revenir au comportement d'un iPhone ordinaire. Il s'enregistre sur l'appareil et s'applique avant le premier affichage.
+**Affichage normal.** Un réglage qui coupe la barre d'outils du Duo et l'élargissement de la page, pour revenir au comportement d'un iPhone ordinaire. Il s'enregistre sur l'appareil et s'applique avant le premier affichage.
 
 **Cibles.** 44 points au moins. 56 points pour une action faite les mains occupées ou mouillées.
 
@@ -325,9 +333,8 @@ Pour ajouter un essai : une section dans `proto/essais.html` du dépôt (questio
 
 - Séparer « posé comme un ordinateur » de « en main » par l'immobilité du téléphone : idée non testée.
 
-- Barre latérale téléphone ouvert, en portrait : réponse des boutons.
 - Cause du bandeau du haut qui apparaît par moments.
-- Place du premier bouton de la colonne, par position, île dynamique agrandie comprise (164 points ne suffisent pas en paysage ouvert).
+- Avec `black-translucent`, tailles de fenêtre et zones téléphone ouvert : à remesurer avec la page de mesure, qui garde encore l'ancien réglage.
 - Ouvert, portrait : position du pli dans la fenêtre (393,5 points calculés).
 - Son en mode silencieux sans session audio « playback ».
 - Points par millimètre, pour dessiner à taille réelle (environ 6 attendu, non mesuré).
@@ -348,3 +355,4 @@ Pour ajouter un essai : une section dans `proto/essais.html` du dépôt (questio
 - 28 décembre 2026 : règle de la barre d'outils écrite (même ligne que l'île, à l'autre bout). Barre couchée en haut à gauche téléphone ouvert. Essai du bandeau lancé.
 - 28 décembre 2026 : ouvert en paysage, la barre reste debout en bas de la colonne de droite, même quand le bandeau du haut est présent. Corrigé après une capture de D.
 - 28 décembre 2026 : barre d'état `black-translucent` adoptée. La barre d'outils est sur la ligne de l'île en portrait ouvert, constaté par D. Les trois autres positions restent à constater avec ce réglage.
+- 28 décembre 2026 : section 6 réécrite autour de la barre d'outils, texte et code de l'ancienne colonne à droite retirés, tableau des structures mis à jour. Nom interne du skill, choisi par D. : « Duo Layout ».

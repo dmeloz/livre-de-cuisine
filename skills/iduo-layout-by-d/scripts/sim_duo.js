@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Simulation d'une page web sur l'iPhone Duo, dans les sept cas du skill iphone-duo-web-structure-by-d.
+/* Simulation d'une page web sur l'iPhone Duo, dans les sept cas du skill iduo-layout-by-d.
    Usage : node sim_duo.js <dossier du site> [page=index.html] [dossier des captures] [marge du pli en points=72]
    Chrome ne connaît pas env(safe-area-inset-*) : la page est servie avec les zones réservées écrites en dur.
    Il faut Playwright (require('playwright')). Sortie 1 s'il y a un échec. */

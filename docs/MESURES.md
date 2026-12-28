@@ -1,6 +1,6 @@
 # Mesures de l'iPhone Duo
 
-Rapport brut de la page de mesure. La lecture et les règles qui en découlent sont dans `skills/iphone-duo-web-structure-by-d/SKILL.md`.
+Rapport brut de la page de mesure. La lecture et les règles qui en découlent sont dans `skills/iduo-layout-by-d/SKILL.md`.
 
 ## 27 décembre 2026, page v0.1, app ouverte depuis l'icône (Safari 27.3.1)
 

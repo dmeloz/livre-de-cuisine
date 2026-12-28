@@ -1,13 +1,14 @@
----
-name: iphone-duo-web-structure-by-d
-description: Référence complète de la structure des apps web et PWA sur l'iPhone Duo (pliable). Nomme et définit chaque structure propre au Duo (positions, fenêtre, colonne de l'heure, zone libre, pli, double page, barres, message), avec les mesures relevées sur le vrai téléphone, ce qui marche ou non en web (écran allumé, stockage, vibration, détection du pli), le code minimal, une page de mesure et une simulation. À utiliser dès qu'on conçoit, corrige, teste ou publie une page, une app web ou une PWA pour l'iPhone Duo, ou qu'il est question d'écran plié ou déplié, de pli, de double page, de zones sûres ou de mise en page sur le Duo, même si ce skill n'est pas cité. À compléter chaque fois qu'une nouvelle structure est définie et validée. Complète iphone-duo-sidebar-by-d (barre latérale). By D.
----
+<!-- Copie autonome du skill iduo-layout-by-d, pour tout modèle ou toute conversation.
+     À donner au début d'un travail sur une page, une app web ou une PWA pour l'iPhone Duo.
+     Les fichiers cités (assets/mesure.html, assets/essais.html, scripts/sim_duo.js) sont dans le dossier du skill :
+     https://github.com/dmeloz/livre-de-cuisine/tree/main/skills/iduo-layout-by-d
+     Source : SKILL.md du même dossier. Ne modifie pas cette copie à la main, régénère-la avec skills/build.py. -->
 
-# iPhone Duo web : structure des apps (By D.)
+# iDuo Layout by D. : structure des apps web sur l'iPhone Duo
 
 Référence commune à toutes les apps web et PWA sur l'iPhone Duo. Elle nomme chaque structure propre au Duo, la définit, donne ses tailles et son code minimal.
 
-Mesures et constats relevés sur le vrai téléphone les 27 et 28 décembre 2026, app posée sur l'écran d'accueil, Safari 27.3.1, avec la page de mesure (`assets/mesure.html`) et la page d'essais (`assets/essais.html`). Ils décrivent ce que reçoit une page web, pas l'écran physique. Tout ce qui est marqué validé ou constaté tourne dans l'app « Livre de cuisine », bêta 1.1. Nom d'usage de ce skill : « Duo Layout ».
+Mesures et constats relevés sur le vrai téléphone les 27 et 28 décembre 2026, app posée sur l'écran d'accueil, Safari 27.3.1, avec la page de mesure (`assets/mesure.html`) et la page d'essais (`assets/essais.html`). Ils décrivent ce que reçoit une page web, pas l'écran physique. Tout ce qui est marqué validé ou constaté tourne dans l'app « Livre de cuisine », bêta 1.1. Ce skill s'appelait « iphone-duo-web-structure-by-d » jusqu'à la version 0.9.0.
 
 ## Comment lire et tenir ce fichier
 
@@ -393,3 +394,4 @@ Pour ajouter un essai : une section dans `outils/essais.html` du dépôt (questi
 - 28 décembre 2026 : barre d'état `black-translucent` adoptée. La barre d'outils est sur la ligne de l'île en portrait ouvert, constaté par D. Les trois autres positions restent à constater avec ce réglage.
 - 28 décembre 2026 : section 6 réécrite autour de la barre d'outils, texte et code de l'ancienne colonne à droite retirés, tableau des structures mis à jour. Nom interne du skill, choisi par D. : « Duo Layout ».
 - 28 décembre 2026 : skill aligné sur l'app « Livre de cuisine » bêta 1.1. Section 7 réécrite avec les mises en page et les gestes validés, haut et bas défini, message, saisie et clavier, contrôle des textes.
+- 28 décembre 2026 : skill renommé « iDuo Layout by D. » (`iduo-layout-by-d`), à la demande de D. Ancien nom : `iphone-duo-web-structure-by-d`.

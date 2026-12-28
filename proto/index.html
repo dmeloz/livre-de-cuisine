@@ -319,6 +319,7 @@ function outils(){return '<div><div class="eyebrow">Outils</div>'+techList()+'</
 function homePane(){
  /* Fermé en portrait, on tient d'une main : la recherche est en bas, sous le pouce. */
  if(posKey()==='fp')return '<div><div class="eyebrow">Mon carnet</div><h1 class="h1">Livre de cuisine</h1></div>'+saison()+outils()+tiles()+signet()+'<div class="lowq">'+search()+'</div>';
+ if(posKey()==='fl')return search()+signet()+tiles(' t3')+saison()+outils();
  return search()+signet()+tiles()+saison()+outils();
 }
 /* Ouvert en portrait, à plat : tout l'accueil sur une feuille, les recettes de la catégorie choisie dessous. */
@@ -362,6 +363,8 @@ function bigPane(r){
 }
 /* Une mise en page par position. one : un volet. two : double page. sheet : une feuille entière. pose : lire en haut, toucher en bas. big : l'étape en grand. */
 function layout(){var k=posKey(); if(k==='fp')return 'one'; if(k==='op')return 'two'; if(k==='ov')return S.arr.ov==='pose'?'pose':'sheet';
+ /* Téléphone fermé, l'accueil tient toujours sur un seul volet, en portrait comme en paysage. */
+ if(S.scr==='home')return 'one';
  return (S.arr.fl==='etape'&&S.scr==='rec'&&rec().steps.length)?'big':'two'}
 function isTwo(){return layout()!=='one'}
 function posKey(){var w=innerWidth,h=innerHeight; return Math.min(w,h)<520?(h>w?'fp':'fl'):(w>h?'op':'ov')}

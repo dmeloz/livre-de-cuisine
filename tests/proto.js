@@ -8,6 +8,7 @@ for(const [name,w,h,q] of CASES){
  const pg=await b.newPage({viewport:{width:w,height:h},hasTouch:true}); const errs=[]; pg.on('pageerror',e=>errs.push(String(e)));
  await pg.goto('file://'+process.cwd()+'/proto/index.html?'+q); await pg.waitForTimeout(400);
  const lay=()=>pg.evaluate(()=>document.getElementById('view').className);
+ if(w===678&&(await pg.locator('#view .pane').count())!==1)F(name+' accueil en deux parties');
  // accueil : catégorie, puis recette
  await pg.locator('.tile[data-cat="1"]').first().click(); await pg.waitForTimeout(350);
  if(!(await pg.locator('.row[data-rid="blanquette"]').first().isVisible()))F(name+' liste des plats');

@@ -5,7 +5,7 @@ const SCREENS=['scr=home','scr=home&p=1','scr=rec','scr=rec&p=1','scr=rec&p=3','
 (async()=>{const b=await chromium.launch({args:['--no-proxy-server']}); let bad=0;
 for(const [name,w,h,q] of CASES)for(const sc of SCREENS)for(const y of [2,8]){
  const pg=await b.newPage({viewport:{width:w,height:h}});
- await pg.goto('file://'+process.cwd()+'/index.html?'+sc+'&'+q); await pg.evaluate(y=>{const s=JSON.parse(localStorage.getItem('ldc-app-v1')||'{}'); s.y={focaccia:y,blanquette:24,poulet:30}; localStorage.setItem('ldc-app-v1',JSON.stringify(s))},y); await pg.reload(); await pg.waitForTimeout(700);
+ await pg.goto('file://'+process.cwd()+'/index.html?'+sc+'&'+q); await pg.evaluate(y=>{const s=JSON.parse(localStorage.getItem('ldc-app-v1')||'{}'); s.y={focaccia:y,blanquette:24,poulet:30}; localStorage.setItem('ldc-app-v1',JSON.stringify(s))},y); await pg.reload(); await pg.addStyleTag({content:'#view *{letter-spacing:.06em!important}'}); await pg.waitForTimeout(700);
  const out=await pg.evaluate(()=>{const R=[], vis=e=>{const r=e.getBoundingClientRect(); return r.width>0&&r.height>0};
   const txt=e=>(e.innerText||'').trim().replace(/\s+/g,' ').slice(0,40);
   // 1. un texte ne dépasse pas la case qui le contient

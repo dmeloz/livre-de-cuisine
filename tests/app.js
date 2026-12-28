@@ -20,7 +20,7 @@ for(const [name,w,h,q] of CASES){
  await pg.click('#r-prev'); await pg.waitForTimeout(350); if((await st(pg)).scr!=='home')F(name+' retour');
  // sommaire en carrousel
  await pg.click('#r-menu'); await pg.waitForTimeout(400);
- const nb=await pg.evaluate(()=>{const n=document.getElementById('nav').getBoundingClientRect(), r=document.getElementById('rail').getBoundingClientRect(); return n.left<-1||n.right>innerWidth+1||n.bottom>innerHeight+1||!(n.right<=r.left+1||n.left>=r.right-1)});
+ const nb=await pg.evaluate(()=>{const n=document.getElementById('nav').getBoundingClientRect(), r=document.getElementById('rail').getBoundingClientRect(); return n.left<-1||n.right>innerWidth+1||n.bottom>innerHeight+1||!(n.right<=r.left+1||n.left>=r.right-1||n.top>=r.bottom-1||n.bottom<=r.top+1)});
  if(nb)F(name+' sommaire mal placé');
  await pg.click('[data-nav="rid:focaccia"]'); await pg.waitForTimeout(400);
  const L=await lay();
@@ -86,8 +86,8 @@ for(const [name,w,h,q] of CASES){
  await pg.setInputFiles('#imp',file); await pg.waitForTimeout(500); if(!(await R(pg)).find(r=>r.name==='Importée'))F(name+' import');
  // page technique, boutons, débordement
  await pg.click('#r-menu'); await pg.waitForTimeout(350); await pg.click('[data-nav="tid:cuissons"]'); await pg.waitForTimeout(350); if(!(await pg.locator('.reg').isVisible()))F(name+' page technique');
- const rb=await pg.evaluate(()=>{const bs=[...document.querySelectorAll('#rail button')].map(e=>e.getBoundingClientRect()); return {last:Math.max(...bs.map(r=>r.bottom)), small:bs.some(r=>r.height<44), n:bs.length}});
- if(rb.small||rb.n>5)F(name+' boutons '+JSON.stringify(rb)); if(w!==678&&rb.last<h-120)F(name+' boutons pas ancrés en bas');
+ const rb=await pg.evaluate(()=>{const bs=[...document.querySelectorAll('#rail button')].map(e=>e.getBoundingClientRect()); return {last:Math.max(...bs.map(r=>r.bottom)), left:Math.min(...bs.map(r=>r.left)), top:Math.min(...bs.map(r=>r.top)), small:bs.some(r=>r.height<44), n:bs.length}});
+ if(rb.small||rb.n>5)F(name+' boutons '+JSON.stringify(rb)); if(w===461&&rb.last<h-120)F(name+' boutons pas ancrés en bas'); if(w>600&&w!==678&&!(rb.left<30&&rb.top<12&&rb.last<80))F(name+' barre pas couchée en haut à gauche '+JSON.stringify(rb));
  if(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))F(name+' débordement');
  // rechargement : tout est gardé
  await pg.reload(); await pg.waitForTimeout(400); if((await R(pg)).length!==6||!(await st(pg)).fav[n.id])F(name+' données perdues au rechargement');

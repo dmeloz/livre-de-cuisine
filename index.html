@@ -59,7 +59,7 @@ h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
 .todo{color:var(--mu);font-size:15px}
 
 .app{position:absolute;top:0;left:0;right:0;bottom:var(--kb,0px);--pr:max(72px,env(safe-area-inset-right));
-  padding:max(14px,env(safe-area-inset-top)) calc(var(--pr) + 14px) max(12px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+  --pt:max(14px,env(safe-area-inset-top));padding:var(--pt) calc(var(--pr) + 14px) max(12px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 .view{height:100%;display:flex;flex-direction:column}
 .pane{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;overscroll-behavior:contain;flex:1;touch-action:pan-y}
 /* Le mouvement a un sens : entrer dans une fiche monte du bas, en sortir redescend, tourner une page pivote. */
@@ -109,6 +109,16 @@ html.anchor-start .rail{justify-content:flex-start}
   html.rail-left .app{padding-left:calc(max(56px,env(safe-area-inset-left)) + 16px);padding-right:max(20px,env(safe-area-inset-right))}
   .ri{min-height:46px}.ri .ic{width:44px;height:44px}
 }
+/* La règle de la barre : sur la même ligne que l'île dynamique, à l'autre bout.
+   Île debout dans la colonne de l'heure : barre debout dans cette colonne, à l'opposé de la caméra (cas par défaut, ci-dessus).
+   Île couchée en haut à droite (téléphone ouvert, sauf quand l'heure est dans la colonne de droite) : barre couchée en haut, depuis la gauche.
+   L'ordre des boutons se lit en s'éloignant de l'île : le plus utilisé est le plus loin d'elle. */
+html.bar-top .rail{top:0;left:0;right:auto;bottom:auto;width:auto;height:max(60px,env(safe-area-inset-top));padding:0 0 0 max(12px,env(safe-area-inset-left));flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:8px}
+html.bar-top .rail .g{flex-direction:row-reverse;width:auto;gap:2px}
+html.bar-top .ri{width:54px;min-height:50px}
+html.bar-top .app{--pr:0px;--pt:calc(max(60px,env(safe-area-inset-top)) + 4px);padding-right:max(18px,env(safe-area-inset-right))}
+html.bar-top .toast{top:auto;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateY(8px)}
+html.bar-top .toast.show{transform:none}
 /* Ouvert, paysage : deux volets, le pli entre les deux */
 @media (min-width:800px) and (orientation:landscape){
   .app{padding-left:max(28px,env(safe-area-inset-left))}
@@ -117,8 +127,8 @@ html.anchor-start .rail{justify-content:flex-start}
 /* Ouvert, portrait : par défaut une seule page, comme un grand iPhone. Posé comme un ordinateur (réglage) : deux volets, le pli entre les deux. */
 @media (min-width:600px) and (orientation:portrait){
   .view.split{display:block;position:relative}
-  .view.split .pane:nth-child(1){position:absolute;top:0;left:0;right:0;height:calc(var(--foldy,394px) - 36px - max(14px,env(safe-area-inset-top)))}
-  .view.split .pane:nth-child(2){position:absolute;left:0;right:0;bottom:0;top:calc(var(--foldy,394px) + 36px - max(14px,env(safe-area-inset-top)))}
+  .view.split .pane:nth-child(1){position:absolute;top:0;left:0;right:0;height:calc(var(--foldy,394px) - 36px - var(--pt))}
+  .view.split .pane:nth-child(2){position:absolute;left:0;right:0;bottom:0;top:calc(var(--foldy,394px) + 36px - var(--pt))}
 }
 
 .card{background:var(--card);border:1px solid var(--ln);border-radius:var(--rad);padding:12px 14px}
@@ -136,6 +146,8 @@ html[data-d=etabli] .signet .eyebrow,html[data-d=etabli] .signet .mu,html[data-d
 .field{height:50px;border:1.5px solid var(--ln);border-radius:var(--rad);background:var(--card);padding:0 14px;width:100%}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tile{min-height:64px;border-radius:var(--rad);border:1px solid var(--ln);background:var(--card);padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;font-weight:650;border-left:5px solid var(--c)}
+.tile{overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto;line-height:1.15}
+.t3 .tile{font-size:16px;padding:10px 8px 10px 10px}
 .tile .n{font-family:var(--num);color:var(--mu);font-weight:500;font-size:13px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chipx{font-size:14px;padding:6px 10px;border-radius:99px;background:var(--soft)}
@@ -153,8 +165,8 @@ html[data-d=etabli] .signet .eyebrow,html[data-d=etabli] .signet .mu,html[data-d
 .box{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;margin-left:-10px}
 .box::before{content:"";width:22px;height:22px;border-radius:6px;border:1.5px solid var(--mu)}
 .box[aria-pressed=true]::before{background:var(--acc);border-color:var(--acc)}
-.st{display:grid;grid-template-columns:52px 1fr 44px;gap:8px;align-items:start;width:100%;border-top:1px solid var(--ln);padding:8px 0}
-.st time{font-family:var(--num);font-weight:700;color:var(--acc);font-size:15px;padding-top:3px}
+.st{display:grid;grid-template-columns:60px 1fr 44px;gap:8px;align-items:start;width:100%;border-top:1px solid var(--ln);padding:8px 0}
+.st time{font-family:var(--num);font-weight:700;color:var(--acc);font-size:14px;padding-top:3px;overflow-wrap:anywhere}
 .st b{display:block;font-size:18px;line-height:1.2}
 .st p{font-size:16px;line-height:1.35;margin-top:2px}
 .st .ctl{display:block;font-size:13px;color:var(--mu);font-family:var(--num);margin-top:3px}
@@ -187,7 +199,7 @@ html[data-d=etabli] .signet .eyebrow,html[data-d=etabli] .signet .mu,html[data-d
 @media (orientation:landscape) and (max-height:480px){
   .view.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;grid-template-rows:minmax(0,1fr)}
   .h1{font-size:22px}.ing li{min-height:40px;font-size:16px}.ing li b{font-size:17px}
-  .st{grid-template-columns:50px 1fr 44px}.st time{font-size:13px}.st b{font-size:16px}.st p{font-size:15px}
+  .st{grid-template-columns:54px 1fr 44px}.st time{font-size:13px}.st b{font-size:16px}.st p{font-size:15px}
   .tile{min-height:54px}.stepper button{width:46px;height:46px}
 }
 /* Ouvert, portrait, à plat : la recette entière sur une feuille */
@@ -336,7 +348,7 @@ function reg(){var lo=45,hi=80,h=300,y=function(t){return (t-lo)/(hi-lo)*100};
 var COUPES=[['Brunoise',2,'1 à 2 mm de côté'],['Macédoine',5,'4 à 5 mm de côté'],['Jardinière',5,'4 à 5 mm, long. 3 à 5 cm'],['Paysanne',10,'1 cm de côté, 1 à 2 mm d\u2019épaisseur'],['Mirepoix',15,'1 à 2 cm de côté'],['Julienne',2,'1 à 2 mm, long. 5 à 6 cm']];
 var TECH={
  reglages:{name:'Sauvegarde et réglages',sub:'Exporter, importer, outils du Duo',a:function(){return head('Sauvegarde',R.length+' recette'+(R.length>1?'s':'')+' sur ce téléphone','Réglages')+'<p>Tes recettes sont enregistrées sur ce téléphone seulement. Exporte un fichier de temps en temps et garde-le ailleurs : c\u2019est ta seule copie de secours.</p><div class="acts"><button class="btn" data-act="export">Exporter mes recettes</button><label class="btn alt">Importer un fichier<input type="file" id="imp" accept="application/json,.json" hidden></label></div><p class="src">Importer ajoute les recettes du fichier. Une recette déjà présente est remplacée par celle du fichier.</p>'},
-  b:function(){return head('Outils du Duo','Livre de cuisine, '+VERSION,'Réglages')+'<div><a class="row" href="outils/mesure.html"><span>Page de mesure<small>Fenêtre, zones, pli, calibrage</small></span></a><a class="row" href="outils/essais.html"><span>Essais de faisabilité<small>Capteur, gestes, clavier</small></span></a></div><p class="src">La sauvegarde automatique entre appareils et l\u2019affichage sans colonne ne sont pas encore faits.</p>'}},
+  b:function(){return head('Outils du Duo','Livre de cuisine, '+VERSION,'Réglages')+'<div><a class="row" href="outils/mesure.html"><span>Page de mesure<small>Fenêtre, zones, pli, calibrage</small></span></a><a class="row" href="outils/essais.html"><span>Essais de faisabilité<small>Capteur, gestes, clavier</small></span></a><a class="row" href="outils/bandeau.html"><span>Essai du bandeau<small>La barre sur la ligne de l\u2019île dynamique</small></span></a></div><p class="src">La sauvegarde automatique entre appareils et l\u2019affichage sans colonne ne sont pas encore faits.</p>'}},
  saisons:{name:'Saisons',sub:'Fruits et légumes, Suisse et Europe tempérée',a:function(){return head('Saisons','Janvier à juin')+cal(0)},b:function(){return head('Saisons','Juillet à décembre')+cal(6)+'<p class="src">Source : base Sanji §33, pleine saison locale. Navets : mois non précisés dans la base.</p>'}},
  cuissons:{name:'Cuissons',sub:'Températures à cœur',a:function(){return head('Cuissons','Le goût du chef et le seuil de sécurité')+reg()},b:function(){return head('Cuissons','Cibles par produit')+'<table>'+CUIS.map(function(c){return '<tr><td>'+c[0]+'</td><td class="q">'+c[2]+'</td></tr>'}).join('')+'<tr><td>Sécurité, par défaut</td><td class="q">70 °C, 2 min</td></tr></table><p class="src">Source : base Sanji §14, OSAV, guide de branche GVG. Poisson par espèce : à vérifier.</p>'}},
  decoupes:{name:'Découpes',sub:'Tailles de légumes',a:function(){return head('Découpes','Dés')+'<table>'+COUPES.slice(0,3).map(cp).join('')+'</table>'},b:function(){return head('Découpes','Autres tailles')+'<table>'+COUPES.slice(3).map(cp).join('')+'</table><p class="src">Source : référentiel culinaire Sanji. Carrés à l\u2019échelle une fois l\u2019écran calibré.</p>'}}};
@@ -492,7 +504,7 @@ function render(dir){
 /* L'île dynamique est au bout de la colonne où se trouve la caméra. Les boutons s'ancrent à l'autre bout. */
 function anchor(){var de=document.documentElement, cs=getComputedStyle(probe), l=parseFloat(cs.paddingLeft)||0, r=parseFloat(cs.paddingRight)||0;
  de.classList.toggle('anchor-start', posKey()==='fl'&&r>l+10);
- var railW=$('rail').getBoundingClientRect().width; de.style.setProperty('--navr',railW+'px');
+ var railW=de.classList.contains('bar-top')?0:$('rail').getBoundingClientRect().width; de.style.setProperty('--navr',railW+'px');
  de.style.setProperty('--navl',posKey()==='op'?'calc(50vw + 36px)':'0px');
  }
 function openNav(){
@@ -559,7 +571,7 @@ document.addEventListener('keydown',function(e){ if(e.target.id==='q'&&e.key==='
 /* Glisser pour tourner le volet. Le geste part du contenu, pas du bord de l'écran. */
 var sw=null;
 function swEnd(){ if(sw&&sw.el){var el=sw.el; el.style.transition='transform .22s ease-out,filter .22s'; el.style.transform=''; el.style.filter=''; el.style.boxShadow=''; setTimeout(function(){el.style.transition=''; el.style.animation=''},200);} sw=null; }
-$('view').addEventListener('pointerdown',function(e){ sw=(e.clientX>24&&e.clientX<innerWidth-90&&!(e.target.closest&&e.target.closest('input,textarea,select'))&&S.scr!=='edit')?{x:e.clientX,y:e.clientY,on:false,el:null}:null; });
+$('view').addEventListener('pointerdown',function(e){ sw=(e.clientX>24&&e.clientX<innerWidth-(document.documentElement.classList.contains('bar-top')?24:90)&&!(e.target.closest&&e.target.closest('input,textarea,select'))&&S.scr!=='edit')?{x:e.clientX,y:e.clientY,on:false,el:null}:null; });
 $('view').addEventListener('pointermove',function(e){ if(!sw)return; var dx=e.clientX-sw.x, dy=e.clientY-sw.y;
  if(!sw.on){ if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5)return; sw.on=true; var t=$('view').querySelectorAll('.pane.turn'); sw.el=t[t.length-1]||null; if(sw.el)sw.el.style.animation='none'; }
  if(!sw.el)return; var ok=dx<0?S.p<MAX:canBack(), a=Math.max(-62,Math.min(62,dx/(sw.el.clientWidth||300)*72))*(ok?1:.15);
@@ -590,7 +602,8 @@ document.body.appendChild(probe);
 function geometry(){
  var cs=getComputedStyle(probe), l=parseFloat(cs.paddingLeft)||0, r=parseFloat(cs.paddingRight)||0, de=document.documentElement, oh=window.outerHeight||innerHeight;
  de.classList.toggle('rail-left', innerWidth>innerHeight&&innerHeight<=480&&l>r+10);
- de.classList.toggle('clock-side', Math.min(innerWidth,innerHeight)>=520&&innerWidth>innerHeight&&r>=50&&oh-innerHeight<40);
+ var open=Math.min(innerWidth,innerHeight)>=520, side=open&&innerWidth>innerHeight&&r>=50&&oh-innerHeight<40;
+ de.classList.toggle('clock-side', side); de.classList.toggle('bar-top', open&&!side);
  var d=oh-innerHeight; de.style.setProperty('--foldy',(d>0&&d<200?innerHeight-oh/2:innerHeight/2)+'px');
 }
 function later(){[60,300,700,1300,2500].forEach(function(t){setTimeout(geometry,t)})}

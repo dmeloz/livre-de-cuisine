@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" id="vp" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+/* iPhone Duo plié : la page va sous la colonne de l'heure (skill iphone-duo-sidebar-by-d, repris tel quel). */
+(function(){
+  var DEF='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover', W=0, S0=0, MODE='';
+  function vp(){return document.getElementById('vp')}
+  function de(){return document.documentElement}
+  function reset(){W=0; MODE=''; de().classList.remove('duowide'); vp().setAttribute('content',DEF);}
+  function check(){
+    var sw=Math.min(screen.width,screen.height), iw=innerWidth, ih=innerHeight;
+    if(W){ if(ih<iw||sw!==S0){reset(); setTimeout(check,250);} return; }
+    var ios=/iP(hone|od)/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
+    var sc=(window.visualViewport&&visualViewport.scale)||1, viewW=Math.round(iw*sc), strip=0;
+    if(ios&&ih>iw&&iw-viewW>=50&&iw-viewW<=120){ strip=iw-viewW; W=iw; MODE='shrink'; }
+    else if(ios&&ih>iw&&iw>=460&&iw<=472&&Math.abs(sw-iw)<=2){ strip=84; W=iw; MODE='shrink'; }
+    else if(ih>iw&&iw>=360&&iw<=400&&sw-iw>=50&&sw-iw<=120){ strip=sw-iw; W=sw; MODE='narrow'; }
+    else if(ios&&ih>iw&&iw>=380&&iw<=384){ strip=84; W=iw+84; MODE='narrow'; }
+    if(!W)return;
+    S0=sw;
+    vp().setAttribute('content',MODE==='shrink'
+      ?'width='+W+', initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'
+      :'width='+W+', user-scalable=no, viewport-fit=cover');
+    de().classList.add('duowide'); de().style.setProperty('--strip',strip+'px');
+  }
+  check();
+  addEventListener('load',function(){ if(!W)check(); });
+  addEventListener('resize',function(){clearTimeout(window.__dwT); window.__dwT=setTimeout(check,150);});
+})();
+</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Essai bandeau">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<title>Livre de cuisine · Essai du bandeau</title>
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%;overflow:hidden;touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{position:fixed;inset:0;margin:0;overflow:hidden;background:#f4f5f6;color:#111417;font:17px/1.45 -apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+@media (prefers-color-scheme:dark){body{background:#0c0d0e;color:#f4f2ec}}
+#band{position:fixed;top:0;left:0;right:0;height:max(60px,env(safe-area-inset-top));background:rgba(180,83,9,.28);display:flex;align-items:center;gap:8px;padding-left:max(12px,env(safe-area-inset-left));z-index:3}
+#band button{width:54px;height:50px;border-radius:25px;border:0;background:#b45309;color:#fff;font:700 17px system-ui}
+.app{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:none;padding:calc(max(60px,env(safe-area-inset-top)) + 12px) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+html.duowide .app{padding-right:calc(var(--strip,84px) + 12px)}
+h1{font-size:22px;margin:0 0 6px}p{margin:8px 0}
+.val{font:15px/1.5 ui-monospace,Menlo,monospace;background:rgba(127,127,127,.15);border-radius:10px;padding:10px;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+button.big{font:inherit;min-height:52px;padding:0 16px;border-radius:12px;border:0;background:#b45309;color:#fff;font-weight:650;margin:6px 6px 6px 0}
+button.q{font:inherit;min-height:48px;min-width:70px;border-radius:12px;border:1px solid currentColor;background:none;color:inherit;margin:4px 6px 4px 0}
+button.q.on{background:#15803d;border-color:#15803d;color:#fff}
+</style>
+</head>
+<body>
+<div id="band"><button data-b="1">1</button><button data-b="2">2</button><button data-b="3">3</button></div>
+<div class="app">
+<h1>Essai du bandeau</h1>
+<p>But : savoir si la barre d’outils peut monter <b>sur la ligne de l’île dynamique</b>, téléphone ouvert.</p>
+<p><b>1.</b> Dans Safari : Partager, « Sur l’écran d’accueil ». <b>2.</b> Ouvre « Essai bandeau » depuis sa nouvelle icône. <b>3.</b> Dans chaque position, touche les boutons 1, 2 et 3 de la bande orange, puis « Noter cette position ». <b>4.</b> « Copier le rapport ».</p>
+<button class="big" id="note">Noter cette position</button>
+<p>La bande orange est-elle à la hauteur de l’île dynamique ?</p>
+<div id="qs"></div>
+<div class="val" id="rep"></div>
+<button class="big" id="copy">Copier le rapport</button>
+<p><a href="../" style="color:inherit">‹ Livre de cuisine</a></p>
+</div>
+<script>
+(function(){
+['gesturestart','gesturechange','gestureend','dblclick'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
+var K='ldc-bandeau-v1', S; try{S=JSON.parse(localStorage.getItem(K))}catch(e){} S=S||{pos:{},taps:{}};
+var pr=document.createElement('div'); pr.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.appendChild(pr);
+function $(i){return document.getElementById(i)}
+function pk(){var w=innerWidth,h=innerHeight; return Math.min(w,h)<520?(h>w?'Fermé, portrait':'Fermé, paysage'):(w>h?'Ouvert, paysage':'Ouvert, portrait')}
+function zones(){var c=getComputedStyle(pr); return [c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft].map(function(x){return Math.round(parseFloat(x))}).join(' / ')}
+function line(){return 'fenêtre '+innerWidth+'×'+innerHeight+' · écran '+outerWidth+'×'+outerHeight+' · zones haut/droite/bas/gauche '+zones()}
+function text(){var L=['ESSAI BANDEAU v1 · '+new Date().toISOString().slice(0,16).replace('T',' '),'Installée : '+(navigator.standalone?'oui':'non')+' · barre d’état : black-translucent','Maintenant : '+pk()+' · '+line(),''];
+ ['Fermé, portrait','Fermé, paysage','Ouvert, paysage','Ouvert, portrait'].forEach(function(k){var p=S.pos[k]; L.push(k+' : '+(p?p.l+' · boutons touchés '+(p.t||'aucun')+' · bande à la hauteur de l’île : '+(p.q||'?'):'non noté'))}); return L.join('\n')}
+function draw(){$('rep').textContent=text(); var k=pk(), p=S.pos[k]||{}; $('qs').innerHTML=['oui','non','en partie'].map(function(v){return '<button class="q'+(p.q===v?' on':'')+'" data-q="'+v+'">'+v+'</button>'}).join('')}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){} draw()}
+document.addEventListener('click',function(e){var b=e.target.closest('button'); if(!b)return; var k=pk();
+ if(b.dataset.b){S.taps[k]=(S.taps[k]||'').indexOf(b.dataset.b)<0?(S.taps[k]||'')+b.dataset.b:S.taps[k]; if(S.pos[k])S.pos[k].t=S.taps[k]; save()}
+ else if(b.id==='note'){S.pos[k]={l:line(),t:S.taps[k]||'',q:(S.pos[k]||{}).q}; save()}
+ else if(b.dataset.q){S.pos[k]=S.pos[k]||{l:line(),t:S.taps[k]||''}; S.pos[k].q=b.dataset.q; save()}
+ else if(b.id==='copy'){var t=text(); if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){b.textContent='Copié'; setTimeout(function(){b.textContent='Copier le rapport'},1500)},function(){b.textContent='Sélectionne le texte au-dessus'})}});
+addEventListener('resize',function(){setTimeout(draw,300)}); draw();
+})();
+</script>
+</body>
+</html>

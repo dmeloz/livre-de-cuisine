@@ -20,6 +20,8 @@ for a, b in [
     ("pour l'app Livre de cuisine.\">", "pour les apps web.\">"),
     ('<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icons/icon-180.png">\n<link rel="icon" href="icons/icon-192.png">\n', ''),
     ('Livre de cuisine · page de mesure <span id="ver">', 'Page de mesure <span id="ver">'),
+    ('href="proto/essais.html"', 'href="essais.html"'),
+    (' <a id="lk-proto" href="proto/" style="display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid currentColor;color:inherit;text-decoration:none">Ouvrir la maquette</a>', ''),
     ("'ldc-normal'", "'duo-normal'"),
     ("KEY='ldc-mesure-v1'", "KEY='duo-mesure-v1'"),
     ("'LIVRE DE CUISINE · MESURES v'", "'IPHONE DUO · MESURES v'"),
@@ -36,6 +38,7 @@ e = (ROOT / 'proto' / 'essais.html').read_text()
 for a, b in [
     ("<title>Livre de cuisine · Essais de faisabilité</title>", "<title>Essais de faisabilité du Duo</title>"),
     ("K='ldc-essais-v1'", "K='duo-essais-v1'"),
+    ('<p><a href="../" style="color:inherit">‹ Retour à la page de mesure</a></p>', '<p><a href="mesure.html" style="color:inherit">‹ Retour à la page de mesure</a></p>'),
 ]:
     assert a in e, a[:50]
     e = e.replace(a, b)

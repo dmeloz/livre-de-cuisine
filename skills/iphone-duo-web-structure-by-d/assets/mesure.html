@@ -220,6 +220,7 @@ html.duowide,html.duowide body{overflow-x:hidden}
   <div class="colA">
    <header>
     <h1>Mesures du Duo</h1>
+    <p><a id="lk-essais" href="essais.html" style="display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:12px;background:#b45309;color:#fff;font-weight:650;text-decoration:none">Ouvrir les essais de faisabilité</a></p>
     <p class="sub">Page de mesure <span id="ver"></span> · <span id="mode"></span></p>
    </header>
 
@@ -363,7 +364,7 @@ html.duowide,html.duowide body{overflow-x:hidden}
 <script>
 (function(){
 'use strict';
-var VER='0.5', KEY='duo-mesure-v1';
+var VER='0.6', KEY='duo-mesure-v1';
 var $=function(i){return document.getElementById(i)};
 var S={pos:{},log:[],fold:{},cal:null,tests:{},chk:{},rail:{}};
 try{var d=JSON.parse(localStorage.getItem(KEY)); if(d&&typeof d==='object')for(var k in S)if(d[k]!=null)S[k]=d[k];}catch(e){}

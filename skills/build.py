@@ -2,6 +2,7 @@
 """Reconstruit ce qui dérive du skill iphone-duo-web-structure-by-d.
 Usage, depuis la racine du dépôt : python3 skills/build.py [version du plugin]
 - assets/mesure.html : copie générique de la page de mesure (index.html pour l'instant)
+- assets/essais.html : copie générique de la page d'essais de faisabilité (proto/essais.html)
 - skills/<nom>.md : copie autonome pour les autres modèles
 - skills/<nom>.skill et skills/<nom>.plugin : paquets à enregistrer sur le compte
 La source de vérité est skills/<nom>/SKILL.md."""
@@ -30,13 +31,24 @@ assert 'ldc' not in s and 'Livre de cuisine' not in s
 (SK / 'assets').mkdir(exist_ok=True)
 (SK / 'assets' / 'mesure.html').write_text(s)
 
+# 1 bis. Page d'essais de faisabilité générique
+e = (ROOT / 'proto' / 'essais.html').read_text()
+for a, b in [
+    ("<title>Livre de cuisine · Essais de faisabilité</title>", "<title>Essais de faisabilité du Duo</title>"),
+    ("K='ldc-essais-v1'", "K='duo-essais-v1'"),
+]:
+    assert a in e, a[:50]
+    e = e.replace(a, b)
+assert 'ldc' not in e and 'Livre de cuisine' not in e
+(SK / 'assets' / 'essais.html').write_text(e)
+
 # 2. Copie autonome
 src = (SK / 'SKILL.md').read_text()
 fm = re.match(r'^---\n(.*?)\n---\n\n', src, flags=re.S)
 desc = re.search(r'^description: (.*)$', fm.group(1), flags=re.M).group(1)
 head = """<!-- Copie autonome du skill iphone-duo-web-structure-by-d, pour tout modèle ou toute conversation.
      À donner au début d'un travail sur une page, une app web ou une PWA pour l'iPhone Duo.
-     Les fichiers cités (assets/mesure.html, scripts/sim_duo.js) sont dans le dossier du skill :
+     Les fichiers cités (assets/mesure.html, assets/essais.html, scripts/sim_duo.js) sont dans le dossier du skill :
      https://github.com/dmeloz/livre-de-cuisine/tree/main/skills/iphone-duo-web-structure-by-d
      Source : SKILL.md du même dossier. Ne modifie pas cette copie à la main, régénère-la avec skills/build.py. -->
 

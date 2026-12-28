@@ -258,7 +258,28 @@ La simulation ne remplace pas le téléphone : Chrome ne connaît ni le pli, ni 
 4. Toucher « Copier les mesures » et coller le rapport dans la conversation.
 5. Mettre à jour ce fichier : les tableaux, les statuts, la date en tête, le journal, et les cas de `scripts/sim_duo.js`.
 
-## 13. Encore à confirmer
+## 13. Essais de faisabilité, avant de construire une interaction
+
+La page de mesure dit ce que la page reçoit. La page d'essais (`assets/essais.html`) dit si une idée d'interaction tient sur le vrai téléphone. Fais-la passer avant de bâtir une maquette sur un geste, une animation ou une détection de position : une simulation ne répond à aucune de ces questions.
+
+Publie-la à côté de l'app, ouvre-la depuis l'icône de l'écran d'accueil, fais les essais, puis « Copier le rapport ».
+
+| Essai | Question tranchée | Si la réponse est non |
+|---|---|---|
+| 1 · Capteur de posture | Le capteur de mouvement distingue-t-il à plat, posé comme un ordinateur, en tente, en main ? À noter dans chaque position | La position se choisit par un bouton, retenu par position |
+| 2 · Page qui suit le doigt | Une feuille qui tourne en suivant le doigt reste-t-elle fluide (images par seconde relevées) ? | Animation jouée après le geste, sans suivi |
+| 3 · Glisser depuis le bord | Le téléphone garde-t-il pour lui le glissement parti du bord ? | Le glissement démarre à l'intérieur de la page |
+| 4 · Coin et bande du bas | Une cible dans le coin bas ou sur les 34 points du bas répond-elle sans déclencher le geste d'accueil ? | Remonter la cible au-dessus de la zone du bas |
+| 5 · Clavier | Où arrive le clavier dans chaque position (fenêtre visible relevée) ? | Adapter l'écran de saisie à la place restante |
+| 6 · Ce que le téléphone annonce | Posture, écran allumé, vibration : relevé automatique | |
+
+Résultats : pas encore relevés. Reporte-les ici, dans la section 8 et dans le journal dès que le rapport arrive.
+
+Pour ajouter un essai : une section dans `proto/essais.html` du dépôt (question, geste à faire, valeur relevée, constat oui ou non, ligne dans le rapport), puis `python3 skills/build.py <version>`.
+
+## 14. Encore à confirmer
+
+- Les six essais de faisabilité de la section 13.
 
 - Barre latérale téléphone ouvert, en portrait : réponse des boutons.
 - Cause du bandeau du haut qui apparaît par moments.
@@ -277,3 +298,4 @@ La simulation ne remplace pas le téléphone : Chrome ne connaît ni le pli, ni 
 - 27 décembre 2026, décision de D. : pas de barre du bas téléphone ouvert, actions dans une colonne à droite dans toutes les positions.
 - 27 décembre 2026, page v0.4 : pli en paysage ouvert ramené à 16 points, 2 points à droite du milieu ; pli en portrait toujours calculé, mire non ouverte ; boutons de la colonne de droite réactifs téléphone ouvert, mais à 164 points ils touchent l'heure, la batterie ou l'île dynamique agrandie.
 - 27 décembre 2026, constat de D. : écran à plat, le pli ne se voit pas.
+- 28 décembre 2026 : ajout de la page d'essais de faisabilité (`assets/essais.html`), six essais, résultats à venir. Décisions de D. : pas de barre du bas téléphone ouvert, boutons ancrés au bout de la colonne opposé à l'île dynamique, ouvert en portrait en page unique, tente et fermé en paysage traités comme une même position.

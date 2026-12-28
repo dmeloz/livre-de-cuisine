@@ -66,6 +66,12 @@ Changer de position garde la recette, l'étape et le minuteur.
 
 - Accueil, à la demande de D. : outils repliés sur une ligne à dérouler, choix retenu ; bouton « Saisons » retiré, le bandeau « De saison » ouvre déjà le calendrier. Le reste de l'accueil est validé.
 
+## Bêta 1.6 (29 décembre 2026)
+
+- **Effet de livre retiré pour l'instant, décision de D.** : plus d'animation de page, plus de glissement, plus de coins. On change de page par les boutons « précédente » et « suivante » de la barre d'outils. Le code reste dans l'historique (bêta 1.5).
+- **Sommaire court** : accueil, catégories, favoris, quatre dernières fiches ouvertes, outils. La liste complète des recettes en est sortie.
+- **Bouton de disposition repensé** (D. : « il le fait mal ») : visible seulement dans une fiche et quand la position offre un choix ; il montre les deux choix dessinés et nommés. « Posé, à moitié plié » ne concerne plus que la fiche.
+
 ## À revoir après la bêta 1
 
 1. **Avis de D. sur le vrai téléphone**, position par position.

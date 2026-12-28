@@ -65,23 +65,12 @@ h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
   --pt:max(14px,env(safe-area-inset-top));padding:var(--pt) calc(var(--pr) + 14px) max(12px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 .view{height:100%;display:flex;flex-direction:column;overflow:hidden;overflow:clip}
 .pane{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;overscroll-behavior:contain;flex:1;touch-action:pan-y}
-/* Le mouvement a un sens : entrer dans une fiche monte du bas, en sortir redescend, tourner une page pivote. */
+/* Le mouvement a un sens : entrer dans une fiche monte du bas, en sortir redescend. */
 .view.go-in .pane{animation:rise .28s cubic-bezier(.2,.7,.2,1)}
 .view.go-out .pane{animation:sink .2s ease-out}
 @keyframes rise{from{transform:translateY(28px);opacity:0}}
 @keyframes sink{from{transform:translateY(-16px);opacity:0}}
-.view.go-next .pane.turn{animation:flipN .56s cubic-bezier(.3,.6,.2,1);transform-origin:left center;backface-visibility:hidden}
-.view.go-prev .pane.turn{animation:flipP .56s cubic-bezier(.3,.6,.2,1);transform-origin:right center;backface-visibility:hidden}
-/* Une page qui se tourne : elle arrive de biais, dans l'ombre, puis se pose à plat et s'éclaire. */
-@keyframes flipN{0%{transform:perspective(1100px) rotateY(-78deg);filter:brightness(.62);box-shadow:-46px 0 60px rgba(0,0,0,.38)}55%{transform:perspective(1100px) rotateY(-16deg);filter:brightness(.9);box-shadow:-18px 0 30px rgba(0,0,0,.2)}100%{transform:perspective(1100px) rotateY(0);filter:none;box-shadow:0 0 0 rgba(0,0,0,0)}}
-@keyframes flipP{0%{transform:perspective(1100px) rotateY(78deg);filter:brightness(.62);box-shadow:46px 0 60px rgba(0,0,0,.38)}55%{transform:perspective(1100px) rotateY(16deg);filter:brightness(.9);box-shadow:18px 0 30px rgba(0,0,0,.2)}100%{transform:perspective(1100px) rotateY(0);filter:none;box-shadow:0 0 0 rgba(0,0,0,0)}}
-/* Coins de page : en bas à droite pour tourner, en bas à gauche pour revenir. On peut aussi glisser. */
-.coins{position:sticky;bottom:0;margin-top:auto;height:52px;background:var(--bg);display:flex;justify-content:space-between;align-items:flex-end;flex:none;z-index:2}
-.coin{width:60px;height:52px;position:relative;flex:none}
-.coin::before{content:"";position:absolute;right:0;bottom:0;width:46px;height:46px;border-top-left-radius:12px;background:linear-gradient(135deg,var(--card) 0 48%,var(--ln) 48% 52%,var(--soft) 52%);box-shadow:-3px -3px 8px rgba(0,0,0,.18)}
-.coin.prev::before{right:auto;left:0;border-top-left-radius:0;border-top-right-radius:12px;background:linear-gradient(225deg,var(--card) 0 48%,var(--ln) 48% 52%,var(--soft) 52%);box-shadow:3px -3px 8px rgba(0,0,0,.18)}
-.coin:active::before{width:56px;height:56px}
-.coin[hidden]{display:block!important;visibility:hidden}
+/* Changer de page est immédiat, par les boutons de la barre d'outils. L'effet de livre, le glissement et les coins de page ont été retirés à la demande de D. (bêta 1.6) ; ils restent dans l'historique, bêta 1.5. */
 .pane>*{flex-shrink:0}
 @media (prefers-reduced-motion:reduce){.view .pane{animation:none!important}*{transition:none!important}}
 .folio{font-size:12px;color:var(--mu);text-align:center;padding-top:4px;font-family:var(--num)}
@@ -119,6 +108,8 @@ html.anchor-start .rail{justify-content:flex-start}
 html.bar-top .rail{top:0;left:0;right:auto;bottom:auto;width:auto;height:max(60px,env(safe-area-inset-top));padding:max(0px,calc(env(safe-area-inset-top) - 68px)) 0 0 max(12px,env(safe-area-inset-left));flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:8px}
 html.bar-top .rail .g{flex-direction:row-reverse;width:auto;gap:2px}
 html.bar-top .ri{width:54px;min-height:50px}
+/* Barre couchée, lue de droite à gauche : la flèche « suivante » doit rester à droite de « précédente ». */
+html.bar-top #r-next{order:-1}
 html.bar-top .app{--pr:0px;--pt:calc(max(60px,env(safe-area-inset-top)) + 4px);padding-right:max(18px,env(safe-area-inset-right))}
 html.bar-top .toast{top:auto;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateY(8px)}
 html.bar-top .toast.show{transform:none}
@@ -286,7 +277,14 @@ html[data-d=etabli] #nav{left:var(--navl,0px);right:var(--navr,84px);bottom:0;pa
 html[data-d=etabli] #nav .eyebrow{padding:0 16px 8px}
 html[data-d=etabli] #nav .car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 16px 4px;overscroll-behavior:contain}
 html[data-d=etabli] #nav .tabx{flex:none;width:148px;min-height:104px;scroll-snap-align:start;border-radius:14px;border:1px solid var(--ln);border-top:6px solid var(--c);background:var(--card);padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;font-weight:650}
+html[data-d=etabli] #nav .tabx span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:1.2;overflow-wrap:anywhere}
+html[data-d=etabli] #nav .tabx[aria-current]{background:var(--soft)}
 html[data-d=etabli] #nav .tabx small{font-family:var(--num);color:var(--mu);font-weight:500;font-size:13px}
+.arrs{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 4px}
+.arrb{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:12px;border-radius:14px;border:2px solid var(--ln);background:var(--card)}
+.arrb[aria-pressed=true]{border-color:var(--acc)}
+.arrb b{display:block;font-size:16px;line-height:1.2}.arrb small{display:block;font-size:14px;color:var(--mu);line-height:1.25;margin-top:2px}
+.sch{width:60px;height:44px;fill:none;stroke:var(--mu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sch .hi{stroke:var(--acc)}
 @media (prefers-reduced-motion:reduce){#nav{animation:none!important}}
 .phs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ph{display:block;width:100%;height:150px;object-fit:cover;border-radius:var(--rad);background:var(--soft)}
@@ -320,8 +318,8 @@ html.normal #nav{bottom:calc(58px + env(safe-area-inset-bottom))}
 <script>
 (function(){
 'use strict';
-var KEY='ldc-app-v1', RKEY='ldc-recettes-v1', VERSION='bêta 1.5', $=function(i){return document.getElementById(i)};
-var S={d:'etabli',scr:'home',p:0,cat:4,rid:'focaccia',tid:'saisons',y:{},meal:'19:00',mep:{},tm:null,q:'',arr:{},prog:{},fav:{},last:null,eid:null,draft:null,cv:{v:'',u:'g'},ot:false};
+var KEY='ldc-app-v1', RKEY='ldc-recettes-v1', VERSION='bêta 1.6', $=function(i){return document.getElementById(i)};
+var S={d:'etabli',scr:'home',p:0,cat:4,rid:'focaccia',tid:'saisons',y:{},meal:'19:00',mep:{},tm:null,q:'',arr:{},prog:{},fav:{},last:null,eid:null,draft:null,cv:{v:'',u:'g'},ot:false,rcts:[]};
 try{var sv=JSON.parse(localStorage.getItem(KEY)); if(sv)for(var kk in S)if(sv[kk]!=null)S[kk]=sv[kk];}catch(e){}
 var qs=new URLSearchParams(location.search); ['scr','rid','tid'].forEach(function(k){if(qs.get(k))S[k]=qs.get(k)}); if(qs.get('p'))S.p=+qs.get('p'); if(qs.get('ov'))S.arr.ov=qs.get('ov'); if(qs.get('fl'))S.arr.fl=qs.get('fl'); S.d='etabli';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -426,8 +424,11 @@ function head(t,s,e){return '<div><div class="eyebrow">'+(e||'Page technique')+'
 /* ===== Volets ===== */
 function signet(){var r=S.last&&R.filter(function(x){return x.id===S.last})[0]; if(!r)return '';
  var c=cur(r), n=r.steps.length; return '<button class="card signet" data-rid="'+r.id+'"><span><span class="eyebrow">Reprendre</span><b>'+esc(r.name)+'</b><small class="mu">'+(!n?esc(repLine(r)):c<0?'Terminée':'Étape '+(c+1)+' sur '+n)+'</small></span><span class="tm" id="sigtm">'+(S.tm?mmss(left()):'')+'</span></button>'}
+var TORD=['cuissons','decoupes','bases','portions','conversions','reglages'];
+/* Les quatre dernières fiches ouvertes, sans celle qu'on a sous les yeux. */
+function recents(){return S.rcts.map(function(id){return R.filter(function(r){return r.id===id})[0]}).filter(function(r){return r&&!(S.scr==='rec'&&r.id===S.rid)}).slice(0,4)}
 function favRow(){var n=favs().length; return n?'<button class="row" data-cat="-1"'+(S.cat===-1?' aria-current="true"':'')+'><span>Favoris</span><span class="n">'+n+'</span></button>':''}
-function techList(){/* Pas de bouton Saisons : le bandeau « De saison » ouvre déjà le calendrier. */ var ord=['cuissons','decoupes','bases','portions','conversions','reglages']; return '<div class="tools">'+ord.filter(function(k){return TECH[k]}).map(function(k){return '<button class="tool" data-tid="'+k+'">'+TECH[k].name+'</button>'}).join('')+'</div>'}
+function techList(){/* Pas de bouton Saisons : le bandeau « De saison » ouvre déjà le calendrier. */ return '<div class="tools">'+TORD.map(function(k){return '<button class="tool" data-tid="'+k+'">'+TECH[k].name+'</button>'}).join('')+'</div>'}
 function search(){return '<input class="field" id="q" type="search" placeholder="Chercher une recette, un ingrédient" value="'+esc(S.q)+'" autocomplete="off" aria-label="Chercher">'}
 function tiles(cls){return '<div class="tiles'+(cls||'')+'">'+CATS.map(function(c,i){return '<button class="tile" style="--c:'+c[1]+'" data-cat="'+i+'"'+(i===S.cat?' aria-current="true"':'')+'>'+c[0]+'<span class="n">'+count(i)+(count(i)>1?' recettes':' recette')+'</span></button>'}).join('')+'</div>'}
 /* Une banderole qui défile : une ligne de haut, tous les produits du mois, par ordre alphabétique. La toucher ouvre le calendrier. */
@@ -578,7 +579,7 @@ function importer(file){var fr=new FileReader(); fr.onload=function(){try{var d=
    if(!add&&!upd)throw 0; if(d.favoris)for(var k in d.favoris)S.fav[k]=true; if(d.photos)Object.keys(d.photos).forEach(function(id){var bl=b64blob(d.photos[id]); if(bl)phPut(id,bl).then(function(){phFill()}).catch(function(){})}); saveR(); save(); render(); toast(add+' recette'+(add>1?'s':'')+' ajoutée'+(add>1?'s':'')+', '+upd+' remplacée'+(upd>1?'s':'')+'.');
   }catch(e){toast('Ce fichier n\u2019est pas une sauvegarde du livre de cuisine.')}}; fr.readAsText(file)}
 /* Une mise en page par position. one : un volet. two : double page. sheet : une feuille entière. pose : lire en haut, toucher en bas. big : l'étape en grand. */
-function layout(){var k=posKey(); if(S.scr==='edit')return 'sheet'; if(k==='fp')return 'one'; if(k==='op')return 'two'; if(k==='ov')return S.arr.ov==='pose'?'pose':'sheet';
+function layout(){var k=posKey(); if(S.scr==='edit')return 'sheet'; if(k==='fp')return 'one'; if(k==='op')return 'two'; if(k==='ov')return S.arr.ov==='pose'&&S.scr==='rec'?'pose':'sheet';
  /* Téléphone fermé, l'accueil tient toujours sur un seul volet, en portrait comme en paysage. */
  if(S.scr==='home')return 'one';
  return (S.arr.fl==='etape'&&S.scr==='rec'&&rec().steps.length)?'big':'two'}
@@ -606,15 +607,16 @@ function render(dir){
  else if(fixed)html=(pk==='op'&&S.arr.op==='inverse')?T(P[S.p+1])+F(P[0]):F(P[0])+T(P[S.p+1]);
  else if(L==='two')html=T(P[S.p])+T(P[S.p+1]||'');
  else html=T(P[S.p]);
- if((L==='one'||L==='two')&&!(L==='one'&&S.scr==='home'&&S.p===0)){var coins='<div class="coins"><button class="coin prev" data-act="pprev" aria-label="Page précédente"'+(canBack()?'':' hidden')+'></button><button class="coin" data-act="pnext" aria-label="Page suivante"'+(S.p<MAX?'':' hidden')+'></button></div>';
-  var parts=html.split('<div class="pane turn">'), last=parts.length-1; if(last>0){var cut=parts[last].lastIndexOf('</div>'); parts[last]=parts[last].slice(0,cut)+coins+parts[last].slice(cut); html=parts.join('<div class="pane turn">');}}
  v.dataset.key=key; v.className='view '+L+(L==='pose'?' split':'')+(dir?' go-'+dir:''); v.innerHTML=html;
  if(same)[].forEach.call(v.children,function(p,i){if(sc[i])p.scrollTop=sc[i]});
+ if(S.scr==='rec'&&S.rcts[0]!==r.id){S.rcts=[r.id].concat(S.rcts.filter(function(x){return x!==r.id})).slice(0,8); save();}
  var steps=S.scr==='rec'&&r.steps.length;
  /* Une seule action principale, en couleur : l'étape faite dans une recette, le sommaire ailleurs. */
- var top=ri('r-arr','arr','Changer la disposition'), low;
+ var top=choices().length?ri('r-arr','arr','Disposition de la fiche'):'', low;
  if(S.scr==='edit'){top=''; low=ri('r-prev','prev','Annuler')+ri('r-save','check','Enregistrer',1);}
- else low=(S.scr==='home'?ri('r-add','plus','Nouvelle recette'):'')+ri('r-prev','prev',S.p>0?'Page précédente':'Retour',0,!canBack())+(steps?ri('r-done','check','Étape faite',1,cur()<0):'')+ri('r-menu','menu','Sommaire',!steps);
+ else { var prv=ri('r-prev','prev',S.p>0?'Page précédente':'Retour',0,!canBack())+(S.scr!=='home'&&MAX>0?ri('r-next','next','Page suivante',0,S.p>=MAX):''), norm=document.documentElement.classList.contains('normal');
+  /* En affichage normal, la navigation va à gauche et les actions à droite : rien au milieu. */
+  if(norm)top+=prv; low=(S.scr==='home'?ri('r-add','plus','Nouvelle recette'):'')+(norm?'':prv)+(steps?ri('r-done','check','Étape faite',1,cur()<0):'')+ri('r-menu','menu','Sommaire',!steps); }
  $('rail').innerHTML='<div class="g">'+top+'</div><div class="g">'+low+'</div>';
  geometry(); anchor(); wake(); phFill();
 }
@@ -625,9 +627,13 @@ function anchor(){var de=document.documentElement, cs=getComputedStyle(probe), l
  de.style.setProperty('--navl',posKey()==='op'?'calc(50vw + 36px)':'0px');
  }
 function openNav(){
- var items=[['Accueil','','home','var(--mu)']].concat(CATS.map(function(c,i){return [c[0],count(i)+(count(i)>1?' recettes':' recette'),'cat:'+i,c[1]]})).concat(R.map(function(r){return [r.name,CATS[r.cat][0],'rid:'+r.id,CATS[r.cat][1]]})).concat(Object.keys(TECH).map(function(k){return [TECH[k].name,TECH[k].sub,'tid:'+k,'var(--mu)']}));
- $('nav').innerHTML='<div class="eyebrow">'+'Faire défiler'+'</div><div class="car">'+items.map(function(x){return '<button class="tabx" style="--c:'+x[3]+'" data-nav="'+x[2]+'"><span>'+x[0]+'</span><small>'+x[1]+'</small></button>'}).join('')+'</div>';
- $('nav').hidden=false; $('navbg').hidden=false; var f1=$('nav').querySelector('button'); if(f1)f1.focus({preventScroll:true});
+ /* Le sommaire reste court même avec des centaines de recettes : catégories, favoris, dernières fiches ouvertes, outils. Le reste se trouve par la catégorie ou la recherche. */
+ var nf=favs().length, pl=function(n){return n+(n>1?' recettes':' recette')}, here=S.scr==='rec'?'rid:'+S.rid:S.scr==='tech'?'tid:'+S.tid:'';
+ var items=[['Accueil','','home','var(--mu)']].concat(CATS.map(function(c,i){return [c[0],pl(count(i)),'cat:'+i,c[1]]})).concat(nf?[['Favoris',pl(nf),'cat:-1','var(--acc)']]:[])
+  .concat(recents().map(function(r){return [r.name,'Ouverte récemment','rid:'+r.id,CATS[r.cat][1]]}))
+  .concat(['saisons'].concat(TORD).map(function(k){return [TECH[k].name,TECH[k].sub,'tid:'+k,'var(--mu)']}));
+ $('nav').innerHTML='<div class="eyebrow">'+'Faire défiler'+'</div><div class="car">'+items.map(function(x){return '<button class="tabx" style="--c:'+x[3]+'" data-nav="'+esc(x[2])+'"'+(x[2]===here?' aria-current="page"':'')+'><span>'+esc(x[0])+'</span><small>'+esc(x[1])+'</small></button>'}).join('')+'</div>';
+ $('nav').dataset.k='menu'; $('nav').setAttribute('aria-label','Sommaire'); $('nav').hidden=false; $('navbg').hidden=false; var f1=$('nav').querySelector('button'); if(f1)f1.focus({preventScroll:true});
 }
 function closeNav(){$('nav').hidden=true; $('navbg').hidden=true;}
 $('navbg').addEventListener('click',closeNav);
@@ -642,22 +648,28 @@ function stepDone(){var r=rec(), c=cur(), s=r.steps[c]; if(c<0)return;
  save(); render();}
 function timer(){var c=cur(), s=rec().steps[c]; if(c<0||!s.m)return; unlock();
  if(S.tm&&S.tm.rid===rec().id&&S.tm.i===c)S.tm=null; else S.tm={rid:rec().id,i:c,end:Date.now()+s.m*60000,t:s.t}; save(); render();}
-function arrange(){var k=posKey(), msg;
- if(k==='fl'){S.arr.fl=S.arr.fl==='etape'?'double':'etape'; msg=S.arr.fl==='etape'?'Fermé en paysage : l\u2019étape en cours en grand, dans une recette.':'Fermé en paysage : petite double page.';}
- else if(k==='op'){S.arr.op=S.arr.op==='inverse'?'normal':'inverse'; msg='Ouvert en paysage : '+(S.arr.op==='inverse'?'préparation à gauche, ingrédients à droite.':'ingrédients à gauche, préparation à droite.');}
- else if(k==='ov'){S.arr.ov=S.arr.ov==='pose'?'page':'pose'; msg=S.arr.ov==='pose'?'Posé comme un ordinateur : on lit en haut, on touche en bas.':'Ouvert en portrait, à plat : la recette entière sur une feuille.';}
- else msg='Téléphone fermé en portrait : un volet à la fois. Rien à réagencer ici.';
- save(); render(); toast(msg);}
-var noClick=0;
+/* Disposition de la fiche : le bouton n'apparaît que dans une recette, et seulement si la position offre un choix. Il montre les deux choix, dessinés et nommés, avec celui en cours. */
+function choices(){var k=posKey(), g=function(d){return '<svg class="sch" viewBox="0 0 60 44" aria-hidden="true">'+d+'</svg>'}, L='<path d="M8 13h14M8 20h14M8 27h14M8 34h9"/>', T='<circle cx="41" cy="22" r="9"/><path d="M37 22l3 3 5-6"/>', F='<rect x="2" y="4" width="56" height="36" rx="4"/>';
+ if(S.scr!=='rec')return [];
+ if(k==='op')return [['op','normal','Ingrédients à gauche','Préparation à droite',S.arr.op!=='inverse',g(F+'<path d="M30 4v36"/>'+L+'<path d="M36 14h16M36 22h16M36 30h10" class="hi"/>')],
+  ['op','inverse','Ingrédients à droite','Préparation à gauche',S.arr.op==='inverse',g(F+'<path d="M30 4v36"/><path d="M8 14h16M8 22h16M8 30h10" class="hi"/><path d="M36 13h14M36 20h14M36 27h14M36 34h9"/>')]];
+ if(k==='ov')return [['ov','page','À plat','Toute la recette sur une page',S.arr.ov!=='pose',g('<rect x="14" y="2" width="32" height="40" rx="4"/><path d="M19 9h22M19 15h22M19 21h22M19 27h22M19 33h14"/>')],
+  ['ov','pose','Posé, à moitié plié','L\u2019étape en haut, les boutons en bas',S.arr.ov==='pose',g('<rect x="14" y="2" width="32" height="40" rx="4"/><path d="M14 22h32"/><path d="M19 9h22M19 15h14" class="hi"/><rect x="19" y="27" width="22" height="9" rx="2"/>')]];
+ if(k==='fl'&&rec().steps.length)return [['fl','double','Ingrédients et étapes','Côte à côte',S.arr.fl!=='etape',g(F+'<path d="M30 4v36"/>'+L+'<path d="M36 14h16M36 22h16M36 30h10" class="hi"/>')],
+  ['fl','etape','Étape en grand','Une seule étape, avec son minuteur',S.arr.fl==='etape',g(F+'<path d="M8 15h20M8 23h20M8 31h12" class="hi"/>'+T)]];
+ return []}
+function openArr(){var L=choices(); if(!L.length)return; var n=$('nav'); n.setAttribute('aria-label','Disposition de la fiche'); n.dataset.k='arr';
+ n.innerHTML='<div class="eyebrow">Disposition de la fiche</div><div class="arrs">'+L.map(function(x){return '<button class="arrb" data-arr="'+x[0]+':'+x[1]+'" aria-pressed="'+x[4]+'">'+x[5]+'<span><b>'+x[2]+'</b><small>'+x[3]+'</small></span></button>'}).join('')+'</div>';
+ n.hidden=false; $('navbg').hidden=false; var f=n.querySelector('[aria-pressed=true]'); if(f)f.focus({preventScroll:true})}
 document.addEventListener('click',function(e){
- if(Date.now()-noClick<400){e.preventDefault(); return} var b=e.target.closest&&e.target.closest('button'); if(!b)return; var ds=b.dataset, r=rec();
- if(b.id==='r-menu'){ if($('nav').hidden)openNav(); else closeNav(); }
+ var b=e.target.closest&&e.target.closest('button'); if(!b)return; var ds=b.dataset, r=rec();
+ if(b.id==='r-menu'){ if($('nav').hidden||$('nav').dataset.k==='arr')openNav(); else closeNav(); }
  else if(ds.nav){closeNav(); var nv=ds.nav.split(':'); if(nv[0]==='home')go('home',0,'out'); else if(nv[0]==='cat'){S.cat=+nv[1]; S.q=''; go('home',isTwo()?0:1,'out');} else if(nv[0]==='rid'){S.rid=nv[1]; S.last=nv[1]; go('rec',0);} else {S.tid=nv[1]; go('tech',0);} }
  else if(b.id==='r-prev')back();
- else if(b.id==='r-next'||ds.act==='pnext')fwd();
- else if(ds.act==='pprev')back();
+ else if(b.id==='r-next')fwd();
  else if(b.id==='r-done'||ds.act==='done')stepDone();
- else if(b.id==='r-arr')arrange();
+ else if(b.id==='r-arr'){ if($('nav').hidden||$('nav').dataset.k!=='arr')openArr(); else closeNav(); }
+ else if(ds.arr){var ar=ds.arr.split(':'); S.arr[ar[0]]=ar[1]; closeNav(); save(); render();}
  else if(ds.act==='undo')undo();
  else if(ds.cat!=null){S.cat=+ds.cat; S.q=''; if(isTwo()){save(); render();} else go('home',1,'next');}
  else if(ds.rid){S.rid=ds.rid; S.last=ds.rid; go('rec',0);}
@@ -672,7 +684,7 @@ document.addEventListener('click',function(e){
  else if(ds.act==='dup')dup(r);
  else if(ds.act==='fav'){if(S.fav[r.id])delete S.fav[r.id]; else S.fav[r.id]=true; save(); render();}
  else if(ds.act==='export')exporter();
- else if(ds.act==='outils'){S.ot=!S.ot; save(); render(); var ob=document.querySelector('.otl'), op=ob&&ob.closest('.pane'); if(S.ot&&op){var ov=ob.getBoundingClientRect().bottom-(op.querySelector('.lowq,.coins')||{getBoundingClientRect:function(){return {top:op.getBoundingClientRect().bottom}}}).getBoundingClientRect().top; if(ov>0)op.scrollTop+=ov+8;} var oh=document.querySelector('.oth'); if(oh)oh.focus({preventScroll:true});}
+ else if(ds.act==='outils'){S.ot=!S.ot; save(); render(); var ob=document.querySelector('.otl'), op=ob&&ob.closest('.pane'); if(S.ot&&op){var ov=ob.getBoundingClientRect().bottom-(op.querySelector('.lowq')||{getBoundingClientRect:function(){return {top:op.getBoundingClientRect().bottom}}}).getBoundingClientRect().top; if(ov>0)op.scrollTop+=ov+8;} var oh=document.querySelector('.oth'); if(oh)oh.focus({preventScroll:true});}
  else if(ds.act==='normal'){try{ if(localStorage.getItem('ldc-normal')==='1')localStorage.removeItem('ldc-normal'); else localStorage.setItem('ldc-normal','1'); }catch(e){} location.replace(location.pathname);}
  else if(ds.mep){if(S.mep[ds.mep])delete S.mep[ds.mep]; else S.mep[ds.mep]=true; save(); render();}
  else if(ds.ck!=null){var n=+ds.ck; if(PG().done[n])delete PG().done[n]; else PG().done[n]=true; if(S.tm&&S.tm.rid===rec().id&&PG().done[S.tm.i])S.tm=null; PG().ser=0; save(); render();}
@@ -693,17 +705,6 @@ document.addEventListener('input',function(e){ if(e.target.id==='cv'){S.cv.v=e.t
  var k=e.target.dataset&&e.target.dataset.ed; if(k&&S.draft){ if(k.indexOf('info:')===0)S.draft.info[k.slice(5)]=e.target.value; else S.draft[k]=e.target.value; save(); return}
  if(e.target.id==='q'){S.q=e.target.value; save(); var two=isTwo(); if(two){var p=e.target.selectionStart; render(); var n=$('q'); if(n){n.focus(); try{n.setSelectionRange(p,p)}catch(x){}}}} });
 document.addEventListener('keydown',function(e){ if(e.target.id==='q'&&e.key==='Enter'){e.target.blur(); if(!isTwo())go('home',1);} });
-/* Glisser pour tourner le volet. Le geste part du contenu, pas du bord de l'écran. */
-var sw=null;
-function swEnd(){ if(sw&&sw.el){var el=sw.el; el.style.transition='transform .22s ease-out,filter .22s'; el.style.transform=''; el.style.filter=''; el.style.boxShadow=''; setTimeout(function(){el.style.transition=''; el.style.transformOrigin=''},240);} sw=null; }
-$('view').addEventListener('pointerdown',function(e){ sw=(e.clientX>24&&e.clientX<innerWidth-(/bar-top|normal/.test(document.documentElement.className)?24:90)&&!(e.target.closest&&e.target.closest('input,textarea,select'))&&S.scr!=='edit')?{x:e.clientX,y:e.clientY,on:false,el:null}:null; });
-addEventListener('pointermove',function(e){ if(!sw)return; var dx=e.clientX-sw.x, dy=e.clientY-sw.y;
- if(!sw.on){ if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5)return; sw.on=true; var t=$('view').querySelectorAll('.pane.turn'); sw.el=t[t.length-1]||null; $('view').classList.remove('go-next','go-prev','go-in','go-out'); }
- if(!sw.el)return; var ok=dx<0?S.p<MAX:canBack(), a=Math.max(-62,Math.min(62,dx/(sw.el.clientWidth||300)*72))*(ok?1:.15);
- sw.el.style.transformOrigin=dx<0?'left center':'right center'; sw.el.style.transform='perspective(1100px) rotateY('+a+'deg)'; sw.el.style.filter='brightness('+(1-Math.abs(a)/62*.3).toFixed(2)+')'; sw.el.style.boxShadow=(a<0?'-':'')+Math.round(Math.abs(a)/62*36)+'px 0 40px rgba(0,0,0,.3)'; });
-addEventListener('pointerup',function(e){ if(!sw)return; var dx=e.clientX-sw.x, on=sw.on; if(on)noClick=Date.now();
- if(on&&dx<-70&&S.p<MAX){sw=null; fwd();} else if(on&&dx>70&&canBack()){sw=null; back();} else swEnd(); });
-addEventListener('pointercancel',swEnd); addEventListener('blur',swEnd);
 document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});
 
 var ac, ringT;
@@ -733,7 +734,7 @@ function geometry(){
  var d=oh-innerHeight; de.style.setProperty('--foldy',(d>0&&d<200?innerHeight-oh/2:innerHeight/2)+'px');
 }
 function later(){[60,300,700,1300,2500].forEach(function(t){setTimeout(geometry,t)})}
-var lastK=''; addEventListener('resize',function(){later(); var k=posKey(); if(k!==lastK){lastK=k; render();}}); addEventListener('orientationchange',later);
+var lastK=''; addEventListener('resize',function(){later(); var k=posKey(); if(k!==lastK){lastK=k; if($('nav').dataset.k==='arr')closeNav(); render();}}); addEventListener('orientationchange',later);
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
 document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.length>1)e.preventDefault(); },{passive:false});
 document.addEventListener('contextmenu',function(e){ if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault(); });

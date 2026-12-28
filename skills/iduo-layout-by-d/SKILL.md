@@ -193,6 +193,7 @@ Une mise en page par position. Ce ne sont pas des versions étirées les unes de
 | Ouvert, paysage | Double page | Section 5 | validé par D. |
 
 - **La tente et le téléphone fermé en paysage sont une seule position** pour une page web : même fenêtre, même mise en page. Décision de D.
+- **Le bouton de disposition** n'apparaît que là où il change quelque chose, et montre ses choix dessinés et nommés. Un bouton qui bascule en silence, ou qui répond « rien à faire ici », a été rejeté par D.
 - **Posé comme un ordinateur ne se détecte pas** : même fenêtre que tenu en main, et un angle trop proche au capteur (section 13). Un bouton de disposition le choisit, et le choix est retenu par position.
 - **Continuité** : ouvrir, fermer ou tourner garde l'écran, la fiche, l'étape, les saisies et les minuteurs. La place se retrouve par l'élément en cours, pas par le défilement, puisque la mise en page change. En service.
 - **Saisie** : la position pour écrire est le téléphone ouvert en portrait, où le clavier occupe la moitié du bas (section 13). Arrête la page au-dessus du clavier et garde le champ en cours visible :
@@ -203,7 +204,7 @@ if(window.visualViewport){var vv=visualViewport, kb=function(){var k=Math.max(0,
 document.addEventListener('focusin',function(e){var t=e.target; if(/INPUT|TEXTAREA|SELECT/.test(t.tagName))setTimeout(function(){t.scrollIntoView({block:'center'})},320)});
 ```
 
-**Gestes de page** (validés par D. sur le téléphone).
+**Gestes de page** (essayés et jugés fluides sur le téléphone, puis **retirés de l'app par D. le 29 décembre 2026** : l'effet de livre le dérange à l'usage. Par défaut, change de page avec deux boutons dans la barre d'outils, sans animation. Ce qui suit ne sert que si une app veut vraiment cet effet).
 
 - La page suit le doigt : pendant le glissement, le volet pivote autour de son bord, s'assombrit et porte une ombre. Relâché après 70 points, il tourne. Relâché avant, ou si le téléphone annule le geste, il revient à sa place.
 - La page tourne en un peu plus d'une demi-seconde, de biais et dans l'ombre, puis se pose à plat : D. la voulait lente, avec un vrai effet de page.
@@ -395,3 +396,4 @@ Pour ajouter un essai : une section dans `outils/essais.html` du dépôt (questi
 - 28 décembre 2026 : skill aligné sur l'app « Livre de cuisine » bêta 1.1. Section 7 réécrite avec les mises en page et les gestes validés, haut et bas défini, message, saisie et clavier, contrôle des textes.
 - 28 décembre 2026 : skill renommé « iDuo Layout by D. » (`iduo-layout-by-d`), à la demande de D. Ancien nom : `iphone-duo-web-structure-by-d`.
 - 28 décembre 2026 : affichage normal construit dans l'app (bêta 1.2), à juger par D.
+- 29 décembre 2026 : effet de livre, glissement et coins de page retirés de l'app (choix de D.), boutons précédente et suivante, bouton de disposition à choix nommés.

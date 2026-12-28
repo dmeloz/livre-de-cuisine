@@ -8,11 +8,12 @@ const http=require('http'), fsx=require('fs'), pathx=require('path'); const srv=
 const st=pg=>pg.evaluate(()=>JSON.parse(localStorage.getItem('ldc-app-v1')));
 const R=pg=>pg.evaluate(()=>JSON.parse(localStorage.getItem('ldc-recettes-v1')||'null'));
 const CASES=[['fp',461,678,''],['fl',678,461,''],['fl-etape',678,461,'fl=etape'],['op',951,669,''],['ov-feuille',669,869,''],['ov-pose',669,869,'ov=pose']];
-for(const [name,w,h,q] of CASES){
+const ONLY=(process.argv[3]||'').split(',').filter(Boolean); // positions, ou « divers » pour les contrôles communs ; tout par défaut
+for(const [name,w,h,q] of CASES.filter(c=>!ONLY.length||ONLY.includes(c[0]))){
  console.log('—',name);
  const ctx=await b.newContext({viewport:{width:w,height:h},hasTouch:true,acceptDownloads:true}); const pg=await ctx.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push(String(e)));
  await pg.goto(BASE+'/index.html?'+q); await pg.waitForTimeout(400);
- const lay=()=>pg.evaluate(()=>document.getElementById('view').className);
+ const lay=()=>pg.evaluate(()=>document.getElementById('view').className.replace(/ go-\w+/,''));
  if(w===678&&(await pg.locator('#view .pane').count())!==1)F(name+' accueil en deux parties');
  if(await pg.locator('.signet').count())F(name+' « reprendre » sans recette ouverte');
  // accueil : catégorie, puis recette
@@ -25,18 +26,19 @@ for(const [name,w,h,q] of CASES){
  await pg.click('#r-menu'); await pg.waitForTimeout(400);
  const nb=await pg.evaluate(()=>{const n=document.getElementById('nav').getBoundingClientRect(), r=document.getElementById('rail').getBoundingClientRect(); return n.left<-1||n.right>innerWidth+1||n.bottom>innerHeight+1||!(n.right<=r.left+1||n.left>=r.right-1||n.top>=r.bottom-1||n.bottom<=r.top+1)});
  if(nb)F(name+' sommaire mal placé');
- await pg.click('[data-nav="rid:focaccia"]'); await pg.waitForTimeout(400);
+ if(await pg.locator('[data-nav^="rid:"]').count()!==1||!(await pg.locator('[data-nav="rid:blanquette"]').count()))F(name+' sommaire : seule la fiche déjà ouverte doit y être');
+ await pg.click('[data-nav="cat:4"]'); await pg.waitForTimeout(400); await pg.locator('.row[data-rid="focaccia"]').first().click(); await pg.waitForTimeout(400);
  const L=await lay();
  const want={fp:'one',fl:'two','fl-etape':'big',op:'two','ov-feuille':'sheet','ov-pose':'pose'}[name];
  if(!L.includes(want))F(name+' mise en page '+L);
  await pg.screenshot({path:`${OUT}/a-${name}-recette.png`});
- if(want==='two'){ const t0=await pg.locator('.st b').first().innerText(); await pg.locator('.coin:not(.prev)').click(); await pg.waitForTimeout(700);
+ if(want==='two'){ const t0=await pg.locator('.st b').first().innerText(); await pg.locator('#r-next:not([disabled])').click(); await pg.waitForTimeout(700);
   const t1=await pg.locator('.st b').first().innerText(); if(t0===t1)F(name+' la préparation ne tourne pas');
   if(!(await pg.locator('.ing').first().isVisible()))F(name+' les ingrédients ne restent pas');
-  const bx=await pg.locator('.pane.turn').last().boundingBox(); await pg.mouse.move(bx.x+40,bx.y+120); await pg.mouse.down(); for(let i=1;i<=10;i++){await pg.mouse.move(bx.x+40+i*14,bx.y+120); await pg.waitForTimeout(10);} await pg.mouse.up(); await pg.waitForTimeout(700);
-  if((await pg.locator('.st b').first().innerText())!==t0)F(name+' glisser ne revient pas'); }
- if(want==='one'){ await pg.locator('.coin:not(.prev)').click(); await pg.waitForTimeout(700);
-  if(await pg.locator('.st.solo').count()!==1)F(name+' une étape par écran'); if(await pg.locator('.ing').count())F(name+' volet non tourné'); await pg.locator('.coin.prev').click(); await pg.waitForTimeout(700); }
+  const bx=await pg.locator('.pane').last().boundingBox(); for(const d of [140,-140]){await pg.mouse.move(bx.x+bx.width/2-d/2,bx.y+120); await pg.mouse.down(); for(let i=1;i<=10;i++)await pg.mouse.move(bx.x+bx.width/2-d/2+i*d/10,bx.y+120); await pg.mouse.up(); await pg.waitForTimeout(250); if((await pg.locator('.st b').first().innerText())!==t1)F(name+' un glissement ne doit plus changer de page');}
+  if(await pg.locator('.coin').count())F(name+' coin de page encore là'); await pg.click('#r-prev'); await pg.waitForTimeout(250); if((await pg.locator('.st b').first().innerText())!==t0)F(name+' page précédente'); }
+ if(want==='one'){ await pg.locator('#r-next:not([disabled])').click(); await pg.waitForTimeout(700);
+  if(await pg.locator('.st.solo').count()!==1)F(name+' une étape par écran'); if(await pg.locator('.ing').count())F(name+' volet non tourné'); await pg.locator('#r-prev').click(); await pg.waitForTimeout(700); }
  if(want==='sheet'){ if(await pg.locator('.st').count()!==10)F(name+' toutes les étapes'); if(!(await pg.locator('.ing.cols').isVisible()))F(name+' ingrédients en colonnes'); }
  if(want==='pose'){ const o=await pg.evaluate(()=>{const a=document.querySelector('.read').getBoundingClientRect(), z=document.querySelector('.tz').getBoundingClientRect(); return a.bottom<=z.top+1&&a.bottom<innerHeight/2+10&&z.top>innerHeight/2-60});
   if(!o)F(name+' lire en haut, toucher en bas'); await pg.locator('.tz [data-act=done]').click(); await pg.locator('.tz [data-act=undo]').click(); if((await st(pg)).prog.focaccia.done[0])F(name+' revenir'); }
@@ -46,7 +48,9 @@ for(const [name,w,h,q] of CASES){
   await pg.locator('.ynum').first().fill('12'); await pg.locator('.ynum').first().blur(); await pg.waitForTimeout(200); if((await st(pg)).y.focaccia!==12)F(name+' rendement tapé');
   if(!(await pg.locator('.ing li b').first().innerText()).includes('600'))F(name+' quantités non recalculées'); }
  // disposition
- await pg.click('#r-arr'); await pg.waitForTimeout(300); const L2=await lay(); if(name!=='fp'&&name!=='op'&&L2===L)F(name+' disposition inchangée'); await pg.click('#r-arr'); await pg.waitForTimeout(300);
+ const arr=async()=>{await pg.click('#r-arr'); await pg.waitForTimeout(300); if(await pg.locator('.arrb').count()!==2||await pg.locator('.arrb[aria-pressed=true]').count()!==1)F(name+' choix de disposition'); await pg.screenshot({path:`${OUT}/a-${name}-choix.png`}); await pg.locator('.arrb[aria-pressed=false]').click(); await pg.waitForTimeout(300);};
+ if(name==='fp'){ if(await pg.locator('#r-arr').count())F(name+' bouton de disposition sans choix possible'); }
+ else { const side=()=>pg.evaluate(()=>{const i=document.querySelector('#view .ing'), s=document.querySelector('#view .st'); return i&&s?i.getBoundingClientRect().left<s.getBoundingClientRect().left:null}); const s0=await side(); await arr(); if((await lay())===L&&(await side())===s0)F(name+' disposition inchangée'); await arr(); if((await lay())!==L)F(name+' disposition non revenue'); }
  // « reprendre » à l'accueil
  await pg.click('#r-menu'); await pg.waitForTimeout(350); await pg.click('[data-nav="home"]'); await pg.waitForTimeout(350);
  if(!(await pg.locator('.signet').first().innerText()).includes('Focaccia'))F(name+' reprendre');
@@ -64,8 +68,8 @@ for(const [name,w,h,q] of CASES){
   if(n.steps.length!==2||n.steps[0].t!=='Réduire'||n.steps[0].m!==15||n.steps[1].p!=='')F(name+' étapes mal lues '+JSON.stringify(n.steps)); }
  if((await st(pg)).scr!=='rec'||(await st(pg)).rid!==(n&&n.id))F(name+' pas ouverte après enregistrement');
  // favori, modifier, dupliquer, supprimer
- if(want==='big'){await pg.click('#r-arr'); await pg.waitForTimeout(400);}
- const seek=async sel=>{for(let i=0;i<8&&!(await pg.locator(sel).count());i++){ if(!(await pg.locator('.coin:not(.prev)').count())){F(name+' introuvable : '+sel); break} await pg.locator('.coin:not(.prev)').click(); await pg.waitForTimeout(700);} };
+ if(want==='big'){await arr();}
+ const seek=async sel=>{for(let i=0;i<8&&!(await pg.locator(sel).count());i++){ if(!(await pg.locator('#r-next:not([disabled])').count())){F(name+' introuvable : '+sel); break} await pg.locator('#r-next:not([disabled])').click(); await pg.waitForTimeout(700);} };
  await seek('[data-act=fav]');
  await pg.locator('[data-act=fav]').first().click(); await pg.waitForTimeout(200); if(!(await st(pg)).fav[n.id])F(name+' favori');
  await pg.locator('[data-act=edit]').first().click(); await pg.waitForTimeout(400);
@@ -85,7 +89,7 @@ for(const [name,w,h,q] of CASES){
  const [dl]=await Promise.all([pg.waitForEvent('download'),pg.click('[data-act=export]')]); const file=`${OUT}/export-${name}.json`; await dl.saveAs(file);
  const ex=JSON.parse(fs.readFileSync(file,'utf8')); if(ex.recettes.length!==5)F(name+' export');
  ex.recettes=[{id:'imp1',name:'Importée',cat:0,base:2,unit:'pers.',groups:[['Ingrédients',[['Œufs',4,'pièces']]]],steps:[{t:'Cuire',p:''}]}]; fs.writeFileSync(file,JSON.stringify(ex));
- if(want!=='one'&&want!=='two'||await pg.locator('#imp').count()){} else { await pg.locator('.coin.prev').click(); await pg.waitForTimeout(600); }
+ if(want!=='one'&&want!=='two'||await pg.locator('#imp').count()){} else { await pg.locator('#r-prev').click(); await pg.waitForTimeout(600); }
  await pg.setInputFiles('#imp',file); await pg.waitForTimeout(500); if(!(await R(pg)).find(r=>r.name==='Importée'))F(name+' import');
  // page technique, boutons, débordement
  await pg.click('#r-menu'); await pg.waitForTimeout(350); await pg.click('[data-nav="tid:cuissons"]'); await pg.waitForTimeout(350); if(!(await pg.locator('.reg').isVisible()))F(name+' page technique');
@@ -95,6 +99,14 @@ for(const [name,w,h,q] of CASES){
  // rechargement : tout est gardé
  await pg.reload(); await pg.waitForTimeout(400); if((await R(pg)).length!==6||!(await st(pg)).fav[n.id])F(name+' données perdues au rechargement');
  if(errs.length)F(name+' '+errs.join(';')); await ctx.close();}
+if(!ONLY.length||ONLY.includes('divers')){
+for(const [w,h] of [[461,678],[678,461],[951,669],[669,869]])for(const q of ['scr=home&ov=pose','scr=tech&tid=bases&ov=pose']){const pg=await b.newPage({viewport:{width:w,height:h}}); await pg.goto(BASE+'/index.html?'+q); await pg.waitForTimeout(200); if(await pg.locator('#r-arr').count())F('bouton de disposition hors d\u2019une fiche : '+w+' '+q); if(await pg.locator('.split').count())F('écran coupé hors d\u2019une fiche : '+q); await pg.close();}
+for(const [w,h,n] of [[951,669,''],[951,669,'&normal=1'],[461,678,''],[461,678,'&normal=1']]){const pg=await b.newPage({viewport:{width:w,height:h}}); await pg.goto(BASE+'/index.html?scr=rec&rid=focaccia'+n); await pg.waitForTimeout(250); const o=await pg.evaluate(()=>{const p=document.getElementById('r-prev').getBoundingClientRect(), q=document.getElementById('r-next').getBoundingClientRect(); return Math.abs(p.top-q.top)<5?q.left>p.left:q.top>p.top}); if(!o)F('flèches inversées dans la barre : '+w+n); await pg.close();}
+// sommaire : reste court avec un gros carnet, noms douteux affichés tels quels
+{const ctx=await b.newContext({viewport:{width:461,height:678}}); const pg=await ctx.newPage(); await pg.goto(BASE+'/index.html'); await pg.evaluate(()=>{const L=[]; for(let i=0;i<300;i++)L.push({id:'n'+i,name:i===7?'<i>Fiche</i> au nom vraiment très long qui ne tient pas dans une carte':'Fiche '+i,cat:i%6,base:4,unit:'pers.',rep:'',groups:[['Ingrédients',[['Eau',1,'l']]]],steps:[],info:[]}); localStorage.setItem('ldc-recettes-v1',JSON.stringify(L))});
+ for(const id of ['n1','n2','n3','n4','n5','n7','n2']){await pg.goto(BASE+'/index.html?scr=rec&rid='+id); await pg.waitForTimeout(150);} await pg.click('#r-menu'); await pg.waitForTimeout(350);
+ const nv=await pg.locator('#nav [data-nav]').evaluateAll(l=>l.map(e=>e.dataset.nav)); if(nv.filter(k=>k.startsWith('rid:')).join()!=='rid:n7,rid:n5,rid:n4,rid:n3'||nv.length!==18)F('sommaire d\u2019un gros carnet : '+nv.join(' ')); if(!(await pg.locator('[data-nav="rid:n7"]').innerText()).includes('<i>Fiche</i>'))F('sommaire : nom interprété comme du code');
+ if(await pg.evaluate(()=>[...document.querySelectorAll('.tabx')].some(e=>e.scrollHeight>e.clientHeight+1)))F('sommaire : texte hors de sa carte'); await pg.locator('[data-nav="rid:n7"]').scrollIntoViewIfNeeded(); await pg.screenshot({path:`${OUT}/a-sommaire.png`}); await ctx.close();}
 for(const [name,w,h,q] of CASES.filter(c=>c[0]!=='fl-etape')){const pg=await b.newPage({viewport:{width:w,height:h}}); await pg.goto(BASE+'/index.html?'+q); await pg.waitForTimeout(300); await pg.screenshot({path:`${OUT}/a-${name}-accueil.png`}); await pg.close();}
 // modèle de fiche : repères en cases, contrôle, point critique, brut, pourcentages, mise en place, anciennes recettes
 {const ctx=await b.newContext({viewport:{width:669,height:869},acceptDownloads:true}); const pg=await ctx.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push(String(e)));
@@ -180,4 +192,5 @@ for(const [name,w,h] of [['fp',461,678],['fl',678,461],['op',951,669],['ov',669,
  if(!r.bas||!r.large||r.milieu||r.sous||r.petit||r.deb)F('affichage normal '+name+' '+JSON.stringify(r));
  await pg.click('#r-menu'); await pg.waitForTimeout(350); if(await pg.evaluate(()=>{const n=document.getElementById('nav').getBoundingClientRect(), rl=document.getElementById('rail').getBoundingClientRect(); return n.bottom>rl.top+1}))F('affichage normal '+name+' : sommaire sur la barre');
  await pg.screenshot({path:`${OUT}/a-normal-${name}.png`}); if(errs.length)F('affichage normal '+name+' '+errs.join(';')); await pg.close();}
+}
 await b.close(); srv.close(); console.log(bad?bad+' échecs':'Parcours : tout est bon');})();

@@ -53,3 +53,19 @@ Rapport brut de la page de mesure. La lecture et les règles qui en découlent s
 - Journal : 951 × 587 aussi à l'angle 270 (00:15:38 à 00:16:16, 00:24:43, 00:25:44 à 00:25:53). Vu en passant : 867 × 669 sans zone réservée, 461 × 596.
 - Pli, paysage ouvert : largeur 16, décalage 2, modifié à la main et validé. Portrait ouvert : mire non ouverte.
 - Constats de D. : le pli ne se voit pas sur l'image ; les boutons de la colonne de droite répondent téléphone ouvert ; ils touchent l'heure, la batterie ou l'île dynamique.
+
+## Essais de faisabilité v1, 28 décembre 2026 (Safari, non installée)
+
+```
+1 Capteur : granted
+  À plat, ouvert : avant-arrière 3°, gauche-droite -2° · fenêtre 951×537 (écran 951×669)
+  Posé comme un ordinateur : avant-arrière 0°, gauche-droite -64° · fenêtre 669×819 (écran 669×951)
+  En tente : avant-arrière 180°, gauche-droite -65° · fenêtre 594×363 (écran 678×461)
+  En main, ouvert : avant-arrière -6°, gauche-droite -56° · fenêtre 669×819 (écran 669×951)
+  En main, fermé : avant-arrière 50°, gauche-droite 6° · fenêtre 461×709 (écran 461×678)
+2 Page qui suit le doigt : 60, 63, 61, 63, 62, 60, 61, 63 images par seconde · gestes annulés 2 · fluide : oui
+3 Bord : 304→189 | 47→326 | 50→414 | 46→421 sur 461 · resté en place : oui
+4 Coin 5 touches, répond : oui · Bande 2 / 3 / 1, répond : oui
+5 Clavier : 951×537 visible 951×191 · 461×569 visible 461×329 décalé de 140 (champ non actif)
+6 Posture annoncée : absent · écran allumé : disponible · vibration : absente
+```

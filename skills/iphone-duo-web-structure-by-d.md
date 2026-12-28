@@ -278,13 +278,27 @@ Publie-la à côté de l'app, ouvre-la depuis l'icône de l'écran d'accueil, fa
 
 Posé à plat et ouvert, le téléphone n'est pas à l'horizontale : le bloc photo le fait pencher un peu, d'après D. Ne prends donc jamais 0° comme repère du « à plat » : relève l'angle réel avec l'essai 1 et garde une marge. Il peut aussi basculer quand on touche l'écran du côté surélevé : l'essai 1 le demande, et si c'est le cas, garde les cibles fréquentes du côté qui repose sur la table.
 
-Résultats : pas encore relevés. Reporte-les ici, dans la section 8 et dans le journal dès que le rapport arrive.
+### Résultats du 28 décembre 2026 (page ouverte dans Safari, pas depuis l'icône)
+
+| Essai | Relevé | Conclusion |
+|---|---|---|
+| 1 · Capteur | Autorisé après demande. À plat ouvert : 3° et −2°. Posé comme un ordinateur : 0° et −64°. En main ouvert, portrait : −6° et −56°. En tente : 180° et −65°. En main fermé, portrait : 50° et 6° | « À plat » se reconnaît (les deux angles sous 10° environ). « Posé comme un ordinateur » et « en main » donnent presque le même angle : l'angle seul ne les sépare pas. Garde un bouton pour cette position |
+| 2 · Page qui suit le doigt | 60 à 63 images par seconde sur huit gestes, jugé fluide, deux gestes annulés par le téléphone | Faisable. Prévois le cas du geste annulé : la feuille revient à sa place |
+| 3 · Bord | Gestes reçus, mais aucun n'a démarré à moins de 46 points du bord | Non concluant dans Safari. À refaire depuis l'icône |
+| 4 · Coin et bande | Répondent | Valable dans Safari seulement. À refaire depuis l'icône, où ils touchent le bas de l'écran |
+| 5 · Clavier | Ouvert en paysage : il reste 191 points de haut sur 537. Fermé en portrait : 329 visibles sur 569 | Ouvert en paysage, la saisie n'a presque pas de place : ne pas en faire la position de saisie. Ouvert en portrait : pas encore relevé |
+| 6 · Annoncé | Posture absente, écran allumé disponible, vibration absente | Confirme les mesures précédentes |
+
+Le capteur demande une autorisation, donnée par un toucher. La posture annoncée par le navigateur reste absente : la détection passe par le capteur ou par un bouton.
+
+Dans Safari, téléphone fermé en portrait, la fenêtre relevée ce jour-là est de 461 × 709, et non 377 de large comme aux premières mesures : à revérifier.
 
 Pour ajouter un essai : une section dans `proto/essais.html` du dépôt (question, geste à faire, valeur relevée, constat oui ou non, ligne dans le rapport), puis `python3 skills/build.py <version>`.
 
 ## 14. Encore à confirmer
 
-- Les six essais de faisabilité de la section 13.
+- Essais 3, 4 et 5 de la section 13 depuis l'icône de l'écran d'accueil, et le clavier téléphone ouvert en portrait.
+- Séparer « posé comme un ordinateur » de « en main » par l'immobilité du téléphone : idée non testée.
 
 - Barre latérale téléphone ouvert, en portrait : réponse des boutons.
 - Cause du bandeau du haut qui apparaît par moments.
@@ -304,3 +318,4 @@ Pour ajouter un essai : une section dans `proto/essais.html` du dépôt (questio
 - 27 décembre 2026, page v0.4 : pli en paysage ouvert ramené à 16 points, 2 points à droite du milieu ; pli en portrait toujours calculé, mire non ouverte ; boutons de la colonne de droite réactifs téléphone ouvert, mais à 164 points ils touchent l'heure, la batterie ou l'île dynamique agrandie.
 - 27 décembre 2026, constat de D. : écran à plat, le pli ne se voit pas.
 - 28 décembre 2026 : ajout de la page d'essais de faisabilité (`assets/essais.html`), six essais, résultats à venir. Décisions de D. : pas de barre du bas téléphone ouvert, boutons ancrés au bout de la colonne opposé à l'île dynamique, ouvert en portrait en page unique, tente et fermé en paysage traités comme une même position.
+- 28 décembre 2026, essais v1 dans Safari : « à plat » reconnaissable au capteur, « posé comme un ordinateur » non séparable de « en main » par l'angle, page qui suit le doigt fluide à 60 images par seconde, clavier en paysage ouvert ne laissant que 191 points. Double toucher qui zoomait sur la page d'essais, corrigé.

@@ -7,7 +7,7 @@ description: Référence complète de la structure des apps web et PWA sur l'iPh
 
 Référence commune à toutes les apps web et PWA sur l'iPhone Duo. Elle nomme chaque structure propre au Duo, la définit, donne ses tailles et son code minimal.
 
-Mesures relevées sur le vrai téléphone le 27 décembre 2026, app posée sur l'écran d'accueil, Safari 27.3.1, avec la page de mesure, versions 0.1 à 0.3 (`assets/mesure.html`). Elles décrivent ce que reçoit une page web, pas l'écran physique.
+Mesures et constats relevés sur le vrai téléphone les 27 et 28 décembre 2026, app posée sur l'écran d'accueil, Safari 27.3.1, avec la page de mesure (`assets/mesure.html`) et la page d'essais (`assets/essais.html`). Ils décrivent ce que reçoit une page web, pas l'écran physique. Tout ce qui est marqué validé ou constaté tourne dans l'app « Livre de cuisine », bêta 1.1. Nom d'usage de ce skill : « Duo Layout ».
 
 ## Comment lire et tenir ce fichier
 
@@ -30,15 +30,16 @@ Mesures relevées sur le vrai téléphone le 27 décembre 2026, app posée sur l
 | Marge du pli | Bande laissée vide de part et d'autre du pli | 16 points mesurés en paysage ; valeur de travail 72 points | 5 |
 | Double page | Ouvert en paysage : deux pages séparées par la marge du pli | défini | 5 |
 | Feuille | Ouvert en portrait, à plat : tout le contenu sur une page, comme un grand iPhone | défini, validé par D. | 7 |
-| Haut et bas | Ouvert en portrait, posé comme un ordinateur : on lit en haut, on touche en bas. Se choisit par un bouton | défini | 5 |
+| Haut et bas | Ouvert en portrait, posé comme un ordinateur : on lit en haut, on touche en bas. Se choisit par un bouton | en service | 5 |
 | Page seule | Fermé en portrait : un volet à la fois dans la zone libre, ce qui se touche en bas | défini | 7 |
 | Petite double page | Fermé en paysage ou en tente : deux volets sans pli dans une fiche, un seul à l'accueil. L'information en très grand est un réglage | défini, validé par D. | 7 |
 | Barre d'outils (toolbar) | Boutons d'action, sur la même ligne que l'île dynamique, à l'autre bout | constaté par D. dans les quatre positions | 6 |
 | Barre du bas en deux groupes | Abandonnée téléphone ouvert (choix de D.). Ne sert plus qu'en affichage normal | défini | 6 |
 | Message | Texte bref qui confirme une action | défini | 6 |
 | Affichage normal | Réglage qui coupe la barre d'outils du Duo et l'élargissement de la page | défini | 6 |
-| Continuité | Ouvrir, fermer ou tourner ne perd rien | règle posée, détail à définir | 7 |
-| Gestes de page | La page suit le doigt et tourne. Un coin relevé en bas fait la même chose | essayé sur le Duo, validé par D. | 13 |
+| Continuité | Ouvrir, fermer ou tourner ne perd rien | en service | 7 |
+| Sommaire en carrousel | Bande de cartes qui sort du bas pour changer d'écran | validé par D. | 7 |
+| Gestes de page | La page suit le doigt et tourne. Un coin relevé en bas fait la même chose | validé par D. | 7 |
 
 ## 2. Positions, fenêtre, zones
 
@@ -110,7 +111,19 @@ Les zones réservées arrivent parfois en retard après une rotation ou une ouve
 
 Avec la fenêtre mesurée : page de gauche 412 points de large, page de droite 412 points sans zone à droite, 356 points si 84 points sont réservés à droite.
 
-**Haut et bas.** À définir, une fois la position du pli confirmée en portrait.
+Dans une fiche en double page, un côté reste et l'autre tourne : le côté qu'on consulte (les ingrédients) ne bouge pas, le côté qu'on suit (la préparation) change de page. Validé par D.
+
+**Haut et bas.** Ouvert en portrait, posé comme un ordinateur. Deux zones de part et d'autre du pli, chacune arrêtée à 36 points de lui : en haut ce qui se lit, en bas ce qui se touche, pour ne jamais poser les doigts sur la moitié relevée. Défini et en service, pas encore jugé par D. dans cette position. La place du pli vient du calcul ci-dessus.
+
+```css
+.split .pane:nth-child(1){position:absolute;top:0;left:0;right:0;height:calc(var(--foldy) - 36px - var(--pt))}   /* --pt : marge haute de la page */
+.split .pane:nth-child(2){position:absolute;left:0;right:0;bottom:0;top:calc(var(--foldy) + 36px - var(--pt))}
+```
+
+```js
+var d=outerHeight-innerHeight;                       /* bandeau hors fenêtre, s'il y en a un */
+document.documentElement.style.setProperty('--foldy',(d>0&&d<200?innerHeight-outerHeight/2:innerHeight/2)+'px');
+```
 
 ## 6. Barres, message, affichage normal
 
@@ -148,7 +161,7 @@ document.documentElement.classList.toggle('bar-top', open&&!side);              
 
 **Barre du bas en deux groupes.** Abandonnée téléphone ouvert. Elle ne reste que pour l'affichage normal : un groupe par page, séparés par la marge du pli.
 
-**Message.** En haut de la fenêtre, loin des barres. Fermé : dans la zone libre, jamais sous la colonne de l'heure. Ouvert en paysage : sur la page de gauche seulement, jamais à cheval sur le pli. Il disparaît seul et ne recouvre aucun bouton d'action.
+**Message.** Loin de la barre d'outils, et jamais sur elle. Barre debout dans la colonne : message en haut à gauche de la fenêtre. Barre couchée en haut : message en bas à gauche. Fermé : dans la zone libre, jamais sous la colonne de l'heure. Ouvert en paysage : sur la page de gauche seulement, jamais à cheval sur le pli. Il disparaît seul.
 
 **Affichage normal.** Un réglage qui coupe la barre d'outils du Duo et l'élargissement de la page, pour revenir au comportement d'un iPhone ordinaire. Il s'enregistre sur l'appareil et s'applique avant le premier affichage.
 
@@ -158,10 +171,7 @@ document.documentElement.classList.toggle('bar-top', open&&!side);              
 
 La barre d'outils se place **sur la même ligne que l'île dynamique, à l'autre bout**. L'île peut ainsi s'agrandir sans rien recouvrir, et aucune place d'écran n'est perdue.
 
-| Où est l'île | Où va la barre |
-|---|---|
-| Debout, dans la colonne de l'heure (téléphone fermé, et téléphone ouvert en paysage) | Debout dans cette colonne, au bout opposé à la caméra : en bas à droite téléphone ouvert en paysage |
-| Couchée, en haut à droite (téléphone ouvert en portrait) | Couchée en haut, en partant de la gauche |
+Le tableau par position est au début de cette section. Ce qu'il faut retenir en plus :
 
 - L'ordre des boutons se lit en s'éloignant de l'île : le plus utilisé est le plus loin d'elle. Garde le même ordre dans les deux sens.
 - Une app web ne sait pas dans quel état est l'île. C'est pour cela qu'on s'ancre à l'opposé au lieu de la suivre.
@@ -170,16 +180,43 @@ La barre d'outils se place **sur la même ligne que l'île dynamique, à l'autre
 - Ouvert en paysage, reconnais la colonne à sa zone de droite (50 points ou plus), et à rien d'autre. Sur la capture de D. du 28 décembre 2026, la fenêtre faisait 587 de haut avec le bandeau de 82 points au-dessus, et l'île était quand même debout dans la colonne de droite : le bandeau ne dit pas où est l'île.
 - Erreur à ne pas refaire : mettre la barre dans une colonne à droite téléphone ouvert en portrait. Constaté sur une capture de D. : l'île était en haut, la barre en bas à droite.
 
-## 7. Structures à définir
+## 7. Mises en page et gestes validés
 
-À remplir pendant la réalisation des apps, avec le même gabarit : définition, tailles, code minimal, statut.
+Une mise en page par position. Ce ne sont pas des versions étirées les unes des autres : chacune répond à une façon de tenir le téléphone.
 
-- **Page seule** (fermé, portrait) : une page à la fois dans 377 × 644 points, utilisable d'une main.
-- **Vue de loin** (fermé, paysage) : une information en très grand dans 594 × 427 points, lisible posé sur un plan de travail.
-- **Haut et bas** (ouvert, portrait) : deux zones de part et d'autre du pli horizontal.
-- **Continuité** : ouvrir, fermer ou tourner garde l'écran, la position dans le contenu, les saisies et les minuteurs. La position se retrouve par l'élément en cours, pas par le défilement, puisque la mise en page change.
-- **Gestes de page et onglets** : glisser pour tourner une page sans croiser le retour d'iOS par le bord de l'écran ; onglets sur le bord de la page. Chaque geste a un bouton équivalent.
-- **Téléphone à moitié ouvert, posé debout** : mêmes mises en page que l'ouvert, puisque rien ne dépend de la détection du pli. D. compte s'en servir en cuisine : c'est une position à part entière, à tester à chaque livraison.
+| Position | Structure | Ce qu'on y voit | Statut |
+|---|---|---|---|
+| Fermé, portrait | Page seule | Un volet à la fois dans 377 × 644 points. Ce qui se touche est dans la moitié basse, la recherche tout en bas. Dans une fiche : les ingrédients, puis une étape par écran en gros | en service, vu par D. |
+| Fermé, paysage, ou en tente | Petite double page | Accueil sur un seul volet. Dans une fiche : deux volets sans pli, ingrédients fixes et préparation qui tourne. L'étape en très grand est un réglage, pas l'affichage de départ. Taille de texte normale | validé par D. |
+| Ouvert, portrait, à plat | Feuille | Tout sur une page, comme un grand iPhone : rien n'est coupé en deux. Dans une fiche : ingrédients sur deux colonnes en haut, toute la préparation dessous | validé par D. |
+| Ouvert, portrait, posé comme un ordinateur | Haut et bas | Section 5. Se choisit par un bouton | en service |
+| Ouvert, paysage | Double page | Section 5 | validé par D. |
+
+- **La tente et le téléphone fermé en paysage sont une seule position** pour une page web : même fenêtre, même mise en page. Décision de D.
+- **Posé comme un ordinateur ne se détecte pas** : même fenêtre que tenu en main, et un angle trop proche au capteur (section 13). Un bouton de disposition le choisit, et le choix est retenu par position.
+- **Continuité** : ouvrir, fermer ou tourner garde l'écran, la fiche, l'étape, les saisies et les minuteurs. La place se retrouve par l'élément en cours, pas par le défilement, puisque la mise en page change. En service.
+- **Saisie** : la position pour écrire est le téléphone ouvert en portrait, où le clavier occupe la moitié du bas (section 13). Arrête la page au-dessus du clavier et garde le champ en cours visible :
+
+```js
+if(window.visualViewport){var vv=visualViewport, kb=function(){var k=Math.max(0,innerHeight-vv.height-vv.offsetTop); document.documentElement.style.setProperty('--kb',(k>80?k:0)+'px')};
+  vv.addEventListener('resize',kb); vv.addEventListener('scroll',kb);}            /* .app{bottom:var(--kb,0px)} */
+document.addEventListener('focusin',function(e){var t=e.target; if(/INPUT|TEXTAREA|SELECT/.test(t.tagName))setTimeout(function(){t.scrollIntoView({block:'center'})},320)});
+```
+
+**Gestes de page** (validés par D. sur le téléphone).
+
+- La page suit le doigt : pendant le glissement, le volet pivote autour de son bord, s'assombrit et porte une ombre. Relâché après 70 points, il tourne. Relâché avant, ou si le téléphone annule le geste, il revient à sa place.
+- La page tourne en un peu plus d'une demi-seconde, de biais et dans l'ombre, puis se pose à plat : D. la voulait lente, avec un vrai effet de page.
+- Chaque geste a son bouton : un coin relevé en bas à droite pour tourner, en bas à gauche pour revenir. Les coins ont leur propre bande de 52 points en bas du volet, pour ne recouvrir aucun texte.
+- Le glissement démarre dans la page, pas au bord de l'écran, et les volets gardent le défilement vertical (`touch-action:pan-y`).
+- Après un glissement, ignore le toucher qui suit pendant 400 millisecondes : sinon le bouton sous le doigt se déclenche.
+- Le mouvement a un sens : tourner une page pivote, entrer dans une fiche monte du bas, en sortir redescend.
+
+**Sommaire en carrousel.** Une bande de cartes qui sort du bas et se fait défiler du pouce, ouverte par un bouton de la barre d'outils. Ouvert en paysage, elle reste sur la page de droite, sans toucher le pli. Validé par D.
+
+**Banderole.** Une ligne qui défile seule (les produits de saison), au lieu d'un bloc de pastilles : un tiers de la place. Elle s'arrête et se fait glisser du doigt quand le téléphone demande moins d'animations. Demandée par D.
+
+**Textes dans leur case.** Les lettres sont plus larges sur le téléphone que dans un navigateur de test : un mot qui tient en simulation peut déborder en vrai (constaté sur une tuile, 28 décembre 2026). Contrôle les textes avec un espacement élargi de 6 %, et dans une colonne en `flex`, empêche les blocs de s'écraser (`flex-shrink:0`), sinon un champ peut tomber à quelques points de haut.
 
 ## 8. Ce qu'une app web peut faire
 
@@ -226,7 +263,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 ```
 
 ```js
-['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
+['gesturestart','gesturechange','gestureend','dblclick'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
 document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.length>1)e.preventDefault(); },{passive:false});
 document.addEventListener('contextmenu',function(e){ if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault(); });
 ```
@@ -326,12 +363,12 @@ Le capteur demande une autorisation, donnée par un toucher. La posture annoncé
 
 Dans Safari, téléphone fermé en portrait, la fenêtre relevée ce jour-là est de 461 × 709, et non 377 de large comme aux premières mesures : à revérifier.
 
-Pour ajouter un essai : une section dans `proto/essais.html` du dépôt (question, geste à faire, valeur relevée, constat oui ou non, ligne dans le rapport), puis `python3 skills/build.py <version>`.
+Pour ajouter un essai : une section dans `outils/essais.html` du dépôt (question, geste à faire, valeur relevée, constat oui ou non, ligne dans le rapport), puis `python3 skills/build.py <version>`.
 
 ## 14. Encore à confirmer
 
 - Séparer « posé comme un ordinateur » de « en main » par l'immobilité du téléphone : idée non testée.
-
+- Haut et bas : jugement de D. dans cette position.
 - Cause du bandeau du haut qui apparaît par moments.
 - Avec `black-translucent`, tailles de fenêtre et zones téléphone ouvert : à remesurer avec la page de mesure, qui garde encore l'ancien réglage.
 - Ouvert, portrait : position du pli dans la fenêtre (393,5 points calculés).
@@ -355,3 +392,4 @@ Pour ajouter un essai : une section dans `proto/essais.html` du dépôt (questio
 - 28 décembre 2026 : ouvert en paysage, la barre reste debout en bas de la colonne de droite, même quand le bandeau du haut est présent. Corrigé après une capture de D.
 - 28 décembre 2026 : barre d'état `black-translucent` adoptée. La barre d'outils est sur la ligne de l'île en portrait ouvert, constaté par D. Les trois autres positions restent à constater avec ce réglage.
 - 28 décembre 2026 : section 6 réécrite autour de la barre d'outils, texte et code de l'ancienne colonne à droite retirés, tableau des structures mis à jour. Nom interne du skill, choisi par D. : « Duo Layout ».
+- 28 décembre 2026 : skill aligné sur l'app « Livre de cuisine » bêta 1.1. Section 7 réécrite avec les mises en page et les gestes validés, haut et bas défini, message, saisie et clavier, contrôle des textes.

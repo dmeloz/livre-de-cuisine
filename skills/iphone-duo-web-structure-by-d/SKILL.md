@@ -152,12 +152,13 @@ La barre d'outils se place **sur la même ligne que l'île dynamique, à l'autre
 
 | Où est l'île | Où va la barre |
 |---|---|
-| Debout, dans la colonne de l'heure (téléphone fermé, ou ouvert en paysage quand l'heure est dans la colonne de droite) | Debout dans cette colonne, au bout opposé à la caméra |
-| Couchée, en haut à droite (téléphone ouvert en portrait, et ouvert en paysage quand le bandeau du haut est présent) | Couchée en haut, en partant de la gauche |
+| Debout, dans la colonne de l'heure (téléphone fermé, et téléphone ouvert en paysage) | Debout dans cette colonne, au bout opposé à la caméra : en bas à droite téléphone ouvert en paysage |
+| Couchée, en haut à droite (téléphone ouvert en portrait) | Couchée en haut, en partant de la gauche |
 
 - L'ordre des boutons se lit en s'éloignant de l'île : le plus utilisé est le plus loin d'elle. Garde le même ordre dans les deux sens.
 - Une app web ne sait pas dans quel état est l'île. C'est pour cela qu'on s'ancre à l'opposé au lieu de la suivre.
 - Téléphone ouvert en portrait, le bandeau du haut (82 points) est hors de la fenêtre avec la barre d'état « default » : la barre couchée est alors en haut de la fenêtre, donc juste sous la ligne de l'île, pas dessus. Savoir si « black-translucent » fait passer la fenêtre sous le bandeau : essai en cours (`outils/bandeau.html` du dépôt), résultat à reporter ici.
+- Ouvert en paysage, reconnais la colonne à sa zone de droite (50 points ou plus), et à rien d'autre. Sur la capture de D. du 28 décembre 2026, la fenêtre faisait 587 de haut avec le bandeau de 82 points au-dessus, et l'île était quand même debout dans la colonne de droite : le bandeau ne dit pas où est l'île.
 - Erreur à ne pas refaire : mettre la barre dans une colonne à droite téléphone ouvert en portrait. Constaté sur une capture de D. : l'île était en haut, la barre en bas à droite.
 
 ## 7. Structures à définir
@@ -343,3 +344,4 @@ Pour ajouter un essai : une section dans `proto/essais.html` du dépôt (questio
 - 28 décembre 2026, essais v1 dans Safari : « à plat » reconnaissable au capteur, « posé comme un ordinateur » non séparable de « en main » par l'angle, page qui suit le doigt fluide à 60 images par seconde, clavier en paysage ouvert ne laissant que 191 points. Double toucher qui zoomait sur la page d'essais, corrigé.
 - 28 décembre 2026, essais v3 depuis l'icône : coin et bande du bas utilisables, glissement sans conflit, clavier sur la moitié du bas en portrait ouvert (position de saisie), page qui tourne en suivant le doigt validée par D., qui la veut un peu lente avec une ombre.
 - 28 décembre 2026 : règle de la barre d'outils écrite (même ligne que l'île, à l'autre bout). Barre couchée en haut à gauche téléphone ouvert. Essai du bandeau lancé.
+- 28 décembre 2026 : ouvert en paysage, la barre reste debout en bas de la colonne de droite, même quand le bandeau du haut est présent. Corrigé après une capture de D.

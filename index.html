@@ -602,7 +602,7 @@ document.body.appendChild(probe);
 function geometry(){
  var cs=getComputedStyle(probe), l=parseFloat(cs.paddingLeft)||0, r=parseFloat(cs.paddingRight)||0, de=document.documentElement, oh=window.outerHeight||innerHeight;
  de.classList.toggle('rail-left', innerWidth>innerHeight&&innerHeight<=480&&l>r+10);
- var open=Math.min(innerWidth,innerHeight)>=520, side=open&&innerWidth>innerHeight&&r>=50&&oh-innerHeight<40;
+ var open=Math.min(innerWidth,innerHeight)>=520, side=open&&innerWidth>innerHeight&&r>=50; /* ouvert en paysage : l'île est debout dans la colonne de droite, avec ou sans bandeau en haut (capture de D., 28 décembre 2026) */
  de.classList.toggle('clock-side', side); de.classList.toggle('bar-top', open&&!side);
  var d=oh-innerHeight; de.style.setProperty('--foldy',(d>0&&d<200?innerHeight-oh/2:innerHeight/2)+'px');
 }

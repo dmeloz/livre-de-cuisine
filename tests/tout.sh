@@ -1,0 +1,7 @@
+#!/bin/sh
+# Tous les contrôles longs, découpés en morceaux indépendants lancés en même temps. Usage : sh tests/tout.sh <dossier des journaux>
+O=${1:-/tmp}; cd "$(dirname "$0")/.." || exit 1
+for c in fp fl fl-etape op ov ov-pose; do node tests/texte.js $c > "$O/texte-$c.log" 2>&1 & done; wait
+echo "== textes"; for c in fp fl fl-etape op ov ov-pose; do echo "$c : $(tail -1 "$O/texte-$c.log")"; done
+for g in 1 26 51 76; do node tests/cent.js 25 45 $g 4 > "$O/cent-$g.log" 2>&1 & done; wait
+echo "== cent utilisateurs"; for g in 1 26 51 76; do grep -v "utilisateurs passés" "$O/cent-$g.log" | grep . | head -40; done

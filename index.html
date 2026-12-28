@@ -268,6 +268,10 @@ td:first-child{white-space:nowrap}
 .fg{display:block;font-size:12px;color:var(--mu);font-weight:400}
 .pts{display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.35}
 .pts li{padding-left:14px;position:relative}.pts li::before{content:"";position:absolute;left:0;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--acc)}
+.oth{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:0 14px;border-radius:var(--rad);background:var(--soft);font-weight:650}
+.oth svg{width:20px;height:20px;fill:none;stroke:var(--mu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+.oth[aria-expanded=true] svg{transform:rotate(180deg)}
+.otl .tools{margin-top:6px}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .tool{min-height:46px;padding:4px 10px;border-radius:var(--rad);background:var(--soft);font-weight:600;font-size:15px;text-align:center;line-height:1.15;overflow-wrap:anywhere}
 .t3~div .tools,.sheet .tools{grid-template-columns:repeat(3,1fr)}
@@ -316,8 +320,8 @@ html.normal #nav{bottom:calc(58px + env(safe-area-inset-bottom))}
 <script>
 (function(){
 'use strict';
-var KEY='ldc-app-v1', RKEY='ldc-recettes-v1', VERSION='bêta 1.4', $=function(i){return document.getElementById(i)};
-var S={d:'etabli',scr:'home',p:0,cat:4,rid:'focaccia',tid:'saisons',y:{},meal:'19:00',mep:{},tm:null,q:'',arr:{},prog:{},fav:{},last:null,eid:null,draft:null,cv:{v:'',u:'g'}};
+var KEY='ldc-app-v1', RKEY='ldc-recettes-v1', VERSION='bêta 1.5', $=function(i){return document.getElementById(i)};
+var S={d:'etabli',scr:'home',p:0,cat:4,rid:'focaccia',tid:'saisons',y:{},meal:'19:00',mep:{},tm:null,q:'',arr:{},prog:{},fav:{},last:null,eid:null,draft:null,cv:{v:'',u:'g'},ot:false};
 try{var sv=JSON.parse(localStorage.getItem(KEY)); if(sv)for(var kk in S)if(sv[kk]!=null)S[kk]=sv[kk];}catch(e){}
 var qs=new URLSearchParams(location.search); ['scr','rid','tid'].forEach(function(k){if(qs.get(k))S[k]=qs.get(k)}); if(qs.get('p'))S.p=+qs.get('p'); if(qs.get('ov'))S.arr.ov=qs.get('ov'); if(qs.get('fl'))S.arr.fl=qs.get('fl'); S.d='etabli';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -423,13 +427,14 @@ function head(t,s,e){return '<div><div class="eyebrow">'+(e||'Page technique')+'
 function signet(){var r=S.last&&R.filter(function(x){return x.id===S.last})[0]; if(!r)return '';
  var c=cur(r), n=r.steps.length; return '<button class="card signet" data-rid="'+r.id+'"><span><span class="eyebrow">Reprendre</span><b>'+esc(r.name)+'</b><small class="mu">'+(!n?esc(repLine(r)):c<0?'Terminée':'Étape '+(c+1)+' sur '+n)+'</small></span><span class="tm" id="sigtm">'+(S.tm?mmss(left()):'')+'</span></button>'}
 function favRow(){var n=favs().length; return n?'<button class="row" data-cat="-1"'+(S.cat===-1?' aria-current="true"':'')+'><span>Favoris</span><span class="n">'+n+'</span></button>':''}
-function techList(){var ord=['saisons','cuissons','decoupes','bases','portions','conversions','reglages']; return '<div class="tools">'+ord.filter(function(k){return TECH[k]}).map(function(k){return '<button class="tool" data-tid="'+k+'">'+TECH[k].name+'</button>'}).join('')+'</div>'}
+function techList(){/* Pas de bouton Saisons : le bandeau « De saison » ouvre déjà le calendrier. */ var ord=['cuissons','decoupes','bases','portions','conversions','reglages']; return '<div class="tools">'+ord.filter(function(k){return TECH[k]}).map(function(k){return '<button class="tool" data-tid="'+k+'">'+TECH[k].name+'</button>'}).join('')+'</div>'}
 function search(){return '<input class="field" id="q" type="search" placeholder="Chercher une recette, un ingrédient" value="'+esc(S.q)+'" autocomplete="off" aria-label="Chercher">'}
 function tiles(cls){return '<div class="tiles'+(cls||'')+'">'+CATS.map(function(c,i){return '<button class="tile" style="--c:'+c[1]+'" data-cat="'+i+'"'+(i===S.cat?' aria-current="true"':'')+'>'+c[0]+'<span class="n">'+count(i)+(count(i)>1?' recettes':' recette')+'</span></button>'}).join('')+'</div>'}
 /* Une banderole qui défile : une ligne de haut, tous les produits du mois, par ordre alphabétique. La toucher ouvre le calendrier. */
 function saison(){var d=deSaison(), t=d.map(function(x){return '<span>'+x+'</span>'}).join('');
  return '<button class="ban" data-tid="saisons" aria-label="De saison ce mois-ci : '+d.join(', ')+'. Ouvrir le calendrier."><span class="banl">De saison</span><span class="banw"><span class="bant" style="animation-duration:'+Math.max(18,d.length*3)+'s">'+t+t+'</span></span></button>'}
-function outils(){return '<div><div class="eyebrow">Outils</div>'+techList()+'</div>'}
+/* Repliés sur une ligne : on déroule en touchant, et le choix est retenu. */
+function outils(){return '<div class="otl"><button class="oth" data-act="outils" aria-expanded="'+!!S.ot+'"><span>Outils</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>'+(S.ot?techList():'')+'</div>'}
 function homePane(){
  /* Fermé en portrait, on tient d'une main : la recherche est en bas, sous le pouce. */
  if(posKey()==='fp')return '<div><div class="eyebrow">Mon carnet</div><h1 class="h1">Livre de cuisine</h1></div>'+saison()+outils()+favRow()+tiles()+signet()+'<div class="lowq">'+search()+'</div>';
@@ -667,6 +672,7 @@ document.addEventListener('click',function(e){
  else if(ds.act==='dup')dup(r);
  else if(ds.act==='fav'){if(S.fav[r.id])delete S.fav[r.id]; else S.fav[r.id]=true; save(); render();}
  else if(ds.act==='export')exporter();
+ else if(ds.act==='outils'){S.ot=!S.ot; save(); render(); var ob=document.querySelector('.otl'), op=ob&&ob.closest('.pane'); if(S.ot&&op){var ov=ob.getBoundingClientRect().bottom-(op.querySelector('.lowq,.coins')||{getBoundingClientRect:function(){return {top:op.getBoundingClientRect().bottom}}}).getBoundingClientRect().top; if(ov>0)op.scrollTop+=ov+8;} var oh=document.querySelector('.oth'); if(oh)oh.focus({preventScroll:true});}
  else if(ds.act==='normal'){try{ if(localStorage.getItem('ldc-normal')==='1')localStorage.removeItem('ldc-normal'); else localStorage.setItem('ldc-normal','1'); }catch(e){} location.replace(location.pathname);}
  else if(ds.mep){if(S.mep[ds.mep])delete S.mep[ds.mep]; else S.mep[ds.mep]=true; save(); render();}
  else if(ds.ck!=null){var n=+ds.ck; if(PG().done[n])delete PG().done[n]; else PG().done[n]=true; if(S.tm&&S.tm.rid===rec().id&&PG().done[S.tm.i])S.tm=null; PG().ser=0; save(); render();}

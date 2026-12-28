@@ -13,6 +13,7 @@ Le carnet de recettes de D., en app web installable, pensé pour l'iPhone Duo. B
 ```
 node tests/app.js <dossier>     # parcours complet dans les six cas : recettes, saisie, favoris, sauvegarde
 node tests/texte.js             # aucun texte hors de sa case, cibles de 44 points, sur toutes les vues
+sh tests/tout.sh <dossier>      # les deux contrôles longs (textes et cent utilisateurs), en morceaux lancés ensemble
 node tests/cent.js              # cent utilisateurs simulés, 45 gestes chacun, contrôles après chaque geste (20 minutes)
 node skills/iduo-layout-by-d/scripts/sim_duo.js . "index.html?scr=rec" <dossier>
 node tests/sim.js <dossier>     # page de mesure

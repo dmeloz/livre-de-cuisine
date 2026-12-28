@@ -2,7 +2,7 @@
 // Usage : node tests/cent.js [nombre d'utilisateurs] [gestes par utilisateur] [première graine]
 // Un défaut se rejoue avec sa graine : node tests/cent.js 1 60 <graine>
 const {chromium}=require('playwright');
-const N=+process.argv[2]||100, STEPS=+process.argv[3]||45, SEED0=+process.argv[4]||1, PAR=6;
+const N=+process.argv[2]||100, STEPS=+process.argv[3]||45, SEED0=+process.argv[4]||1, PAR=+process.argv[5]||6;
 const POS=[['fermé portrait',461,678],['fermé paysage',678,461],['ouvert paysage',951,669],['ouvert portrait',669,869]];
 const PROFILS=['cuisine en suivant les étapes','saisit et corrige des recettes','cherche et feuillette','change de position sans arrêt','touche à tout très vite','recalcule les quantités','fouille les outils et les réglages'];
 const MOTS=['farine','œuf','crème brûlée','PÂTE','  ','xyz introuvable','<b>gras</b>','"guillemets"',"l'huile",'🍞','a','sel poivre beurre farine eau levure sucre','%','é','veau  '];

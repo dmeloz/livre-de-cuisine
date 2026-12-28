@@ -6,7 +6,8 @@ const SCREENS=['scr=home','scr=home&p=1','scr=rec','scr=rec&p=1','scr=rec&p=3','
 // Un vrai petit serveur, comme en ligne : ouvrir le fichier directement fait parfois perdre les données au rechargement dans le navigateur de test.
 const http=require('http'), fsx=require('fs'), pathx=require('path'); const srv=http.createServer((q,r)=>{let f=q.url.split('?')[0]; if(f==='/')f='/index.html'; const p=pathx.join(process.cwd(),f); if(!fsx.existsSync(p)){r.writeHead(404); return r.end()} r.writeHead(200,{'content-type':f.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream'}); r.end(fsx.readFileSync(p))}); await new Promise(ok=>srv.listen(0,'127.0.0.1',ok)); const BASE='http://127.0.0.1:'+srv.address().port;
  let bad=0;
-for(const [name,w,h,q] of CASES)for(const sc of SCREENS)for(const y of [2,8]){
+const ONLY=(process.argv[2]||'').split(',').filter(Boolean); // positions à contrôler, toutes par défaut
+for(const [name,w,h,q] of CASES.filter(c=>!ONLY.length||ONLY.includes(c[0])))for(const sc of SCREENS)for(const y of [2,8]){
  const pg=await b.newPage({viewport:{width:w,height:h}});
  await pg.goto(BASE+'/index.html?'+sc+'&'+q); await pg.evaluate(y=>{const s=JSON.parse(localStorage.getItem('ldc-app-v1')||'{}'); s.y={focaccia:y,blanquette:24,poulet:30}; localStorage.setItem('ldc-app-v1',JSON.stringify(s))},y); await pg.reload(); await pg.addStyleTag({content:'#view *{letter-spacing:.06em!important}'}); await pg.waitForTimeout(700);
  const out=await pg.evaluate(()=>{const R=[], vis=e=>{const r=e.getBoundingClientRect(); return r.width>0&&r.height>0};

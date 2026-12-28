@@ -55,6 +55,13 @@ Changer de position garde la recette, l'étape et le minuteur.
 - Trois défauts trouvés et corrigés : la page entière glissait sous la barre d'outils au toucher d'un champ ; une feuille restait de travers si le doigt se relevait hors de la page ; la page rejouait son animation après un glissement annulé.
 - Dernier passage : 4 500 gestes, aucun défaut.
 
+## Bêta 1.4 (28 décembre 2026)
+
+- Modèle de fiche de `docs/MODELE-FICHE.md`, validé par D. avec ses cinq recommandations : repères en cases, difficulté de 1 à 5, contrôle `[prêt : …]` et point critique `[attention : …]` sur la ligne de l'étape, pas encore de recette qui en appelle une autre, allergènes en rubrique libre.
+- Aussi : minuteur en heures, mention `[brut]`, pourcentages calculés, mise en place à cocher avant la préparation, procédé en bref, origine, rubrique libre, date de modification, fichier de sauvegarde au format 2 (le format 1 se relit).
+- Photos : le plat dressé et la page du carnet, réduites, gardées sur le téléphone, incluses dans la sauvegarde.
+- En attente de D. : l'écart de la focaccia (repères 3 h 15, horaire 3 h 45).
+
 ## À revoir après la bêta 1
 
 1. **Avis de D. sur le vrai téléphone**, position par position.

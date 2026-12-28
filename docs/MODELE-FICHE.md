@@ -1,6 +1,6 @@
 # Modèle de fiche définitif : proposition
 
-Écrit le 28 décembre 2026. Statut : proposition, à valider par D. Rien n'est construit.
+Écrit le 28 décembre 2026. Statut : **validé par D. le 28 décembre 2026 et construit dans la bêta 1.4**, avec ses cinq recommandations. Restent à faire : le tri par durée, la photo d'un geste sur une étape, le rendement de parage chiffré, les recettes liées.
 
 Les exemples viennent de la focaccia déjà dans l'app (`index.html`, `var SEED`). Aucun chiffre n'est inventé. Les pourcentages cités sont calculés à partir des quantités de cette fiche.
 

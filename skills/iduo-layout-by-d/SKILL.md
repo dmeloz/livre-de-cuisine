@@ -163,7 +163,7 @@ document.documentElement.classList.toggle('bar-top', open&&!side);              
 
 **Message.** Loin de la barre d'outils, et jamais sur elle. Barre debout dans la colonne : message en haut à gauche de la fenêtre. Barre couchée en haut : message en bas à gauche. Fermé : dans la zone libre, jamais sous la colonne de l'heure. Ouvert en paysage : sur la page de gauche seulement, jamais à cheval sur le pli. Il disparaît seul.
 
-**Affichage normal.** Un réglage qui coupe la barre d'outils du Duo et l'élargissement de la page, pour revenir au comportement d'un iPhone ordinaire. Il s'enregistre sur l'appareil et s'applique avant le premier affichage.
+**Affichage normal.** Un réglage qui coupe la barre d'outils du Duo et l'élargissement de la page, pour revenir au comportement d'un iPhone ordinaire. Il s'enregistre sur l'appareil et s'applique avant le premier affichage. En service dans l'app (bêta 1.2), pas encore jugé par D. : le script d'élargissement s'arrête dès sa première ligne, la barre d'outils devient une barre du bas en deux groupes, un à chaque bout, rien au milieu où passe le pli, et le contenu s'arrête au-dessus d'elle. Changer le réglage recharge la page.
 
 **Cibles.** 44 points au moins. 56 points pour une action faite les mains occupées ou mouillées.
 
@@ -394,3 +394,4 @@ Pour ajouter un essai : une section dans `outils/essais.html` du dépôt (questi
 - 28 décembre 2026 : section 6 réécrite autour de la barre d'outils, texte et code de l'ancienne colonne à droite retirés, tableau des structures mis à jour. Nom interne du skill, choisi par D. : « Duo Layout ».
 - 28 décembre 2026 : skill aligné sur l'app « Livre de cuisine » bêta 1.1. Section 7 réécrite avec les mises en page et les gestes validés, haut et bas défini, message, saisie et clavier, contrôle des textes.
 - 28 décembre 2026 : skill renommé « iDuo Layout by D. » (`iduo-layout-by-d`), à la demande de D. Ancien nom : `iphone-duo-web-structure-by-d`.
+- 28 décembre 2026 : affichage normal construit dans l'app (bêta 1.2), à juger par D.

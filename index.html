@@ -6,6 +6,8 @@
 <script>
 /* iPhone Duo plié : la page va sous la colonne de l'heure (skill iphone-duo-sidebar-by-d, repris tel quel). */
 (function(){
+  /* Affichage normal : réglage qui coupe l'élargissement de la page et la barre d'outils du Duo. */
+  try{ if(localStorage.getItem('ldc-normal')==='1'||/[?&]normal=1/.test(location.search)){document.documentElement.classList.add('normal'); return} }catch(e){}
   var DEF='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover', W=0, S0=0, MODE='';
   function vp(){return document.getElementById('vp')}
   function de(){return document.documentElement}
@@ -147,7 +149,7 @@ html[data-d=etabli] .signet .eyebrow,html[data-d=etabli] .signet .mu,html[data-d
 .field{height:50px;border:1.5px solid var(--ln);border-radius:var(--rad);background:var(--card);padding:0 14px;width:100%}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tile{min-height:64px;border-radius:var(--rad);border:1px solid var(--ln);background:var(--card);padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;font-weight:650;border-left:5px solid var(--c)}
-.tile{overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto;line-height:1.15}
+.tile{overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto;line-height:1.15;font-size:16px;letter-spacing:-.01em}
 .t3 .tile{font-size:16px;padding:10px 8px 10px 10px}
 .tile .n{font-family:var(--num);color:var(--mu);font-weight:500;font-size:13px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -244,8 +246,8 @@ select.field{-webkit-appearance:none;appearance:none}
 .cal .m.now{color:var(--acc);font-weight:700}
 .cal i{height:16px;border-radius:3px;background:var(--soft)}
 .cal i.on{background:var(--mu)}.cal i.on.now{background:var(--acc)}
-.reg{position:relative;height:300px;margin:6px 0 6px 44px;border-left:3px solid var(--tx)}
-.reg .tk{position:absolute;left:-44px;width:40px;text-align:right;font:600 12px var(--num);color:var(--mu);transform:translateY(50%)}
+.reg{position:relative;height:300px;margin:6px 0 6px 58px;border-left:3px solid var(--tx)}
+.reg .tk{position:absolute;left:-58px;width:54px;white-space:nowrap;text-align:right;font:600 12px var(--num);color:var(--mu);transform:translateY(50%)}
 .reg .mk{position:absolute;left:8px;right:0;display:flex;align-items:center;gap:8px;font-size:14px;transform:translateY(50%)}
 .reg .mk::before{content:"";width:14px;height:0;border-top:2px solid var(--acc);flex:none}
 .reg .mk b{font-family:var(--num)}
@@ -254,6 +256,14 @@ table{border-collapse:collapse;width:100%;font-size:16px}
 td{padding:9px 6px 9px 0;border-top:1px solid var(--ln);vertical-align:top}
 td.q{text-align:right;font-family:var(--num);font-weight:700}
 td:first-child{white-space:nowrap}
+.tw td:first-child{white-space:normal}
+.fg{display:block;font-size:12px;color:var(--mu);font-weight:400}
+.pts{display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.35}
+.pts li{padding-left:14px;position:relative}.pts li::before{content:"";position:absolute;left:0;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--acc)}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tool{min-height:46px;padding:4px 10px;border-radius:var(--rad);background:var(--soft);font-weight:600;font-size:15px;text-align:center;line-height:1.15;overflow-wrap:anywhere}
+.t3~div .tools,.sheet .tools{grid-template-columns:repeat(3,1fr)}
+.cvr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sq{display:inline-block;border:1.5px solid var(--tx);vertical-align:middle;margin-right:8px}
 #nav{position:fixed;z-index:40;background:var(--bg);box-shadow:0 0 0 1px var(--ln),0 12px 40px rgba(0,0,0,.28)}
 #navbg{position:fixed;inset:0;z-index:39;background:rgba(0,0,0,.25)}
@@ -271,6 +281,12 @@ html[data-d=etabli] #nav .tabx small{font-family:var(--num);color:var(--mu);font
 #alarm button{min-height:64px;padding:0 30px;border-radius:32px;background:var(--acc-tx);color:var(--acc);font-weight:800;font-size:19px}
 .toast{position:fixed;z-index:60;top:calc(12px + env(safe-area-inset-top));left:16px;max-width:300px;padding:12px 16px;border-radius:14px;background:var(--tx);color:var(--bg);font-weight:600;font-size:15px;opacity:0;transform:translateY(-8px);transition:opacity .18s,transform .18s;pointer-events:none}
 .toast.show{opacity:1;transform:none}
+/* Affichage normal : comme sur un iPhone ordinaire. Une barre en bas, en deux groupes : rien au milieu, où passe le pli. */
+html.normal .rail{top:auto;left:0;right:0;bottom:0;width:auto;height:calc(58px + env(safe-area-inset-bottom));flex-direction:row;justify-content:space-between;align-items:center;gap:0;padding:0 max(14px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(14px,env(safe-area-inset-left));background:var(--bg);border-top:1px solid var(--ln)}
+html.normal .rail .g{flex-direction:row;width:auto;gap:4px}
+html.normal .ri{width:56px;min-height:50px}
+html.normal .app{--pr:0px;--pt:max(14px,env(safe-area-inset-top));padding-right:max(18px,env(safe-area-inset-right));padding-bottom:calc(58px + env(safe-area-inset-bottom) + 8px)}
+html.normal #nav{bottom:calc(58px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -282,8 +298,8 @@ html[data-d=etabli] #nav .tabx small{font-family:var(--num);color:var(--mu);font
 <script>
 (function(){
 'use strict';
-var KEY='ldc-app-v1', RKEY='ldc-recettes-v1', VERSION='bêta 1.1', $=function(i){return document.getElementById(i)};
-var S={d:'etabli',scr:'home',p:0,cat:4,rid:'focaccia',tid:'saisons',y:{},meal:'19:00',mep:{},tm:null,q:'',arr:{},prog:{},fav:{},last:null,eid:null,draft:null};
+var KEY='ldc-app-v1', RKEY='ldc-recettes-v1', VERSION='bêta 1.2', $=function(i){return document.getElementById(i)};
+var S={d:'etabli',scr:'home',p:0,cat:4,rid:'focaccia',tid:'saisons',y:{},meal:'19:00',mep:{},tm:null,q:'',arr:{},prog:{},fav:{},last:null,eid:null,draft:null,cv:{v:'',u:'g'}};
 try{var sv=JSON.parse(localStorage.getItem(KEY)); if(sv)for(var kk in S)if(sv[kk]!=null)S[kk]=sv[kk];}catch(e){}
 var qs=new URLSearchParams(location.search); ['scr','rid','tid'].forEach(function(k){if(qs.get(k))S[k]=qs.get(k)}); if(qs.get('p'))S.p=+qs.get('p'); if(qs.get('ov'))S.arr.ov=qs.get('ov'); if(qs.get('fl'))S.arr.fl=qs.get('fl'); S.d='etabli';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -349,18 +365,41 @@ function reg(){var lo=45,hi=80,h=300,y=function(t){return (t-lo)/(hi-lo)*100};
 var COUPES=[['Brunoise',2,'1 à 2 mm de côté'],['Macédoine',5,'4 à 5 mm de côté'],['Jardinière',5,'4 à 5 mm, long. 3 à 5 cm'],['Paysanne',10,'1 cm de côté, 1 à 2 mm d\u2019épaisseur'],['Mirepoix',15,'1 à 2 cm de côté'],['Julienne',2,'1 à 2 mm, long. 5 à 6 cm']];
 var TECH={
  reglages:{name:'Sauvegarde et réglages',sub:'Exporter, importer, outils du Duo',a:function(){return head('Sauvegarde',R.length+' recette'+(R.length>1?'s':'')+' sur ce téléphone','Réglages')+'<p>Tes recettes sont enregistrées sur ce téléphone seulement. Exporte un fichier de temps en temps et garde-le ailleurs : c\u2019est ta seule copie de secours.</p><div class="acts"><button class="btn" data-act="export">Exporter mes recettes</button><label class="btn alt">Importer un fichier<input type="file" id="imp" accept="application/json,.json" hidden></label></div><p class="src">Importer ajoute les recettes du fichier. Une recette déjà présente est remplacée par celle du fichier.</p>'},
-  b:function(){return head('Outils du Duo','Livre de cuisine, '+VERSION,'Réglages')+'<div><a class="row" href="outils/mesure.html"><span>Page de mesure<small>Fenêtre, zones, pli, calibrage</small></span></a><a class="row" href="outils/essais.html"><span>Essais de faisabilité<small>Capteur, gestes, clavier</small></span></a><a class="row" href="outils/bandeau.html"><span>Essai du bandeau<small>La barre sur la ligne de l\u2019île dynamique</small></span></a></div><p class="src">La sauvegarde automatique entre appareils et l\u2019affichage sans colonne ne sont pas encore faits.</p>'}},
+  b:function(){return head('Outils du Duo','Livre de cuisine, '+VERSION,'Réglages')+'<div><a class="row" href="outils/mesure.html"><span>Page de mesure<small>Fenêtre, zones, pli, calibrage</small></span></a><a class="row" href="outils/essais.html"><span>Essais de faisabilité<small>Capteur, gestes, clavier</small></span></a><a class="row" href="outils/bandeau.html"><span>Essai du bandeau<small>La barre sur la ligne de l\u2019île dynamique</small></span></a></div><div class="info"><b>Affichage normal</b>Comme sur un iPhone ordinaire : la barre d\u2019outils passe en bas, et la page ne va plus sous la colonne de l\u2019heure.</div><button class="btn alt" data-act="normal">'+(document.documentElement.classList.contains('normal')?'Revenir à l\u2019affichage du Duo':'Passer en affichage normal')+'</button><p class="src">La sauvegarde automatique entre appareils n\u2019est pas encore faite.</p>'}},
  saisons:{name:'Saisons',sub:'Fruits et légumes, Suisse et Europe tempérée',a:function(){return head('Saisons','Janvier à juin')+cal(0)},b:function(){return head('Saisons','Juillet à décembre')+cal(6)+'<p class="src">Source : base Sanji §33, pleine saison locale. Navets : mois non précisés dans la base.</p>'}},
  cuissons:{name:'Cuissons',sub:'Températures à cœur',a:function(){return head('Cuissons','Le goût du chef et le seuil de sécurité')+reg()},b:function(){return head('Cuissons','Cibles par produit')+'<table>'+CUIS.map(function(c){return '<tr><td>'+c[0]+'</td><td class="q">'+c[2]+'</td></tr>'}).join('')+'<tr><td>Sécurité, par défaut</td><td class="q">70 °C, 2 min</td></tr></table><p class="src">Source : base Sanji §14, OSAV, guide de branche GVG. Poisson par espèce : à vérifier.</p>'}},
+ bases:{name:'Bases',sub:'Fonds, sauces mères, liaisons',
+  a:function(){return head('Bases','Les fonds')+tb([['Fond brun','1,2 L d\u2019eau par kg d\u2019os · 2 h 30 à 4 h',1],['Fond blanc','1,2 L d\u2019eau par kg d\u2019os · 1 h à 3 h selon la source',1],['Fumet de poisson','1 à 1,2 L par kg d\u2019arêtes · 20 à 30 min'],['Bouillon de bœuf','2 h 30 à 4 h, à frémissement'],['Bouillon de légumes','1 kg de légumes pour 4 L · 2 h, puis 30 min d\u2019infusion',1],['Fond brun classique, Escoffier','12 à 15 h'],['Mirepoix','2 parts d\u2019oignon, 1 de céleri, 1 de carotte',1]])+
+   pts(['Départ à l\u2019eau froide, écumer surtout au début, cuire à frémissement, passer sans fouler.','Pas de sel au départ : le fond réduit et se concentre.','Glace : un fond réduit jusqu\u2019à napper la spatule.','Refroidir de 65 °C à moins de 5 °C en 90 minutes (règle de branche GVG).','Au froid : 2 à 4 jours selon la source. Congelé : 90 à 120 jours, durée de qualité. Repères fragiles.'])},
+  b:function(){return head('Bases','Sauces et liaisons')+tb([['Roux','poids égaux · 70 g de beurre et 70 g de farine par litre'],['Béchamel, par litre de lait','40 g fluide · 70 g classique · 100 g épaisse'],['Espagnole','125 g de roux par litre de sauce finie'],['Demi-glace','fond brun lié, réduit de moitié'],['Hollandaise','12 à 16 jaunes par kg de beurre clarifié · 60 à 65 °C'],['Mayonnaise','4 à 6 jaunes par litre d\u2019huile'],['Vinaigrette','3 à 4 parts d\u2019huile pour 1 de vinaigre'],['Beurre manié','poids égaux, cuit 5 à 6 min'],['Liaison au jaune','80 °C au plus sans farine']])+
+   pts(['Hollandaise : vers 80 °C les jaunes coagulent et la sauce casse. Elle se rattrape avec un peu d\u2019eau.','Mayonnaise : tout à la même température, œufs très frais ou pasteurisés, à consommer le jour même.','Amidon : délayer à froid, verser en filet dans le liquide bouillant. Lier avant d\u2019acidifier.','Monter au beurre donne du velouté, ce n\u2019est pas une liaison stable.','Réchauffage : 70 °C à cœur, 2 minutes. Sauces cuites : jour de production + 2 (GVG).'])+'<p class="src">'+SRC_SC+'</p>'}},
+ portions:{name:'Portions et dressage',sub:'Grammages par personne, pertes à l\u2019assiette',
+  a:function(){return head('Portions','Par personne')+tb([['Pâtes sèches, en garniture','50 à 80 g'],['Pâtes sèches, en plat','100 à 120 g'],['Riz à risotto, sec','75 à 80 g'],['Purée, pommes de terre épluchées','environ 250 g'],['Gratin, pommes de terre épluchées','environ 200 g'],['Rösti, pommes de terre précuites','environ 250 g'],['Légumes ou fruits, une portion','environ 120 g']])+'<p class="src">Source : référentiel culinaire Sanji, fiches « féculents » et « organisation ». Viandes, poissons et desserts : pas encore dans la base.</p>'},
+  b:function(){return head('Dressage','Ce qui se perd à l\u2019assiette')+tb([['Viande poêlée, portionnée avant','2 à 4 % du cuit',1],['Légume de garniture','2 à 3 % du cuit',1],['Rôti tranché','5 à 8 % du cuit',1]])+pts(['Exemple de la base : parage 20 %, cuisson 20 %, dressage 3 %. Le kilo servi coûte alors 1,61 fois le prix du kilo brut.','Chaque perte se pèse à part : parage, cuisson, portionnement.'])+'<p class="todo">Composer l\u2019assiette (hauteurs, couleurs, sauces, bords) : la base Sanji n\u2019en dit rien pour l\u2019instant. Cette partie reste à écrire avec toi : rien n\u2019est inventé ici.</p><p class="src">Source : référentiel culinaire Sanji, fiche « organisation ».</p>'}},
+ conversions:{name:'Conversions',sub:'Poids, volumes, températures',
+  a:function(){return head('Conversions','Convertir une mesure')+'<div class="cvr"><input class="field" id="cv" inputmode="decimal" placeholder="Nombre" value="'+esc(S.cv.v)+'" autocomplete="off" aria-label="Nombre à convertir"><select class="field" id="cu" aria-label="Unité">'+Object.keys(UNITES).map(function(k){return '<option'+(k===S.cv.u?' selected':'')+'>'+k+'</option>'}).join('')+'</select></div><div id="cvo">'+cvOut()+'</div>'+tb([['1 l','10 dl · 100 cl · 1000 ml'],['1 c. à s.','15 ml'],['1 c. à c.','5 ml'],['1 tasse US','236,6 ml, soit 2,4 dl'],['1 once (oz)','28,35 g'],['1 livre (lb)','453,6 g'],['1 pouce','2,54 cm']])+'<p class="src">Unités : définitions exactes. Cuillères : valeurs d\u2019usage, à vérifier avec les tiennes. Passer du poids au volume dépend du produit : pas de table ici.</p>'},
+  b:function(){return head('Conversions','Four : Celsius et Fahrenheit')+regF()+'<p class="src">°F = °C × 1,8 + 32, arrondi au degré.</p>'}},
  decoupes:{name:'Découpes',sub:'Tailles de légumes',a:function(){return head('Découpes','Dés')+'<table>'+COUPES.slice(0,3).map(cp).join('')+'</table>'},b:function(){return head('Découpes','Autres tailles')+'<table>'+COUPES.slice(3).map(cp).join('')+'</table><p class="src">Source : référentiel culinaire Sanji. Carrés à l\u2019échelle une fois l\u2019écran calibré.</p>'}}};
 function cp(c){return '<tr><td><span class="sq" style="width:'+Math.max(6,c[1]*3)+'px;height:'+Math.max(6,c[1]*3)+'px"></span>'+c[0]+'</td><td class="q">'+c[2]+'</td></tr>'}
+/* Tableau à deux colonnes. Une ligne marquée fragile vient d'une seule source ou de sources qui se contredisent : la base Sanji la note « confiance faible ». */
+function tb(rows){return '<table class="tw">'+rows.map(function(r){return '<tr><td>'+r[0]+(r[2]?'<small class="fg">repère fragile</small>':'')+'</td><td class="q">'+r[1]+'</td></tr>'}).join('')+'</table>'}
+function pts(a){return '<ul class="pts">'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
+var SRC_SC='Source : référentiel culinaire Sanji, fiche « sauces et cuissons », validée le 4 octobre 2026.';
+/* Conversions : définitions exactes des unités. Les cuillères sont des valeurs d'usage. */
+var UNITES={g:['m',1],kg:['m',1000],oz:['m',28.349523125],lb:['m',453.59237],ml:['v',1],cl:['v',10],dl:['v',100],l:['v',1000],'c. à c.':['v',5],'c. à s.':['v',15],'tasse US':['v',236.5882365],'fl oz US':['v',29.5735295625],'°C':['t',0],'°F':['t',0]};
+function cvOut(){var v=parseFloat(String(S.cv.v).replace(',','.')), u=UNITES[S.cv.u]; if(!(v===v)||!u)return '<p class="todo">Tape un nombre.</p>';
+ var r=function(x){return String(Math.round(x*100)/100).replace('.',',')};
+ if(u[0]==='t')return tb(S.cv.u==='°C'?[['En degrés Fahrenheit',r(v*1.8+32)+' °F']]:[['En degrés Celsius',r((v-32)/1.8)+' °C']]);
+ var base=v*u[1]; return tb(Object.keys(UNITES).filter(function(k){return UNITES[k][0]===u[0]&&k!==S.cv.u}).map(function(k){return [k,r(base/UNITES[k][1])+' '+k]}))}
+function regF(){var lo=100,hi=260,y=function(t){return (t-lo)/(hi-lo)*100};
+ return '<div class="reg">'+[100,120,140,160,180,200,220,240,260].map(function(t){return '<span class="tk" style="bottom:'+y(t)+'%">'+t+' °C</span><span class="mk" style="bottom:'+y(t)+'%"><b>'+Math.round(t*1.8+32)+' °F</b></span>'}).join('')+'</div>'}
 function head(t,s,e){return '<div><div class="eyebrow">'+(e||'Page technique')+'</div><div class="h1">'+t+'</div><div class="rep">'+s+'</div></div>'}
 
 /* ===== Volets ===== */
 function signet(){var r=S.last&&R.filter(function(x){return x.id===S.last})[0]; if(!r)return '';
  var c=cur(r), n=r.steps.length; return '<button class="card signet" data-rid="'+r.id+'"><span><span class="eyebrow">Reprendre</span><b>'+esc(r.name)+'</b><small class="mu">'+(!n?esc(r.rep||''):c<0?'Terminée':'Étape '+(c+1)+' sur '+n)+'</small></span><span class="tm" id="sigtm">'+(S.tm?mmss(left()):'')+'</span></button>'}
 function favRow(){var n=favs().length; return n?'<button class="row" data-cat="-1"'+(S.cat===-1?' aria-current="true"':'')+'><span>Favoris</span><span class="n">'+n+'</span></button>':''}
-function techList(){return Object.keys(TECH).sort(function(a,b){return (a==='reglages')-(b==='reglages')}).map(function(k){return '<button class="row" data-tid="'+k+'"><span>'+TECH[k].name+'<small>'+TECH[k].sub+'</small></span></button>'}).join('')}
+function techList(){var ord=['saisons','cuissons','decoupes','bases','portions','conversions','reglages']; return '<div class="tools">'+ord.filter(function(k){return TECH[k]}).map(function(k){return '<button class="tool" data-tid="'+k+'">'+TECH[k].name+'</button>'}).join('')+'</div>'}
 function search(){return '<input class="field" id="q" type="search" placeholder="Chercher une recette, un ingrédient" value="'+esc(S.q)+'" autocomplete="off" aria-label="Chercher">'}
 function tiles(cls){return '<div class="tiles'+(cls||'')+'">'+CATS.map(function(c,i){return '<button class="tile" style="--c:'+c[1]+'" data-cat="'+i+'"'+(i===S.cat?' aria-current="true"':'')+'>'+c[0]+'<span class="n">'+count(i)+(count(i)>1?' recettes':' recette')+'</span></button>'}).join('')+'</div>'}
 /* Une banderole qui défile : une ligne de haut, tous les produits du mois, par ordre alphabétique. La toucher ouvre le calendrier. */
@@ -505,7 +544,7 @@ function render(dir){
 /* L'île dynamique est au bout de la colonne où se trouve la caméra. Les boutons s'ancrent à l'autre bout. */
 function anchor(){var de=document.documentElement, cs=getComputedStyle(probe), l=parseFloat(cs.paddingLeft)||0, r=parseFloat(cs.paddingRight)||0;
  de.classList.toggle('anchor-start', posKey()==='fl'&&r>l+10);
- var railW=de.classList.contains('bar-top')?0:$('rail').getBoundingClientRect().width; de.style.setProperty('--navr',railW+'px');
+ var railW=(de.classList.contains('bar-top')||de.classList.contains('normal'))?0:$('rail').getBoundingClientRect().width; de.style.setProperty('--navr',railW+'px');
  de.style.setProperty('--navl',posKey()==='op'?'calc(50vw + 36px)':'0px');
  }
 function openNav(){
@@ -556,6 +595,7 @@ document.addEventListener('click',function(e){
  else if(ds.act==='dup')dup(r);
  else if(ds.act==='fav'){if(S.fav[r.id])delete S.fav[r.id]; else S.fav[r.id]=true; save(); render();}
  else if(ds.act==='export')exporter();
+ else if(ds.act==='normal'){try{ if(localStorage.getItem('ldc-normal')==='1')localStorage.removeItem('ldc-normal'); else localStorage.setItem('ldc-normal','1'); }catch(e){} location.replace(location.pathname);}
  else if(ds.mep){if(S.mep[ds.mep])delete S.mep[ds.mep]; else S.mep[ds.mep]=true; save(); render();}
  else if(ds.ck!=null){var n=+ds.ck; if(PG().done[n])delete PG().done[n]; else PG().done[n]=true; if(S.tm&&S.tm.rid===rec().id&&PG().done[S.tm.i])S.tm=null; PG().ser=0; save(); render();}
  else if(ds.act==='timer')timer();
@@ -565,14 +605,16 @@ document.addEventListener('click',function(e){
 document.addEventListener('change',function(e){var t=e.target;
  if(t.id==='meal'&&t.value){S.meal=t.value; save(); render();}
  else if(t.id==='imp'&&t.files&&t.files[0]){importer(t.files[0]); t.value='';}
+ else if(t.id==='cu'){S.cv.u=t.value; save(); var o=$('cvo'); if(o)o.innerHTML=cvOut();}
  else if(t.dataset&&t.dataset.yin!=null){var v=parseFloat(String(t.value).replace(',','.')); if(v>0){S.y[rec().id]=v; save();} render();} });
-document.addEventListener('input',function(e){ var k=e.target.dataset&&e.target.dataset.ed; if(k&&S.draft){ if(k.indexOf('info:')===0)S.draft.info[k.slice(5)]=e.target.value; else S.draft[k]=e.target.value; save(); return}
+document.addEventListener('input',function(e){ if(e.target.id==='cv'){S.cv.v=e.target.value; save(); var o=$('cvo'); if(o)o.innerHTML=cvOut(); return}
+ var k=e.target.dataset&&e.target.dataset.ed; if(k&&S.draft){ if(k.indexOf('info:')===0)S.draft.info[k.slice(5)]=e.target.value; else S.draft[k]=e.target.value; save(); return}
  if(e.target.id==='q'){S.q=e.target.value; save(); var two=isTwo(); if(two){var p=e.target.selectionStart; render(); var n=$('q'); if(n){n.focus(); try{n.setSelectionRange(p,p)}catch(x){}}}} });
 document.addEventListener('keydown',function(e){ if(e.target.id==='q'&&e.key==='Enter'){e.target.blur(); if(!isTwo())go('home',1);} });
 /* Glisser pour tourner le volet. Le geste part du contenu, pas du bord de l'écran. */
 var sw=null;
 function swEnd(){ if(sw&&sw.el){var el=sw.el; el.style.transition='transform .22s ease-out,filter .22s'; el.style.transform=''; el.style.filter=''; el.style.boxShadow=''; setTimeout(function(){el.style.transition=''; el.style.animation=''},200);} sw=null; }
-$('view').addEventListener('pointerdown',function(e){ sw=(e.clientX>24&&e.clientX<innerWidth-(document.documentElement.classList.contains('bar-top')?24:90)&&!(e.target.closest&&e.target.closest('input,textarea,select'))&&S.scr!=='edit')?{x:e.clientX,y:e.clientY,on:false,el:null}:null; });
+$('view').addEventListener('pointerdown',function(e){ sw=(e.clientX>24&&e.clientX<innerWidth-(/bar-top|normal/.test(document.documentElement.className)?24:90)&&!(e.target.closest&&e.target.closest('input,textarea,select'))&&S.scr!=='edit')?{x:e.clientX,y:e.clientY,on:false,el:null}:null; });
 $('view').addEventListener('pointermove',function(e){ if(!sw)return; var dx=e.clientX-sw.x, dy=e.clientY-sw.y;
  if(!sw.on){ if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5)return; sw.on=true; var t=$('view').querySelectorAll('.pane.turn'); sw.el=t[t.length-1]||null; if(sw.el)sw.el.style.animation='none'; }
  if(!sw.el)return; var ok=dx<0?S.p<MAX:canBack(), a=Math.max(-62,Math.min(62,dx/(sw.el.clientWidth||300)*72))*(ok?1:.15);
@@ -603,6 +645,7 @@ document.body.appendChild(probe);
 function geometry(){
  var cs=getComputedStyle(probe), l=parseFloat(cs.paddingLeft)||0, r=parseFloat(cs.paddingRight)||0, de=document.documentElement, oh=window.outerHeight||innerHeight;
  de.classList.toggle('rail-left', innerWidth>innerHeight&&innerHeight<=480&&l>r+10);
+ if(de.classList.contains('normal')){de.classList.remove('rail-left','clock-side','bar-top'); var dn=oh-innerHeight; de.style.setProperty('--foldy',(dn>0&&dn<200?innerHeight-oh/2:innerHeight/2)+'px'); return}
  var open=Math.min(innerWidth,innerHeight)>=520, side=open&&innerWidth>innerHeight&&r>=50; /* ouvert en paysage : l'île est debout dans la colonne de droite, avec ou sans bandeau en haut (capture de D., 28 décembre 2026) */
  de.classList.toggle('clock-side', side); de.classList.toggle('bar-top', open&&!side);
  var d=oh-innerHeight; de.style.setProperty('--foldy',(d>0&&d<200?innerHeight-oh/2:innerHeight/2)+'px');

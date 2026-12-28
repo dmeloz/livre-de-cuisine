@@ -93,4 +93,18 @@ for(const [name,w,h,q] of CASES){
  await pg.reload(); await pg.waitForTimeout(400); if((await R(pg)).length!==6||!(await st(pg)).fav[n.id])F(name+' données perdues au rechargement');
  if(errs.length)F(name+' '+errs.join(';')); await ctx.close();}
 for(const [name,w,h,q] of CASES.filter(c=>c[0]!=='fl-etape')){const pg=await b.newPage({viewport:{width:w,height:h}}); await pg.goto('file://'+process.cwd()+'/index.html?'+q); await pg.waitForTimeout(300); await pg.screenshot({path:`${OUT}/a-${name}-accueil.png`}); await pg.close();}
+// pages techniques ajoutées : bases, portions, conversions
+{const pg=await b.newPage({viewport:{width:669,height:869}}); const errs=[]; pg.on('pageerror',e=>errs.push(String(e)));
+ for(const k of ['bases','portions','conversions']){ await pg.goto('file://'+process.cwd()+'/index.html?scr=home'); await pg.waitForTimeout(300); await pg.locator('.tool[data-tid="'+k+'"]').first().click(); await pg.waitForTimeout(400); if(!(await pg.locator('#view table').count()))F('page '+k); await pg.screenshot({path:`${OUT}/a-tech-${k}.png`}); }
+ await pg.fill('#cv','1,5'); await pg.selectOption('#cu','kg'); await pg.waitForTimeout(200); let o=await pg.locator('#cvo').innerText(); if(!o.includes('1500 g')||!o.includes('52,91 oz'))F('conversion de poids : '+o);
+ await pg.selectOption('#cu','°C'); await pg.fill('#cv','180'); await pg.waitForTimeout(200); o=await pg.locator('#cvo').innerText(); if(!o.includes('356 °F'))F('conversion de température : '+o);
+ if(errs.length)F('pages techniques '+errs.join(';')); await pg.close();}
+// affichage normal : barre en bas, en deux groupes, rien au milieu, contenu au-dessus
+for(const [name,w,h] of [['fp',461,678],['fl',678,461],['op',951,669],['ov',669,869]]){const pg=await b.newPage({viewport:{width:w,height:h}}); const errs=[]; pg.on('pageerror',e=>errs.push(String(e)));
+ await pg.goto('file://'+process.cwd()+'/index.html?normal=1&scr=rec'); await pg.waitForTimeout(500);
+ const r=await pg.evaluate(()=>{const rl=document.getElementById('rail').getBoundingClientRect(), bs=[...document.querySelectorAll('#rail button')].map(e=>e.getBoundingClientRect()), ps=[...document.querySelectorAll('#view .pane')].map(e=>e.getBoundingClientRect());
+  return {bas:rl.bottom>=innerHeight-1&&rl.top>innerHeight-110, large:rl.width>=innerWidth-1, milieu:bs.some(q=>q.left<innerWidth/2+36&&q.right>innerWidth/2-36), sous:ps.some(q=>q.bottom>rl.top+1), petit:bs.some(q=>q.height<44), deb:document.documentElement.scrollWidth>innerWidth+1}});
+ if(!r.bas||!r.large||r.milieu||r.sous||r.petit||r.deb)F('affichage normal '+name+' '+JSON.stringify(r));
+ await pg.click('#r-menu'); await pg.waitForTimeout(350); if(await pg.evaluate(()=>{const n=document.getElementById('nav').getBoundingClientRect(), rl=document.getElementById('rail').getBoundingClientRect(); return n.bottom>rl.top+1}))F('affichage normal '+name+' : sommaire sur la barre');
+ await pg.screenshot({path:`${OUT}/a-normal-${name}.png`}); if(errs.length)F('affichage normal '+name+' '+errs.join(';')); await pg.close();}
 await b.close(); console.log(bad?bad+' échecs':'Parcours : tout est bon');})();

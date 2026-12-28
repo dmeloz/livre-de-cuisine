@@ -42,6 +42,13 @@ Changer de position garde la recette, l'étape et le minuteur.
 - **Carnet de départ :** la focaccia de D. et trois fiches d'exemple de la base Sanji, incomplètes exprès.
 - **Contrôles automatiques :** parcours complet dans six cas, textes dans leur case, simulation du Duo.
 
+## Ajouts de la bêta 1.2 (28 décembre 2026)
+
+- Barre d'outils sur la ligne de l'île dynamique, à l'autre bout, dans les quatre positions (constaté par D.).
+- Pages techniques : bases (fonds, sauces, liaisons), portions et dressage, conversions avec convertisseur. Chiffres tirés du référentiel culinaire Sanji ; les repères fragiles sont marqués. La composition de l'assiette n'existe pas dans Sanji : laissée à écrire, rien d'inventé.
+- Affichage normal, dans « Sauvegarde et réglages ».
+- Proposition de modèle de fiche : `docs/MODELE-FICHE.md`, à valider par D.
+
 ## À revoir après la bêta 1
 
 1. **Avis de D. sur le vrai téléphone**, position par position.

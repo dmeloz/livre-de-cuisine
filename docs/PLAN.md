@@ -72,6 +72,10 @@ Changer de position garde la recette, l'étape et le minuteur.
 - **Sommaire court** : accueil, catégories, favoris, quatre dernières fiches ouvertes, outils. La liste complète des recettes en est sortie.
 - **Bouton de disposition repensé** (D. : « il le fait mal ») : visible seulement dans une fiche et quand la position offre un choix ; il montre les deux choix dessinés et nommés. « Posé, à moitié plié » ne concerne plus que la fiche.
 
+## Bêta 1.7 (29 décembre 2026)
+
+- Bouton de disposition remplacé par « étape par étape » ou « recette entière », en un toucher, retenu par position. Choix laissé à Claude par D. Présent ouvert en portrait et fermé en paysage (ou en tente) seulement. Ouvert en paysage, les ingrédients restent à gauche.
+
 ## À revoir après la bêta 1
 
 1. **Avis de D. sur le vrai téléphone**, position par position.

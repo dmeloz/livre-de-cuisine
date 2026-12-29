@@ -48,9 +48,9 @@ for(const [name,w,h,q] of CASES.filter(c=>!ONLY.length||ONLY.includes(c[0]))){
   await pg.locator('.ynum').first().fill('12'); await pg.locator('.ynum').first().blur(); await pg.waitForTimeout(200); if((await st(pg)).y.focaccia!==12)F(name+' rendement tapé');
   if(!(await pg.locator('.ing li b').first().innerText()).includes('600'))F(name+' quantités non recalculées'); }
  // disposition
- const arr=async()=>{await pg.click('#r-arr'); await pg.waitForTimeout(300); if(await pg.locator('.arrb').count()!==2||await pg.locator('.arrb[aria-pressed=true]').count()!==1)F(name+' choix de disposition'); await pg.screenshot({path:`${OUT}/a-${name}-choix.png`}); await pg.locator('.arrb[aria-pressed=false]').click(); await pg.waitForTimeout(300);};
- if(name==='fp'){ if(await pg.locator('#r-arr').count())F(name+' bouton de disposition sans choix possible'); }
- else { const side=()=>pg.evaluate(()=>{const i=document.querySelector('#view .ing'), s=document.querySelector('#view .st'); return i&&s?i.getBoundingClientRect().left<s.getBoundingClientRect().left:null}); const s0=await side(); await arr(); if((await lay())===L&&(await side())===s0)F(name+' disposition inchangée'); await arr(); if((await lay())!==L)F(name+' disposition non revenue'); }
+ const arr=async()=>{await pg.click('#r-arr'); await pg.waitForTimeout(300);};
+ if(name==='fp'||name==='op'){ if(await pg.locator('#r-arr').count())F(name+' bouton étape par étape inutile ici'); }
+ else { await arr(); const L2=await lay(); if(L2===L)F(name+' étape par étape sans effet'); await pg.screenshot({path:`${OUT}/a-${name}-bascule.png`}); await arr(); if((await lay())!==L)F(name+' un second toucher doit revenir'); }
  // « reprendre » à l'accueil
  await pg.click('#r-menu'); await pg.waitForTimeout(350); await pg.click('[data-nav="home"]'); await pg.waitForTimeout(350);
  if(!(await pg.locator('.signet').first().innerText()).includes('Focaccia'))F(name+' reprendre');

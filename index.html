@@ -280,11 +280,6 @@ html[data-d=etabli] #nav .tabx{flex:none;width:148px;min-height:104px;scroll-sna
 html[data-d=etabli] #nav .tabx span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:1.2;overflow-wrap:anywhere}
 html[data-d=etabli] #nav .tabx[aria-current]{background:var(--soft)}
 html[data-d=etabli] #nav .tabx small{font-family:var(--num);color:var(--mu);font-weight:500;font-size:13px}
-.arrs{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 4px}
-.arrb{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:12px;border-radius:14px;border:2px solid var(--ln);background:var(--card)}
-.arrb[aria-pressed=true]{border-color:var(--acc)}
-.arrb b{display:block;font-size:16px;line-height:1.2}.arrb small{display:block;font-size:14px;color:var(--mu);line-height:1.25;margin-top:2px}
-.sch{width:60px;height:44px;fill:none;stroke:var(--mu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sch .hi{stroke:var(--acc)}
 @media (prefers-reduced-motion:reduce){#nav{animation:none!important}}
 .phs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ph{display:block;width:100%;height:150px;object-fit:cover;border-radius:var(--rad);background:var(--soft)}
@@ -318,13 +313,13 @@ html.normal #nav{bottom:calc(58px + env(safe-area-inset-bottom))}
 <script>
 (function(){
 'use strict';
-var KEY='ldc-app-v1', RKEY='ldc-recettes-v1', VERSION='bêta 1.6', $=function(i){return document.getElementById(i)};
+var KEY='ldc-app-v1', RKEY='ldc-recettes-v1', VERSION='bêta 1.7', $=function(i){return document.getElementById(i)};
 var S={d:'etabli',scr:'home',p:0,cat:4,rid:'focaccia',tid:'saisons',y:{},meal:'19:00',mep:{},tm:null,q:'',arr:{},prog:{},fav:{},last:null,eid:null,draft:null,cv:{v:'',u:'g'},ot:false,rcts:[]};
 try{var sv=JSON.parse(localStorage.getItem(KEY)); if(sv)for(var kk in S)if(sv[kk]!=null)S[kk]=sv[kk];}catch(e){}
 var qs=new URLSearchParams(location.search); ['scr','rid','tid'].forEach(function(k){if(qs.get(k))S[k]=qs.get(k)}); if(qs.get('p'))S.p=+qs.get('p'); if(qs.get('ov'))S.arr.ov=qs.get('ov'); if(qs.get('fl'))S.arr.fl=qs.get('fl'); S.d='etabli';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 var CATS=[['Entrées','#c2571a'],['Plats','#a3122a'],['Accompagnements','#5d7a2a'],['Desserts','#a04a86'],['Pains et pâtes','#b0811a'],['Sauces et fonds','#2f6f8f']];
-var I={plus:'<path d="M12 5v14M5 12h14"/>',menu:'<path d="M5 7h14M5 12h14M5 17h14"/>',home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',prev:'<path d="M14.5 5l-7 7 7 7"/>',next:'<path d="M9.5 5l7 7-7 7"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',arr:'<rect x="4" y="5" width="7" height="14" rx="1.5"/><rect x="13" y="5" width="7" height="14" rx="1.5"/><path d="M9 3l-2 2 2 2M15 17l2 2-2 2"/>',dir:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>'};
+var I={plus:'<path d="M12 5v14M5 12h14"/>',menu:'<path d="M5 7h14M5 12h14M5 17h14"/>',home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',prev:'<path d="M14.5 5l-7 7 7 7"/>',next:'<path d="M9.5 5l7 7-7 7"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',page:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 11h7M8.5 14.5h7M8.5 18h4"/>',etape:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h6M7 14h4"/><path d="M15.5 9.5l3 2.5-3 2.5z" fill="currentColor"/>',dir:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>'};
 function ri(id,k,label,pr,dis){return '<button class="ri'+(pr?' pr':'')+'" id="'+id+'" aria-label="'+label+'"'+(dis?' disabled':'')+'><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24">'+I[k]+'</svg></span><span class="lb">'+label+'</span></button>'}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
@@ -579,7 +574,7 @@ function importer(file){var fr=new FileReader(); fr.onload=function(){try{var d=
    if(!add&&!upd)throw 0; if(d.favoris)for(var k in d.favoris)S.fav[k]=true; if(d.photos)Object.keys(d.photos).forEach(function(id){var bl=b64blob(d.photos[id]); if(bl)phPut(id,bl).then(function(){phFill()}).catch(function(){})}); saveR(); save(); render(); toast(add+' recette'+(add>1?'s':'')+' ajoutée'+(add>1?'s':'')+', '+upd+' remplacée'+(upd>1?'s':'')+'.');
   }catch(e){toast('Ce fichier n\u2019est pas une sauvegarde du livre de cuisine.')}}; fr.readAsText(file)}
 /* Une mise en page par position. one : un volet. two : double page. sheet : une feuille entière. pose : lire en haut, toucher en bas. big : l'étape en grand. */
-function layout(){var k=posKey(); if(S.scr==='edit')return 'sheet'; if(k==='fp')return 'one'; if(k==='op')return 'two'; if(k==='ov')return S.arr.ov==='pose'&&S.scr==='rec'?'pose':'sheet';
+function layout(){var k=posKey(); if(S.scr==='edit')return 'sheet'; if(k==='fp')return 'one'; if(k==='op')return 'two'; if(k==='ov')return S.arr.ov==='pose'&&S.scr==='rec'&&rec().steps.length?'pose':'sheet';
  /* Téléphone fermé, l'accueil tient toujours sur un seul volet, en portrait comme en paysage. */
  if(S.scr==='home')return 'one';
  return (S.arr.fl==='etape'&&S.scr==='rec'&&rec().steps.length)?'big':'two'}
@@ -604,7 +599,7 @@ function render(dir){
  else if(L==='sheet')html=F(S.scr==='edit'?editPane():S.scr==='rec'?sheetPane(r):S.scr==='tech'?P[0]+P[1]:homeSheet());
  else if(L==='pose')html=S.scr==='rec'?F(readPane(r))+F(touchPane(r)):S.scr==='tech'?F(P[0])+F(P[1]):F(listPane())+F(homePane());
  /* Dans une recette en double page, les ingrédients restent en place : seule la préparation tourne. */
- else if(fixed)html=(pk==='op'&&S.arr.op==='inverse')?T(P[S.p+1])+F(P[0]):F(P[0])+T(P[S.p+1]);
+ else if(fixed)html=F(P[0])+T(P[S.p+1]);
  else if(L==='two')html=T(P[S.p])+T(P[S.p+1]||'');
  else html=T(P[S.p]);
  v.dataset.key=key; v.className='view '+L+(L==='pose'?' split':'')+(dir?' go-'+dir:''); v.innerHTML=html;
@@ -612,7 +607,7 @@ function render(dir){
  if(S.scr==='rec'&&S.rcts[0]!==r.id){S.rcts=[r.id].concat(S.rcts.filter(function(x){return x!==r.id})).slice(0,8); save();}
  var steps=S.scr==='rec'&&r.steps.length;
  /* Une seule action principale, en couleur : l'étape faite dans une recette, le sommaire ailleurs. */
- var top=choices().length?ri('r-arr','arr','Disposition de la fiche'):'', low;
+ var top=canStep()?(inStep()?ri('r-arr','page','Voir la recette entière'):ri('r-arr','etape','Suivre étape par étape')):'', low;
  if(S.scr==='edit'){top=''; low=ri('r-prev','prev','Annuler')+ri('r-save','check','Enregistrer',1);}
  else { var prv=ri('r-prev','prev',S.p>0?'Page précédente':'Retour',0,!canBack())+(S.scr!=='home'&&MAX>0?ri('r-next','next','Page suivante',0,S.p>=MAX):''), norm=document.documentElement.classList.contains('normal');
   /* En affichage normal, la navigation va à gauche et les actions à droite : rien au milieu. */
@@ -633,7 +628,7 @@ function openNav(){
   .concat(recents().map(function(r){return [r.name,'Ouverte récemment','rid:'+r.id,CATS[r.cat][1]]}))
   .concat(['saisons'].concat(TORD).map(function(k){return [TECH[k].name,TECH[k].sub,'tid:'+k,'var(--mu)']}));
  $('nav').innerHTML='<div class="eyebrow">'+'Faire défiler'+'</div><div class="car">'+items.map(function(x){return '<button class="tabx" style="--c:'+x[3]+'" data-nav="'+esc(x[2])+'"'+(x[2]===here?' aria-current="page"':'')+'><span>'+esc(x[0])+'</span><small>'+esc(x[1])+'</small></button>'}).join('')+'</div>';
- $('nav').dataset.k='menu'; $('nav').setAttribute('aria-label','Sommaire'); $('nav').hidden=false; $('navbg').hidden=false; var f1=$('nav').querySelector('button'); if(f1)f1.focus({preventScroll:true});
+ $('nav').hidden=false; $('navbg').hidden=false; var f1=$('nav').querySelector('button'); if(f1)f1.focus({preventScroll:true});
 }
 function closeNav(){$('nav').hidden=true; $('navbg').hidden=true;}
 $('navbg').addEventListener('click',closeNav);
@@ -648,28 +643,20 @@ function stepDone(){var r=rec(), c=cur(), s=r.steps[c]; if(c<0)return;
  save(); render();}
 function timer(){var c=cur(), s=rec().steps[c]; if(c<0||!s.m)return; unlock();
  if(S.tm&&S.tm.rid===rec().id&&S.tm.i===c)S.tm=null; else S.tm={rid:rec().id,i:c,end:Date.now()+s.m*60000,t:s.t}; save(); render();}
-/* Disposition de la fiche : le bouton n'apparaît que dans une recette, et seulement si la position offre un choix. Il montre les deux choix, dessinés et nommés, avec celui en cours. */
-function choices(){var k=posKey(), g=function(d){return '<svg class="sch" viewBox="0 0 60 44" aria-hidden="true">'+d+'</svg>'}, L='<path d="M8 13h14M8 20h14M8 27h14M8 34h9"/>', T='<circle cx="41" cy="22" r="9"/><path d="M37 22l3 3 5-6"/>', F='<rect x="2" y="4" width="56" height="36" rx="4"/>';
- if(S.scr!=='rec')return [];
- if(k==='op')return [['op','normal','Ingrédients à gauche','Préparation à droite',S.arr.op!=='inverse',g(F+'<path d="M30 4v36"/>'+L+'<path d="M36 14h16M36 22h16M36 30h10" class="hi"/>')],
-  ['op','inverse','Ingrédients à droite','Préparation à gauche',S.arr.op==='inverse',g(F+'<path d="M30 4v36"/><path d="M8 14h16M8 22h16M8 30h10" class="hi"/><path d="M36 13h14M36 20h14M36 27h14M36 34h9"/>')]];
- if(k==='ov')return [['ov','page','À plat','Toute la recette sur une page',S.arr.ov!=='pose',g('<rect x="14" y="2" width="32" height="40" rx="4"/><path d="M19 9h22M19 15h22M19 21h22M19 27h22M19 33h14"/>')],
-  ['ov','pose','Posé, à moitié plié','L\u2019étape en haut, les boutons en bas',S.arr.ov==='pose',g('<rect x="14" y="2" width="32" height="40" rx="4"/><path d="M14 22h32"/><path d="M19 9h22M19 15h14" class="hi"/><rect x="19" y="27" width="22" height="9" rx="2"/>')]];
- if(k==='fl'&&rec().steps.length)return [['fl','double','Ingrédients et étapes','Côte à côte',S.arr.fl!=='etape',g(F+'<path d="M30 4v36"/>'+L+'<path d="M36 14h16M36 22h16M36 30h10" class="hi"/>')],
-  ['fl','etape','Étape en grand','Une seule étape, avec son minuteur',S.arr.fl==='etape',g(F+'<path d="M8 15h20M8 23h20M8 31h12" class="hi"/>'+T)]];
- return []}
-function openArr(){var L=choices(); if(!L.length)return; var n=$('nav'); n.setAttribute('aria-label','Disposition de la fiche'); n.dataset.k='arr';
- n.innerHTML='<div class="eyebrow">Disposition de la fiche</div><div class="arrs">'+L.map(function(x){return '<button class="arrb" data-arr="'+x[0]+':'+x[1]+'" aria-pressed="'+x[4]+'">'+x[5]+'<span><b>'+x[2]+'</b><small>'+x[3]+'</small></span></button>'}).join('')+'</div>';
- n.hidden=false; $('navbg').hidden=false; var f=n.querySelector('[aria-pressed=true]'); if(f)f.focus({preventScroll:true})}
+/* Un seul choix, là où il sert : la recette entière, ou étape par étape pour cuisiner. Un toucher passe de l'un à l'autre, et chaque position retient le sien.
+   Ouvert en portrait : l'étape en haut, les boutons en bas. Fermé en paysage ou en tente : l'étape en grand. Ailleurs, pas de bouton. */
+var STEPV={ov:['pose','page'],fl:['etape','double']};
+function canStep(){return S.scr==='rec'&&!!STEPV[posKey()]&&rec().steps.length>0}
+function inStep(){var k=posKey(); return canStep()&&S.arr[k]===STEPV[k][0]}
+function toggleStep(){ if(!canStep())return; var k=posKey(), on=inStep(); S.arr[k]=STEPV[k][on?1:0]; save(); render(); toast(on?'Recette entière':'Étape par étape')}
 document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('button'); if(!b)return; var ds=b.dataset, r=rec();
- if(b.id==='r-menu'){ if($('nav').hidden||$('nav').dataset.k==='arr')openNav(); else closeNav(); }
+ if(b.id==='r-menu'){ if($('nav').hidden)openNav(); else closeNav(); }
  else if(ds.nav){closeNav(); var nv=ds.nav.split(':'); if(nv[0]==='home')go('home',0,'out'); else if(nv[0]==='cat'){S.cat=+nv[1]; S.q=''; go('home',isTwo()?0:1,'out');} else if(nv[0]==='rid'){S.rid=nv[1]; S.last=nv[1]; go('rec',0);} else {S.tid=nv[1]; go('tech',0);} }
  else if(b.id==='r-prev')back();
  else if(b.id==='r-next')fwd();
  else if(b.id==='r-done'||ds.act==='done')stepDone();
- else if(b.id==='r-arr'){ if($('nav').hidden||$('nav').dataset.k!=='arr')openArr(); else closeNav(); }
- else if(ds.arr){var ar=ds.arr.split(':'); S.arr[ar[0]]=ar[1]; closeNav(); save(); render();}
+ else if(b.id==='r-arr')toggleStep();
  else if(ds.act==='undo')undo();
  else if(ds.cat!=null){S.cat=+ds.cat; S.q=''; if(isTwo()){save(); render();} else go('home',1,'next');}
  else if(ds.rid){S.rid=ds.rid; S.last=ds.rid; go('rec',0);}
@@ -734,7 +721,7 @@ function geometry(){
  var d=oh-innerHeight; de.style.setProperty('--foldy',(d>0&&d<200?innerHeight-oh/2:innerHeight/2)+'px');
 }
 function later(){[60,300,700,1300,2500].forEach(function(t){setTimeout(geometry,t)})}
-var lastK=''; addEventListener('resize',function(){later(); var k=posKey(); if(k!==lastK){lastK=k; if($('nav').dataset.k==='arr')closeNav(); render();}}); addEventListener('orientationchange',later);
+var lastK=''; addEventListener('resize',function(){later(); var k=posKey(); if(k!==lastK){lastK=k; render();}}); addEventListener('orientationchange',later);
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
 document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.length>1)e.preventDefault(); },{passive:false});
 document.addEventListener('contextmenu',function(e){ if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault(); });
